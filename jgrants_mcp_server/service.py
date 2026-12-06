@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .client import JGrantsClient, JGrantsError
-from .files import attachment_metadata, save_attachments, strip_attachment_data
+from .files import absolute_path, attachment_metadata, save_attachments, strip_attachment_data
 
 SCHEMA_VERSION = "1.0"
 API_DOCUMENTATION = "https://developers.digital.go.jp/documents/jgrants/api/"
@@ -136,15 +136,15 @@ def files_result(
     version: int = 2,
     overwrite: bool = False,
 ) -> dict[str, Any]:
+    directory = absolute_path(output / subsidy_id)
     subsidy = fetch_subsidy(client, subsidy_id, version=version)
     now = utc_now()
-    directory = output / subsidy_id
     saved = save_attachments(subsidy, directory, overwrite=overwrite)
     return {
         "schema_version": SCHEMA_VERSION,
         "subsidy_id": subsidy_id,
         "api_version": version,
-        "save_directory": str(directory.absolute()),
+        "save_directory": str(directory),
         "file_count": len(saved),
         "files": saved,
         "source": provenance(client, f"v{version}/public/subsidies/id/{subsidy_id}", now),

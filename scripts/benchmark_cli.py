@@ -18,12 +18,14 @@ import json
 import math
 import os
 import platform
+import shutil
 import statistics
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import tomllib
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -33,6 +35,11 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 
 def absolute_repository_path(value: Path) -> Path:
     return value if value.is_absolute() else (REPOSITORY / value).absolute()
+
+
+def default_rust_binary(platform_name: str | None = None) -> Path:
+    name = "jgrants.exe" if (platform_name or os.name) == "nt" else "jgrants"
+    return REPOSITORY / "target" / "release" / name
 
 
 def clean_environment() -> dict[str, str]:
@@ -138,14 +145,65 @@ def validate_output(scenario: str, output: bytes, rows: int, read_content: str |
         if b"search" not in output or b"detail" not in output:
             raise RuntimeError("Help output did not advertise expected commands")
         return
-    data = json.loads(output)
-    if data.get("schema_version") != "1.0":
+    data = json.loads(output.decode("utf-8"))
+    if not isinstance(data, dict) or data.get("schema_version") != "1.0":
         raise RuntimeError("Unexpected CLI output schema")
     if scenario == "read_utf8":
         if data.get("content") != read_content:
             raise RuntimeError("UTF-8 document output differs from the benchmark input")
-    elif data.get("total_count") != rows or len(data.get("subsidies", [])) != rows:
+    elif (
+        data.get("total_count") != rows
+        or not isinstance(data.get("subsidies"), list)
+        or len(data["subsidies"]) != rows
+    ):
         raise RuntimeError("Search did not process and return all synthetic rows")
+    return data
+
+
+def semantic_output(data: dict) -> str:
+    """Canonical parsed JSON, excluding only the generated retrieval timestamp."""
+    normalized = dict(data)
+    if isinstance(normalized.get("source"), dict):
+        normalized["source"] = {
+            key: value for key, value in normalized["source"].items()
+            if key != "retrieved_at"
+        }
+    # Canonical JSON ignores key ordering and whitespace, while keeping array
+    # order and distinguishing booleans from numbers (unlike Python's ==).
+    return json.dumps(normalized, sort_keys=True, ensure_ascii=True, allow_nan=False)
+
+
+class OutputValidator:
+    def __init__(self, scenario: str, rows: int, read_content: str | None):
+        self.scenario = scenario
+        self.rows = rows
+        self.read_content = read_content
+        self.reference: str | None = None
+        self.checked_outputs = 0
+
+    def __call__(self, output: bytes):
+        data = validate_output(self.scenario, output, self.rows, self.read_content)
+        if data is None:  # Help is deliberately implementation-specific text.
+            return
+        normalized = semantic_output(data)
+        if self.reference is None:
+            self.reference = normalized
+        elif normalized != self.reference:
+            raise RuntimeError(
+                f"Semantic JSON output mismatch in {self.scenario}; "
+                "only source.retrieved_at is excluded"
+            )
+        self.checked_outputs += 1
+
+    def report(self) -> dict:
+        if self.scenario == "startup_help":
+            return {"status": "not_applicable", "reason": "Implementation-specific help text"}
+        return {
+            "status": "passed", "checked_outputs": self.checked_outputs,
+            "reference": "First Python warmup output",
+            "ignored_json_paths": ["source.retrieved_at"],
+            "timing": "After each subprocess timer stops, including warmups and separate RSS runs",
+        }
 
 
 def summarize(samples: list[float]) -> dict:
@@ -160,25 +218,36 @@ def summarize(samples: list[float]) -> dict:
     }
 
 
-def gnu_time_command(environment: dict[str, str]) -> str | None:
-    executable = Path("/usr/bin/time")
-    if not executable.is_file():
-        return None
-    try:
-        result = subprocess.run(
-            [str(executable), "--version"], env=environment,
-            capture_output=True, timeout=3,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if result.returncode or b"GNU" not in result.stdout + result.stderr:
-        return None
-    return str(executable)
+def gnu_time_command(environment: dict[str, str], requested: Path | None = None) -> str | None:
+    if requested is not None:
+        # A bare executable name can be found on PATH (e.g. macOS gtime); paths
+        # follow the same repository-relative convention as --rust-bin.
+        found = shutil.which(str(requested), path=environment.get("PATH"))
+        candidates = [found or str(absolute_repository_path(requested))]
+    else:
+        candidates = [
+            "/usr/bin/time",
+            shutil.which("gtime", path=environment.get("PATH")),
+            shutil.which("time", path=environment.get("PATH")),
+        ]
+    for executable in dict.fromkeys(value for value in candidates if value):
+        try:
+            result = subprocess.run(
+                [executable, "--version"], env=environment,
+                capture_output=True, timeout=3,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if not result.returncode and b"GNU" in result.stdout + result.stderr:
+            return executable
+    return None
 
 
 def peak_rss_samples(command, count, environment, directory, timeout, gnu_time, validate):
-    if not gnu_time or count == 0:
-        return {"available": False, "reason": "GNU /usr/bin/time unavailable or RSS sampling disabled"}
+    if count == 0:
+        return {"available": False, "reason": "RSS sampling disabled (--rss-samples 0)"}
+    if not gnu_time:
+        return {"available": False, "reason": "GNU time unavailable; RSS was not measured"}
     samples = []
     for index in range(count):
         report = directory / f"rss-{index}.txt"
@@ -199,6 +268,66 @@ def peak_rss_samples(command, count, environment, directory, timeout, gnu_time, 
     }
 
 
+def probe_version(command, environment, directory) -> dict:
+    """Observe an optional host tool without making its presence a requirement."""
+    try:
+        result = subprocess.run(
+            command, cwd=directory, env=environment, capture_output=True, timeout=3,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {"available": False, "command": command, "reason": "Tool unavailable or timed out"}
+    if result.returncode:
+        return {"available": False, "command": command, "reason": "Version command failed"}
+    return {
+        "available": True, "command": command,
+        "version": (result.stdout + result.stderr).decode("utf-8", errors="replace").strip(),
+    }
+
+
+def git_information(environment, repository: Path = REPOSITORY) -> dict:
+    try:
+        revision = subprocess.run(
+            ["git", "rev-parse", "HEAD", "HEAD^{tree}"], cwd=repository,
+            env=environment, capture_output=True, timeout=3, check=True,
+        ).stdout.decode("ascii").splitlines()
+        status = subprocess.run(
+            ["git", "status", "--porcelain=v1", "-z", "--untracked-files=normal"],
+            cwd=repository, env=environment, capture_output=True, timeout=3, check=True,
+        ).stdout
+        difference = subprocess.run(
+            ["git", "diff", "--no-ext-diff", "--no-textconv", "--no-color", "--binary", "HEAD", "--"],
+            cwd=repository,
+            env=environment, capture_output=True, timeout=3, check=True,
+        ).stdout
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        return {"available": False, "reason": "Git checkout metadata unavailable"}
+    if len(revision) != 2:
+        return {"available": False, "reason": "Git revision could not be identified"}
+    return {
+        "available": True, "head": revision[0], "tree": revision[1],
+        "tree_scope": "HEAD commit tree; uncommitted edits are indicated separately",
+        "dirty": bool(status), "tracked_diff_sha256": hashlib.sha256(difference).hexdigest(),
+        "untracked_entries": sum(entry.startswith(b"?? ") for entry in status.split(b"\0")),
+    }
+
+
+def dependency_lock_information(repository: Path = REPOSITORY) -> dict:
+    path = repository / "Cargo.lock"
+    if not path.is_file():
+        return {"available": False, "reason": "Cargo.lock unavailable"}
+    content = path.read_bytes()
+    packages = tomllib.loads(content.decode("utf-8")).get("package", [])
+    selected = {"chrono", "clap", "reqwest", "rustls", "serde_json"}
+    return {
+        "available": True, "sha256": hashlib.sha256(content).hexdigest(),
+        "selected_versions": {
+            name: sorted({item["version"] for item in packages if item["name"] == name})
+            for name in sorted(selected)
+        },
+        "scope": "Current Cargo.lock; the measured binary must be built from this checkout",
+    }
+
+
 def versions(commands, python, rust, environment, directory, timeout):
     output = {}
     for name, command in commands.items():
@@ -208,6 +337,37 @@ def versions(commands, python, rust, environment, directory, timeout):
     output["python"]["interpreter_version"] = interpreter.decode().strip()
     output["python"]["interpreter_executable_bytes"] = python.stat().st_size
     output["python"]["size_note"] = "Interpreter size only; excludes Python libraries and installed dependencies"
+    # Query the measured interpreter, not the harness's Python environment.
+    dependency_probe = """
+import importlib.metadata
+import json
+import re
+pending = ['httpx']
+seen = set()
+versions = {}
+while pending:
+    name = re.sub(r'[-_.]+', '-', pending.pop()).lower()
+    if name in seen:
+        continue
+    seen.add(name)
+    try:
+        distribution = importlib.metadata.distribution(name)
+    except importlib.metadata.PackageNotFoundError:
+        continue
+    versions[name] = distribution.version
+    for requirement in distribution.requires or []:
+        match = re.match(r'[A-Za-z0-9][A-Za-z0-9._-]*', requirement)
+        if match:
+            pending.append(match.group())
+print(json.dumps(versions, sort_keys=True))
+"""
+    _, dependencies = execute(
+        [str(python), "-c", dependency_probe], environment, directory, timeout,
+    )
+    output["python"]["dependency_versions"] = json.loads(dependencies)
+    output["python"]["dependency_scope"] = (
+        "Installed distributions in the HTTPX dependency closure, including installed optional dependencies"
+    )
     output["rust"]["binary_bytes"] = rust.stat().st_size
     digest = hashlib.sha256()
     with rust.open("rb") as binary:
@@ -215,6 +375,12 @@ def versions(commands, python, rust, environment, directory, timeout):
             digest.update(chunk)
     output["rust"]["binary_sha256"] = digest.hexdigest()
     output["rust"]["size_note"] = "Executable file size; dynamically linked system libraries are excluded"
+    output["rust"]["dependency_lock"] = dependency_lock_information()
+    output["rust"]["toolchain"] = {
+        "rustc": probe_version(["rustc", "--version", "--verbose"], environment, REPOSITORY),
+        "cargo": probe_version(["cargo", "--version"], environment, REPOSITORY),
+        "scope": "Tools in the benchmark environment; the binary does not embed its build toolchain",
+    }
     return output
 
 
@@ -236,21 +402,28 @@ def host_information() -> dict:
     return result
 
 
-def main(argv=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     default_python = REPOSITORY / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     parser.add_argument("--python", type=Path, default=default_python,
                         help="Python CLI interpreter; defaults to the repository .venv")
     parser.add_argument("--rust-bin", type=Path, default=Path(os.environ.get(
-        "JGRANTS_RUST_BIN", str(REPOSITORY / "target/release/jgrants")
+        "JGRANTS_RUST_BIN", str(default_rust_binary())
     )), help="Release binary; alternatively set JGRANTS_RUST_BIN")
     parser.add_argument("--samples", type=int, default=30)
     parser.add_argument("--warmups", type=int, default=5)
     parser.add_argument("--rows", type=int, default=1000)
     parser.add_argument("--rss-samples", type=int, default=3)
+    parser.add_argument("--time-bin", type=Path,
+                        help="GNU time executable for separate RSS samples; otherwise auto-detected")
     parser.add_argument("--include-read", action="store_true")
     parser.add_argument("--timeout-seconds", type=float, default=15)
     parser.add_argument("--output", type=Path, help="Also write the complete JSON report to this path")
+    return parser
+
+
+def main(argv=None) -> int:
+    parser = build_parser()
     args = parser.parse_args(argv)
     if args.samples < 30:
         parser.error("--samples must be at least 30")
@@ -267,6 +440,7 @@ def main(argv=None) -> int:
         "rust": [str(rust)],
     }
     environment = clean_environment()
+    source_info = git_information(environment)
     started = datetime.now(timezone.utc)
     payload = json.dumps({
         "metadata": {"resultset": {"count": args.rows}},
@@ -279,7 +453,11 @@ def main(argv=None) -> int:
         document = directory / "fixture.txt"
         document.write_text(read_content, encoding="utf-8")
         environment_info = versions(commands, python, rust, environment, directory, args.timeout_seconds)
-        time_program = gnu_time_command(environment)
+        time_program = gnu_time_command(environment, args.time_bin)
+        time_info = (
+            probe_version([time_program, "--version"], environment, directory)
+            if time_program else {"available": False, "reason": "GNU time unavailable"}
+        )
         with FixtureServer(payload) as fixture:
             scenarios = {
                 "startup_help": ["--help"],
@@ -295,8 +473,7 @@ def main(argv=None) -> int:
                 samples = {"python": [], "rust": []}
                 output_sizes = {}
 
-                def validate(output, name=scenario):
-                    validate_output(name, output, args.rows, read_content)
+                validate = OutputValidator(scenario, args.rows, read_content)
 
                 for _ in range(args.warmups):
                     for name in commands:
@@ -323,6 +500,7 @@ def main(argv=None) -> int:
                 result["median_difference_ms"] = result["python"]["median_ms"] - result["rust"]["median_ms"]
                 result["synthetic_server_delay_ms"] = 100 if scenario == "search_with_100ms_latency" else 0
                 result["local_http_requests"] = fixture.requests - request_count_before
+                result["semantic_validation"] = validate.report()
                 expected_requests = 0 if scenario in {"startup_help", "read_utf8"} else 2 * (
                     args.warmups + args.samples + (args.rss_samples if time_program else 0)
                 )
@@ -336,6 +514,7 @@ def main(argv=None) -> int:
         "started_at_jst": started.astimezone(timezone(timedelta(hours=9))).isoformat(),
         "completed_at_utc": completed.isoformat(),
         "environment": host_information(),
+        "source": source_info,
         "implementations": environment_info,
         "configuration": {
             "samples_per_implementation_per_scenario": args.samples,
@@ -343,6 +522,8 @@ def main(argv=None) -> int:
             "synthetic_rows": args.rows,
             "synthetic_response_bytes": len(payload),
             "rss_samples_separate_from_timing": args.rss_samples,
+            "requested_time_binary": str(args.time_bin) if args.time_bin else None,
+            "gnu_time": time_info,
             "p95_method": "nearest-rank: sorted samples[ceil(0.95*n)-1]",
             "timing": "perf_counter_ns around subprocess launch, execution and captured output",
             "sample_order": "Python then Rust on even samples; Rust then Python on odd samples",
@@ -353,6 +534,7 @@ def main(argv=None) -> int:
             "Fresh CLI subprocesses with warmed filesystem/runtime caches; not a cold-machine measurement.",
             "The 100 ms delay is synthetic and identical for both implementations; server payloads are not cached by the clients.",
             "Captured JSON serialization and pipe output are included; validation and RSS instrumentation are outside timing samples.",
+            "Git state and installed toolchain describe the benchmark checkout and environment; they do not prove how a prebuilt Rust binary was compiled.",
             "Results describe this machine, binaries and test workload; they are not universal speed guarantees.",
         ],
     }

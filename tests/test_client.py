@@ -1,5 +1,9 @@
 """HTTP contract tests; no real API calls or MCP server are required."""
 
+import gzip
+import json
+import tracemalloc
+import zlib
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 
@@ -102,6 +106,7 @@ def test_detail_defaults_to_v2_and_never_falls_back_on_404():
         {"keyword": " a "},
         {"keyword": "a" * 256},
         {"keyword": 123},
+        {"keyword": "IT\udcff"},
         {"keyword": "IT", "acceptance": 2},
         {"keyword": "IT", "acceptance": True},
         {"keyword": "IT", "acceptance": "1"},
@@ -110,6 +115,7 @@ def test_detail_defaults_to_v2_and_never_falls_back_on_404():
         {"keyword": "IT", "order": "up"},
         {"keyword": "IT", "target_area_search": " "},
         {"keyword": "IT", "industry": ["情報通信業"]},
+        {"keyword": "IT", "industry": "情報\ud800通信業"},
     ],
 )
 def test_search_rejects_invalid_arguments_before_any_http_request(arguments):
@@ -153,10 +159,13 @@ def test_detail_rejects_invalid_api_version(version):
         {"base_url": "https://example.com/exp?key=secret"},
         {"base_url": "https://example.com/exp#fragment"},
         {"base_url": 7},
+        {"base_url": "https://example.com/\udcff"},
         {"timeout": 0},
         {"timeout": True},
         {"timeout": float("inf")},
         {"timeout": float("nan")},
+        {"timeout": 1e300},
+        {"timeout": 10**1000},
         {"retries": -1},
         {"retries": 6},
         {"retries": True},
@@ -199,6 +208,48 @@ def test_invalid_json_returns_sanitized_error(body):
             client.search("IT")
     assert captured.value.code == "INVALID_RESPONSE"
     assert "upstream" not in str(captured.value)
+
+
+@pytest.mark.parametrize("body", [
+    b'{"result":[{"id":"private","subsidy_max_limit":1e400}]}',
+    b'{"result":[],"metadata":{"number":-1e400}}',
+    b'{"result":[{"id":"private","title":"\\ud800"}]}',
+    b'{"result":[],"metadata":{"\\udfff":"private"}}',
+    b'{"result":[{"extra":' + b'[' * 500 + b'0' + b']' * 500 + b'}]}',
+])
+def test_json_values_unsafe_for_downstream_output_are_rejected_at_the_boundary(body):
+    attempts = []
+
+    def handle(request):
+        attempts.append(request)
+        return httpx.Response(200, content=body)
+
+    with JGrantsClient(transport=httpx.MockTransport(handle)) as client:
+        with pytest.raises(JGrantsError) as captured:
+            client.search("IT")
+    assert captured.value.code == "INVALID_RESPONSE"
+    assert captured.value.exit_code == 3
+    assert captured.value.retryable is False
+    assert "private" not in str(captured.value)
+    assert len(attempts) == 1
+
+
+def test_valid_json_unicode_and_finite_numbers_remain_lossless():
+    body = b'{"result":[{"title":"\\u65e5\\u672c\\ud83d\\ude00","amount":1e308,"negative":-1.25}]}'
+    with JGrantsClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, content=body))
+    ) as client:
+        result = client.search("IT")
+    assert result == {"result": [{"title": "日本😀", "amount": 1e308, "negative": -1.25}]}
+    json.dumps(result, ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+def test_deep_but_bounded_json_metadata_is_preserved():
+    body = b'{"result":[],"metadata":' + b'[' * 60 + b'0' + b']' * 60 + b'}'
+    with JGrantsClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, content=body))
+    ) as client:
+        assert client.search("IT") == json.loads(body)
 
 
 @pytest.mark.parametrize("status", [429, 502, 503, 504])
@@ -354,6 +405,161 @@ def test_streamed_body_limit_also_applies_without_content_length(monkeypatch):
         with pytest.raises(JGrantsError) as captured:
             client.search("IT")
     assert captured.value.code == "RESPONSE_TOO_LARGE"
+
+
+class EncodedStream(httpx.SyncByteStream):
+    def __init__(self, body, chunk_size=None):
+        self.body = body
+        self.chunk_size = chunk_size or max(len(body), 1)
+        self.closed = False
+
+    def __iter__(self):
+        for offset in range(0, len(self.body), self.chunk_size):
+            yield self.body[offset:offset + self.chunk_size]
+
+    def close(self):
+        self.closed = True
+
+
+def encode_response(body, encoding):
+    if encoding == "gzip":
+        return gzip.compress(body)
+    if encoding == "deflate":
+        return zlib.compress(body)
+    compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    return compressor.compress(body) + compressor.flush()
+
+
+@pytest.mark.parametrize("encoding", ["gzip", "deflate", "raw-deflate"])
+@pytest.mark.parametrize("chunk_size", [1, 2, 8192])
+def test_streaming_compression_preserves_json_across_chunk_boundaries(encoding, chunk_size):
+    expected = {"result": [{"id": "fixture1", "title": "日本語の応答" * 5000}]}
+    body = json.dumps(expected, ensure_ascii=False).encode()
+    stream = EncodedStream(encode_response(body, encoding), chunk_size)
+    content_encoding = "GZip" if encoding == "gzip" else "deflate"
+    with JGrantsClient(transport=httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"Content-Encoding": content_encoding}, stream=stream,
+    ))) as client:
+        assert client.search("IT") == expected
+    assert stream.closed
+
+
+@pytest.mark.parametrize("encoding", ["gzip", "deflate", "raw-deflate"])
+def test_truncated_compressed_response_is_not_successful_json(encoding):
+    encoded = encode_response(b'{"result":[]}', encoding)
+    stream = EncodedStream(encoded[:-1], 1)
+    with JGrantsClient(transport=httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"Content-Encoding": "gzip" if encoding == "gzip" else "deflate"},
+        stream=stream,
+    ))) as client:
+        with pytest.raises(JGrantsError) as captured:
+            client.search("IT")
+    assert captured.value.code == "INVALID_RESPONSE"
+    assert captured.value.retryable is False
+    assert stream.closed
+
+
+@pytest.mark.parametrize("body", [
+    gzip.compress(b'{"result":[]}')[:-8],
+    gzip.compress(b'{"result":[]}') + b'private trailing bytes',
+    gzip.compress(b'{"result":[]}')[:-8] + b'xxxx' + gzip.compress(b'{"result":[]}')[-4:],
+    gzip.compress(b'{"result":[]}') + gzip.compress(b'')[:-1],
+])
+def test_gzip_requires_valid_trailers_and_all_members_to_complete(body):
+    stream = EncodedStream(body)
+    with JGrantsClient(transport=httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"Content-Encoding": "gzip"}, stream=stream,
+    ))) as client:
+        with pytest.raises(JGrantsError) as captured:
+            client.search("IT")
+    assert captured.value.code == "INVALID_RESPONSE"
+    assert "private" not in str(captured.value)
+
+
+def test_concatenated_gzip_members_are_decoded_as_one_representation():
+    stream = EncodedStream(gzip.compress(b'{"result":') + gzip.compress(b'[]}'), 1)
+    with JGrantsClient(transport=httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"Content-Encoding": "gzip"}, stream=stream,
+    ))) as client:
+        assert client.search("IT") == {"result": []}
+
+
+@pytest.mark.parametrize("encoding", ["deflate", "raw-deflate"])
+def test_deflate_does_not_ignore_trailing_bytes(encoding):
+    stream = EncodedStream(encode_response(b'{"result":[]}', encoding) + b'private trailing bytes')
+    with JGrantsClient(transport=httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"Content-Encoding": "deflate"}, stream=stream,
+    ))) as client:
+        with pytest.raises(JGrantsError) as captured:
+            client.search("IT")
+    assert captured.value.code == "INVALID_RESPONSE"
+    assert "private" not in str(captured.value)
+
+
+@pytest.mark.parametrize("encoding", ["br", "gzip, deflate", "private-unsupported-codec"])
+def test_unsupported_encoding_is_rejected_without_reading_or_exposing_data(encoding):
+    class UnreadableStream(httpx.SyncByteStream):
+        def __iter__(self):
+            pytest.fail("Unsupported response body was read")
+            yield b"private response body"
+
+    with JGrantsClient(transport=httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"Content-Encoding": encoding}, stream=UnreadableStream(),
+    ))) as client:
+        with pytest.raises(JGrantsError) as captured:
+            client.search("IT")
+    assert captured.value.code == "INVALID_RESPONSE"
+    assert captured.value.retryable is False
+    assert "private" not in str(captured.value)
+
+
+@pytest.mark.parametrize("encoding", ["gzip", "deflate", "raw-deflate"])
+def test_compression_is_bounded_before_allocating_the_expanded_body(monkeypatch, encoding):
+    monkeypatch.setattr(client_module, "MAX_RESPONSE_BYTES", 64 * 1024)
+    # This fits in one small network chunk but expands to several MiB. Trace
+    # only the request, after constructing the fixture and client, so the test
+    # measures whether the oversized decoded bytes are allocated before error.
+    encoded = encode_response(b'{"result":[],"padding":"' + b'x' * (4 * 1024 * 1024) + b'"}', encoding)
+    assert len(encoded) < client_module.MAX_RESPONSE_BYTES
+    stream = EncodedStream(encoded)
+    with JGrantsClient(transport=httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"Content-Encoding": "gzip" if encoding == "gzip" else "deflate"},
+        stream=stream,
+    ))) as client:
+        tracemalloc.start()
+        try:
+            with pytest.raises(JGrantsError) as captured:
+                client.search("IT")
+            _, peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+    assert captured.value.code == "RESPONSE_TOO_LARGE"
+    assert peak < 1024 * 1024
+    assert stream.closed
+
+
+@pytest.mark.parametrize("encoding", ["gzip", "deflate", "raw-deflate"])
+def test_decoded_response_at_exact_limit_succeeds(monkeypatch, encoding):
+    body = b'{"result":[],"padding":"' + b'x' * 256 + b'"}'
+    monkeypatch.setattr(client_module, "MAX_RESPONSE_BYTES", len(body))
+    stream = EncodedStream(encode_response(body, encoding), 1)
+    with JGrantsClient(transport=httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"Content-Encoding": "gzip" if encoding == "gzip" else "deflate"},
+        stream=stream,
+    ))) as client:
+        assert client.search("IT") == json.loads(body)
+
+
+def test_only_bounded_supported_compression_formats_are_advertised():
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        return httpx.Response(200, json={"result": []})
+
+    with JGrantsClient(transport=httpx.MockTransport(handle)) as client:
+        client.search("IT")
+    assert requests[0].headers["Accept-Encoding"] == "gzip, deflate"
 
 
 def test_context_manager_closes_http_client_even_on_error():

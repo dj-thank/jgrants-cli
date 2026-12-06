@@ -16,6 +16,7 @@ import copy
 import hashlib
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -109,7 +110,9 @@ def command_for(implementation: str) -> list[str]:
     if implementation == "python":
         return [sys.executable, "-m", "jgrants_mcp_server.cli"]
     setting = os.environ.get("JGRANTS_RUST_BIN")
-    binary = Path(setting) if setting else REPOSITORY / "target/release/jgrants"
+    binary = Path(setting) if setting else REPOSITORY / "target/release" / (
+        "jgrants.exe" if os.name == "nt" else "jgrants"
+    )
     if not binary.is_absolute():
         binary = REPOSITORY / binary
     if not binary.is_file():
@@ -119,19 +122,26 @@ def command_for(implementation: str) -> list[str]:
     return [str(binary)]
 
 
+def subprocess_environment(base_url=None, overrides=None):
+    environment = os.environ.copy()
+    for key in list(environment):
+        if key.lower().endswith("_proxy") or key in {"SSL_CERT_FILE", "SSL_CERT_DIR"}:
+            environment.pop(key)
+    environment.update({
+        "PYTHONPATH": str(REPOSITORY),
+        "PYTHONIOENCODING": "utf-8",
+        "NO_PROXY": "127.0.0.1,localhost",
+        "JGRANTS_API_BASE_URL": base_url or "http://127.0.0.1:1/exp",
+    })
+    environment.update(overrides or {})
+    return environment
+
+
 @pytest.fixture
 def invoke(tmp_path):
-    def run(implementation: str, *arguments: str, base_url: str | None = None):
-        environment = os.environ.copy()
-        for key in list(environment):
-            if key.lower().endswith("_proxy") or key in {"SSL_CERT_FILE", "SSL_CERT_DIR"}:
-                environment.pop(key)
-        environment.update({
-            "PYTHONPATH": str(REPOSITORY),
-            "PYTHONIOENCODING": "utf-8",
-            "NO_PROXY": "127.0.0.1,localhost",
-            "JGRANTS_API_BASE_URL": base_url or "http://127.0.0.1:1/exp",
-        })
+    def run(implementation: str, *arguments: str, base_url: str | None = None,
+            environment_overrides=None):
+        environment = subprocess_environment(base_url, environment_overrides)
         return subprocess.run(
             [*command_for(implementation), *arguments],
             cwd=tmp_path,
@@ -475,3 +485,157 @@ def test_python_and_rust_have_equivalent_semantic_outputs(invoke, local_api, tmp
         result = failure(process, 3, "HTTP_ERROR") if operation == "http_error" else success(process)
         observed.append(semantic(copy.deepcopy(result)))
     assert observed[0] == observed[1]
+
+
+@pytest.mark.parametrize("arguments", [["--help"], ["search", "--help"], []])
+def test_help_and_usage_do_not_expose_environment_url_values(implementation, invoke, arguments):
+    secret = "synthetic-password-never-print"
+    process = invoke(
+        implementation, *arguments,
+        environment_overrides={"JGRANTS_API_BASE_URL": f"https://synthetic-user:{secret}@example.invalid/exp"},
+    )
+    assert process.returncode == (0 if arguments else 2)
+    assert secret not in process.stdout + process.stderr
+    assert "synthetic-user" not in process.stdout + process.stderr
+
+
+@pytest.mark.parametrize("plain", [False, True])
+def test_redirected_output_remains_utf8_with_legacy_python_encoding(implementation, invoke, tmp_path, plain):
+    path = tmp_path / "document.txt"
+    content = "公募資料：🌱 申請条件を確認する。"
+    path.write_text(content, encoding="utf-8")
+    process = invoke(
+        implementation, "read", str(path), *(["--text"] if plain else []),
+        environment_overrides={"PYTHONIOENCODING": "cp932"},
+    )
+    if plain:
+        assert process.returncode == 0, process.stderr
+        assert process.stdout == content + "\n"
+        assert process.stderr == ""
+    else:
+        assert success(process)["content"] == content
+
+
+@pytest.mark.parametrize("operation", ["help", "version", "short_read", "long_read"])
+def test_closed_stdout_is_a_successful_pipeline_end(implementation, tmp_path, operation):
+    path = tmp_path / "document.txt"
+    path.write_text("日本語" * (100_000 if operation == "long_read" else 1), encoding="utf-8")
+    arguments = {"help": ["--help"], "version": ["--version"]}.get(operation, ["read", str(path)])
+    read_fd, write_fd = os.pipe()
+    os.close(read_fd)
+    try:
+        process = subprocess.run(
+            [*command_for(implementation), *arguments], cwd=tmp_path,
+            env=subprocess_environment(), stdout=write_fd, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8", timeout=15,
+        )
+    finally:
+        os.close(write_fd)
+    assert process.returncode == 0, process.stderr
+    assert process.stderr == ""
+
+
+@pytest.mark.skipif(not Path("/dev/full").exists(), reason="requires a failing output device")
+@pytest.mark.parametrize("operation", ["help", "version", "read", "text"])
+def test_output_failure_is_a_structured_error(implementation, tmp_path, operation):
+    path = tmp_path / "document.txt"
+    path.write_text("日本語の文書", encoding="utf-8")
+    arguments = {"help": ["--help"], "version": ["--version"]}.get(
+        operation, ["read", str(path), *(["--text"] if operation == "text" else [])],
+    )
+    with open("/dev/full", "wb") as output:
+        process = subprocess.run(
+            [*command_for(implementation), *arguments], cwd=tmp_path,
+            env=subprocess_environment(), stdout=output, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8", timeout=15,
+        )
+    process.stdout = ""
+    failure(process, 4, "OUTPUT_ERROR", retryable=False)
+
+
+@pytest.mark.parametrize("body", [
+    b'{"result":[{"title":"\\ud800"}]}',
+    b'{"result":[],"metadata":{"n":1e400}}',
+    b'{"result":[],"metadata":' + b"[" * 500 + b"0" + b"]" * 500 + b"}",
+])
+def test_unrepresentable_json_fails_at_the_response_boundary(implementation, invoke, local_api, body):
+    local_api.routes[SEARCH_PATH] = Reply(body)
+    failure(
+        invoke(implementation, "search", "--keyword", "研究", base_url=local_api.url),
+        3, "INVALID_RESPONSE", retryable=False,
+    )
+    assert len(local_api.requests) == 1
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX closed standard file descriptors")
+@pytest.mark.parametrize("implementation,descriptor,arguments,exit_code", [
+    ("python", 2, ["search"], 2),
+    ("rust", 2, ["search"], 2),
+    # Python exposes absent stdout as None. Rust's runtime normalizes absent
+    # descriptors before main, so this specific interpreter regression is
+    # tested only for Python; actual Rust write errors are tested above.
+    ("python", 1, ["--help"], 4),
+    ("python", 1, ["--version"], 4),
+])
+def test_closed_standard_descriptors_do_not_leak_errors_to_stdout(
+    implementation, tmp_path, descriptor, arguments, exit_code,
+):
+    wrapper = (
+        "import os, sys; os.close(int(sys.argv[1])); "
+        "os.execve(sys.argv[2], sys.argv[2:], os.environ)"
+    )
+    process = subprocess.run(
+        [sys.executable, "-c", wrapper, str(descriptor), *command_for(implementation), *arguments],
+        cwd=tmp_path, env=subprocess_environment(), capture_output=True,
+        text=True, encoding="utf-8", timeout=15,
+    )
+    assert process.stdout == ""
+    if descriptor == 1:
+        failure(process, exit_code, "OUTPUT_ERROR", retryable=False)
+    else:
+        assert process.returncode == exit_code
+        assert process.stderr == ""
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX signal delivery and executable script fixture")
+def test_rust_parent_interrupt_reaps_converter_and_reports_json(tmp_path):
+    command = command_for("rust")
+    marker = tmp_path / "converter.pid"
+    fake_python = tmp_path / "trusted-converter"
+    fake_python.write_text(
+        f"#!{sys.executable}\n"
+        "import os, pathlib, time\n"
+        f"pathlib.Path({str(marker)!r}).write_text(str(os.getpid()))\n"
+        "time.sleep(30)\n",
+        encoding="utf-8",
+    )
+    fake_python.chmod(0o700)
+    document = tmp_path / "document.pdf"
+    document.write_bytes(b"fixture interpreted only by the trusted fake converter")
+    process = subprocess.Popen(
+        [*command, "read", str(document)], cwd=tmp_path,
+        env=subprocess_environment(overrides={"JGRANTS_PYTHON": str(fake_python)}),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+    )
+    child_pid = None
+    try:
+        deadline = time.monotonic() + 5
+        while not marker.exists() and process.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert marker.exists(), "converter did not start"
+        child_pid = int(marker.read_text())
+        process.send_signal(signal.SIGINT)  # Only the CLI, not the child's process group.
+        stdout, stderr = process.communicate(timeout=5)
+        failure(subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr), 130, "INTERRUPTED")
+        with pytest.raises(ProcessLookupError):
+            os.kill(child_pid, 0)
+        child_pid = None
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.communicate(timeout=5)
+        if child_pid is not None:
+            try:
+                os.kill(child_pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass

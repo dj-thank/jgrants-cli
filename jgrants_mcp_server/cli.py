@@ -28,7 +28,7 @@ def _common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--base-url", default=argparse.SUPPRESS,
                         help="APIルート。既定は公式 /exp。JGRANTS_API_BASE_URL でも指定可能")
     parser.add_argument("--timeout", type=float, default=argparse.SUPPRESS,
-                        help="1回の通信のタイムアウト秒（既定: 30）")
+                        help="接続・各読取等の待ち時間上限秒（既定: 30）。Python版は通信全体の総期限ではない")
     parser.add_argument("--retries", type=int, default=argparse.SUPPRESS,
                         help="一時的な失敗への追加試行数 0〜5（既定: 2）")
 
@@ -44,6 +44,10 @@ def build_parser() -> ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True, parser_class=ArgumentParser)
 
     search = commands.add_parser("search", help="補助金を検索する（既定: 受付期間で絞り込む）")
+    search.epilog = (
+        "検索条件の正式名称: https://github.com/dj-thank/jgrants-cli/blob/main/"
+        "skills/jgrants/references/api-filters.md"
+    )
     _common(search)
     search.add_argument("--keyword", required=True, help="検索語、2〜255文字")
     search.add_argument("--area", dest="target_area_search", help="例: 東京都、全国、海外")
@@ -74,6 +78,10 @@ def build_parser() -> ArgumentParser:
     files.add_argument("--overwrite", action="store_true", help="既存ファイルの置換を明示的に許可")
 
     read = commands.add_parser("read", help="保存済み資料を読む。PDF/Officeは追加依存が必要")
+    read.epilog = (
+        "追加変換環境の導入: https://github.com/dj-thank/jgrants-cli/blob/main/"
+        "skills/jgrants/references/setup.md"
+    )
     _common(read)
     read.add_argument("path", type=Path)
     read.add_argument("--text", action="store_true", help="JSONで包まず抽出本文だけを出力する")
@@ -109,28 +117,98 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     raise JGrantsError("INVALID_ARGUMENT", "不明なコマンドです。", exit_code=2)
 
 
+def _output_error() -> JGrantsError:
+    return JGrantsError("OUTPUT_ERROR", "標準出力へ書き込めませんでした。", exit_code=4)
+
+
+def _prepare_stdio() -> None:
+    # JSON and extracted text have the same UTF-8 contract on redirected
+    # Windows streams and on Unix, regardless of the caller's code page.
+    if sys.stdout is None or getattr(sys.stdout, "closed", False):
+        raise _output_error()
+    for stream in (sys.stdout, sys.stderr):
+        if stream is None or getattr(stream, "closed", False):
+            continue
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="strict")
+            except OSError:
+                raise _output_error() from None
+
+
+def _quiet_stream(stream: Any) -> None:
+    # A buffered write can fail again during interpreter shutdown and replace
+    # our chosen exit code with 120. Redirect the failed real FD before exit.
+    try:
+        descriptor = stream.fileno()
+        with open(os.devnull, "wb") as sink:
+            os.dup2(sink.fileno(), descriptor)
+    except (AttributeError, OSError, ValueError):
+        pass  # In-memory streams used by embedding applications have no FD.
+
+
+def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    try:
+        for argument in arguments:
+            argument.encode("utf-8")
+    except UnicodeEncodeError:
+        raise JGrantsError("INVALID_ARGUMENT", "引数はUTF-8で指定してください。", exit_code=2) from None
+    try:
+        try:
+            return build_parser().parse_args(arguments)
+        finally:
+            # --help and --version exit from inside argparse. Flush while the
+            # CLI's error handlers can still handle a closed/failed pipe.
+            sys.stdout.flush()
+    except BrokenPipeError:
+        raise
+    except OSError:
+        _quiet_stream(sys.stdout)
+        raise _output_error() from None
+
+
+def _write_stdout(text: str) -> None:
+    try:
+        print(text, flush=True)
+    except BrokenPipeError:
+        raise
+    except OSError:
+        _quiet_stream(sys.stdout)
+        raise _output_error() from None
+
+
+def _report_error(error: JGrantsError) -> int:
+    if sys.stderr is None or getattr(sys.stderr, "closed", False):
+        return error.exit_code
+    try:
+        print(json.dumps({"schema_version": SCHEMA_VERSION, "error": error.as_dict()},
+                         ensure_ascii=False), file=sys.stderr, flush=True)
+    except OSError:
+        _quiet_stream(sys.stderr)
+    return error.exit_code
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     try:
-        args = build_parser().parse_args(argv)
+        _prepare_stdio()
+        args = _parse_arguments(argv)
         if args.command == "read" and args.text and getattr(args, "json", False):
             raise JGrantsError("INVALID_ARGUMENT", "--text と --json は同時に指定できません。", exit_code=2)
         result = run(args)
         if args.command == "read" and args.text:
-            print(result["content"])
+            _write_stdout(result["content"])
         else:
-            print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+            _write_stdout(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
         return 0
     except JGrantsError as error:
-        print(json.dumps({"schema_version": SCHEMA_VERSION, "error": error.as_dict()},
-                         ensure_ascii=False), file=sys.stderr)
-        return error.exit_code
+        return _report_error(error)
     except KeyboardInterrupt:
-        print(json.dumps({"schema_version": SCHEMA_VERSION,
-                          "error": {"code": "INTERRUPTED", "message": "処理を中断しました。",
-                                    "retryable": False}}, ensure_ascii=False), file=sys.stderr)
-        return 130
+        return _report_error(JGrantsError("INTERRUPTED", "処理を中断しました。", exit_code=130))
     except BrokenPipeError:
         # A downstream consumer such as `head` can close stdout normally.
+        _quiet_stream(sys.stdout)
         return 0
 
 

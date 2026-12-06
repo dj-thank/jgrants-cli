@@ -5,11 +5,14 @@ from __future__ import annotations
 import base64
 import hashlib
 import os
+import stat
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from types import SimpleNamespace
 
 import pytest
 
+from jgrants_mcp_server import files
 from jgrants_mcp_server.client import JGrantsError
 from jgrants_mcp_server.files import (
     attachment_metadata,
@@ -237,3 +240,175 @@ def test_non_utf8_text_reports_encoding_error(tmp_path):
     with pytest.raises(JGrantsError) as error:
         read_document(path)
     assert error.value.code == "UNSUPPORTED_ENCODING"
+
+
+@pytest.mark.parametrize("name", [
+    "COM¹.txt", "LPT².docx", "LPT³", "CONIN$", "CONOUT$.txt", "CON .txt", "AUX   .pdf",
+    "a" * 219 + " b", "a" * 219 + "." + "b" * 33, "CON" + " " * 217 + "x.txt",
+])
+def test_final_attachment_names_are_portable_after_truncation(name):
+    safe = files._safe_filename(name, "fallback.bin")
+    assert not PureWindowsPath(safe).is_reserved()
+    assert not safe.endswith((" ", "."))
+    assert len(safe.encode("utf-8")) < 255
+
+
+def test_duplicate_allocation_preserves_existing_numbered_names(tmp_path):
+    names = ["same.txt", "same_2.txt", "SAME.txt", "same_2.txt", "same.txt", "same_3.txt"]
+    saved = save_attachments({
+        "application_guidelines": [attachment(name, str(index).encode()) for index, name in enumerate(names)]
+    }, tmp_path)
+    assert [item["name"] for item in saved] == [
+        "same.txt", "same_2.txt", "SAME_3.txt", "same_2_2.txt", "same_4.txt", "same_3_2.txt"
+    ]
+    assert [Path(item["path"]).read_text() for item in saved] == list(map(str, range(6)))
+
+
+def test_attachment_count_limit_is_shared_across_kinds_and_precedes_writes(tmp_path):
+    detail = {"application_guidelines": [attachment("same.txt", b"x")] * 1024}
+    assert len(attachment_metadata(detail)) == 1024
+    detail["application_form"] = attachment("extra.txt")
+    with pytest.raises(JGrantsError) as error:
+        save_attachments(detail, tmp_path / "not-created")
+    assert error.value.code == "TOO_MANY_ATTACHMENTS"
+    assert error.value.exit_code == 4
+    assert not (tmp_path / "not-created").exists()
+    with pytest.raises(JGrantsError, match="1024"):
+        attachment_metadata(detail)
+
+
+def test_file_growth_after_descriptor_stat_is_bounded(tmp_path, monkeypatch):
+    path = tmp_path / "grow.txt"
+    path.write_bytes(b"x")
+    original_fstat = os.fstat
+
+    def grow_after_stat(descriptor):
+        metadata = original_fstat(descriptor)
+        path.write_bytes(b"x" * 33)
+        return metadata
+
+    monkeypatch.setattr(files, "_MAX_FILE_BYTES", 32)
+    monkeypatch.setattr(os, "fstat", grow_after_stat)
+    with pytest.raises(JGrantsError) as error:
+        read_document(path)
+    assert error.value.code == "FILE_TOO_LARGE"
+
+
+@pytest.mark.skipif(os.name != "posix", reason="requires unprivileged Unix symlinks")
+def test_symlink_replacement_before_open_is_rejected(tmp_path, monkeypatch):
+    path = tmp_path / "selected.txt"
+    outside = tmp_path / "outside.txt"
+    path.write_text("selected")
+    outside.write_text("outside")
+    original_open = os.open
+
+    def replace_then_open(candidate, *args, **kwargs):
+        if Path(candidate) == path:
+            path.unlink()
+            path.symlink_to(outside)
+        return original_open(candidate, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", replace_then_open)
+    with pytest.raises(JGrantsError) as error:
+        read_document(path)
+    assert error.value.code in {"FILE_READ_ERROR", "INVALID_FILE"}
+
+
+@pytest.mark.skipif(os.name != "posix", reason="requires Unix replacement semantics")
+def test_open_descriptor_keeps_selected_content_after_path_replacement(tmp_path, monkeypatch):
+    path = tmp_path / "selected.txt"
+    outside = tmp_path / "outside.txt"
+    path.write_text("selected")
+    outside.write_text("outside")
+    original_fstat = os.fstat
+
+    def replace_after_stat(descriptor):
+        metadata = original_fstat(descriptor)
+        path.unlink()
+        path.symlink_to(outside)
+        return metadata
+
+    monkeypatch.setattr(os, "fstat", replace_after_stat)
+    result = read_document(path)
+    assert path.is_symlink()
+    assert result["content"] == "selected"
+    assert result["size_bytes"] == len(b"selected")
+
+
+def test_pdf_parser_reads_bounded_snapshot_and_preserves_original_metadata(tmp_path, monkeypatch):
+    path = tmp_path / "original.pdf"
+    path.write_bytes(b"selected PDF")
+
+    class Document:
+        def __init__(self, stream):
+            path.write_bytes(b"replacement")
+            self.pages = [SimpleNamespace(extract_text=lambda: stream.read().decode())]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+    monkeypatch.setitem(sys.modules, "pdfplumber", SimpleNamespace(open=Document))
+    result = read_document(path)
+    assert result["content"] == "selected PDF"
+    assert result["path"] == str(path)
+    assert result["name"] == path.name
+    assert result["size_bytes"] == len(b"selected PDF")
+
+
+def test_office_parser_uses_private_snapshot_and_cleans_it_up(tmp_path, monkeypatch):
+    path = tmp_path / "original.docx"
+    path.write_bytes(b"selected Office")
+    snapshots = []
+
+    class Converter:
+        def convert(self, name):
+            snapshot = Path(name)
+            snapshots.append(snapshot)
+            assert snapshot != path
+            assert snapshot.suffix == path.suffix
+            path.write_bytes(b"replacement")
+            return SimpleNamespace(text_content=snapshot.read_text())
+
+    monkeypatch.setitem(sys.modules, "markitdown", SimpleNamespace(MarkItDown=Converter))
+    result = read_document(path)
+    assert result["content"] == "selected Office"
+    assert result["path"] == str(path)
+    assert result["name"] == path.name
+    assert result["size_bytes"] == len(b"selected Office")
+    assert not snapshots[0].parent.exists()
+
+
+def test_portable_output_rejects_reparse_point_ancestors(tmp_path, monkeypatch):
+    ancestor = tmp_path / "junction"
+    ancestor.mkdir()
+    original_lstat = Path.lstat
+
+    def reparse_metadata(path, *args, **kwargs):
+        if path == ancestor:
+            return SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=0x400)
+        return original_lstat(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "supports_dir_fd", set())
+    monkeypatch.setattr(Path, "lstat", reparse_metadata)
+    with pytest.raises(JGrantsError) as error:
+        save_attachments({"application_guidelines": attachment()}, ancestor / "downloads")
+    assert error.value.code == "UNSAFE_OUTPUT_PATH"
+    assert not (ancestor / "downloads").exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Unix filenames may contain non-UTF8 bytes")
+def test_non_utf8_paths_are_structured_errors_without_creating_output(tmp_path):
+    path = tmp_path / os.fsdecode(b"invalid-\xff.txt")
+    path.write_bytes(b"selected")
+    with pytest.raises(JGrantsError) as error:
+        read_document(path)
+    assert error.value.code == "INVALID_ARGUMENT"
+    assert error.value.exit_code == 2
+    output = tmp_path / os.fsdecode(b"invalid-\xff-output")
+    with pytest.raises(JGrantsError) as error:
+        save_attachments({}, output)
+    assert error.value.code == "INVALID_ARGUMENT"
+    assert not output.exists()

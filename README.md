@@ -44,7 +44,7 @@ jgrants --version
 jgrants --help
 ```
 
-`jgrants --version`が`jgrants 0.3.0 (Rust)`を返すことを確認してください。
+`jgrants --version`が`jgrants 0.3.1 (Rust)`を返すことを確認してください。
 以前のPython版も導入済みの場合は、PATHで先に見つかる方が使われます。
 Rustの標準インストール先は`~/.cargo/bin`（Windowsでは`%USERPROFILE%\.cargo\bin`）です。
 
@@ -52,8 +52,11 @@ Rustの標準インストール先は`~/.cargo/bin`（Windowsでは`%USERPROFILE
 
 [GitHub Actions](https://github.com/dj-thank/jgrants-cli/actions)の**Rust CLI**ワークフローは、
 Linux・macOS・Windows向けの実行ファイルをビルド成果物として保存します。
-成功した実行から、自分のOS・CPUに合う`jgrants-OS-ARCH`を選んでダウンロードし、展開してPATHに置きます。
-Linux・macOSでは展開後に`chmod +x ./jgrants`で実行権限を付けてください。
+成功した実行から、自分のOS・CPUに合う`jgrants-OS-ARCH`を選んでダウンロードします。
+Actionsの成果物を展開すると、Linux・macOSでは`.tar.gz`、Windowsでは`.zip`と、
+対応する`.sha256`が入っています。そのアーカイブも展開し、同梱の`INSTALL.txt`に従って
+チェックサムと版を確認してから、実行ファイルをPATHに置きます。
+`LICENSE`とファイルごとの`SHA256SUMS`も同梱し、Unixの実行権限はtarアーカイブに保持します。
 成果物を取得する際はGitHubへのログインが必要な場合があります。実行時にRustやPythonのインストールは不要です。
 macOS等のOS側の実行許可・署名確認は利用環境に従ってください。
 
@@ -82,6 +85,8 @@ $env:JGRANTS_PYTHON = (Resolve-Path .venv-docs\Scripts\python.exe).Path
 Rust版は文書変換時だけ指定したPythonを分離モードで起動し、shellを経由しません。
 作業ディレクトリや`PYTHONPATH`による別モジュールの読込を避けるため、変換機能はそのPython環境へインストールしてください。自動的な依存の追加はしません。
 変換処理には60秒、出力には本文32 MiB・エラー256 KiBの上限を設けています。
+サイズを検査して読み取った資料のスナップショットを渡すため、読み取り中に元のファイルが変わっても
+別の内容を変換しません。中断時は起動した変換プロセスを終了・回収し、一時ファイルを削除します。
 DOCX・XLSX・PPTXなど変換ライブラリの対応形式が対象で、旧式のDOC・PPT等は変換できない場合があります。
 OCRは実装していません。画像だけのPDFや変換に失敗した資料は未確認として扱います。
 
@@ -130,16 +135,22 @@ APIからの受信自体に添付本文が含まれることはあります。�
 
 ```bash
 jgrants files "<検索結果のID>" --output ./jgrants-files --json
-jgrants read "<files[].pathで返された保存先>" --text
+jgrants read --text -- "<files[].pathで返された保存先>"
 ```
 
 `files` は `保存先/補助金ID/` の下に保存します。既存ファイルは上書きしません。
 再取得で置換する場合は `--overwrite` を明示します。
 同じ応答内の重複ファイル名は連番化し、元の名前も記録します。
 
-保存上限は1ファイル25 MiB・1回100 MiB、APIのJSON応答上限は展開後64 MiBです。
+保存上限は1ファイル25 MiB・1回100 MiB・1レコード1,024添付です。
+添付件数の上限は詳細のメタデータ生成時にも適用し、超過は`TOO_MANY_ATTACHMENTS`（終了コード4）で返します。
+APIのJSON応答上限は展開後64 MiBです。Python互換版は圧縮された受信データにも64 MiBの上限を適用します。
 添付データを実行したり、ZIPを自動展開したりしません。
 `read` の既定出力はJSON、`--text` を付けた場合だけ本文をそのまま出します。
+
+エージェントは返されたパスを、できるだけ`["jgrants", "read", "--text", "--", path]`のような
+引数配列で渡してください。シェルのコマンド文字列へそのまま埋め込むと、ファイル名に含まれる
+`$()`などが命令として展開される場合があります。シェル別の引用方法は[Skill](skills/jgrants/SKILL.md)にあります。
 
 ## Codex・Claude Code・その他のエージェント
 
@@ -170,10 +181,13 @@ Muse・Dotsの個別環境への自動登録や、ローカルSkillのクラウ�
 
 ## JSON・終了コード・通信設定
 
-成功結果は **stdoutにJSON**、失敗は **stderrにJSON** を出し、非ゼロで終了します。
+成功結果は **stdoutにUTF-8のJSON**、失敗は **stderrにUTF-8のJSON** を出し、非ゼロで終了します。
 `--help` と `--version` は人が読むテキストです。JSON結果には `schema_version: "1.0"` を付けます。
 API取得コマンドには出典・取得日時を、検索結果には検索条件も付けます。`read --text` は本文だけを出力します。
 Rust版とPython互換版は同じコマンドとJSON schema 1.0を使います。
+UTF-8で忠実に表現できない引数やパスは`INVALID_ARGUMENT`として拒否します。
+`head`など後段がパイプを閉じた場合は正常終了し、容量不足など出力先の障害は`OUTPUT_ERROR`（4）です。
+stderr自体が使えない場合はエラーをstdoutへ混ぜず、終了コードで失敗を通知します。
 
 | 終了コード | 意味 |
 | --- | --- |
@@ -189,6 +203,10 @@ HTTP 404そのものはHTTPエラー（3）です。HTTP 200で詳細が空の�
 ```bash
 jgrants --timeout 20 --retries 1 search --keyword "研究開発" --json
 ```
+
+`--timeout`の既定は30秒です。Rust版では1回の試行で接続から本文の受信完了までを含む期限、
+Python互換版では接続・各読み取り等の待ち時間上限です。Python版のゆっくり届く応答全体や、
+どちらの実装でも再試行と待機を含むコマンド全体が、この秒数以内に終わるとは限りません。
 
 一時的な通信障害とHTTP 429/502/503/504のみ再試行します。既定2回の追加試行、最初の通信を含め最大3回です。
 Retry-Afterが5秒を超える場合は指定より早く再送せず、再試行可能なエラーを返します。
@@ -251,7 +269,7 @@ JGRANTS_RUST_BIN=target/release/jgrants .venv/bin/python -m pytest tests_rust -q
 Windowsにもsymlink/reparse point検査と原子的な保存がありますが、祖先ディレクトリの同時差し替えへの耐性はUnixと同じではありません。
 
 [Python版の検証記録](docs/VALIDATION.md)、[Rust版の性能・互換性検証](docs/PERFORMANCE.md)、
-[API調査](docs/API.md)で、確認した範囲と未確認事項を分けています。
+[今回の品質改善](docs/QUALITY.md)、[API調査](docs/API.md)で、確認した範囲と未確認事項を分けています。
 
 ## 調査と設計
 
@@ -260,6 +278,7 @@ Windowsにもsymlink/reparse point検査と原子的な保存がありますが�
 - [Agent Skill](skills/jgrants/SKILL.md)
 - [Python版の検証結果と限界](docs/VALIDATION.md)
 - [Rust版の性能・互換性検証](docs/PERFORMANCE.md)
+- [Rust 0.3.1 / Python 0.2.1の品質改善と検証](docs/QUALITY.md)
 - [MIT License](LICENSE)
 
 元の実装を保持した基準コミットは `a3bd8d62076f83d897bd2d6ad8990d568637fc66` です。

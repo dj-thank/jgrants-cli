@@ -23,6 +23,7 @@ struct Cli {
         long,
         global = true,
         env = "JGRANTS_API_BASE_URL",
+        hide_env_values = true,
         help = "APIルート。既定は公式 /exp"
     )]
     base_url: Option<String>,
@@ -30,7 +31,7 @@ struct Cli {
         long,
         global = true,
         default_value_t = 30.0,
-        help = "1回の通信のタイムアウト秒"
+        help = "1回の通信全体のタイムアウト秒（接続から本文の読取完了まで）"
     )]
     timeout: f64,
     #[arg(
@@ -57,6 +58,9 @@ enum Command {
 }
 
 #[derive(Debug, Args)]
+#[command(
+    after_help = "例: jgrants search --keyword 設備 --area 東京都 --limit 20\n検索条件の正式名称: https://github.com/dj-thank/jgrants-cli/blob/main/skills/jgrants/references/api-filters.md"
+)]
 struct SearchArgs {
     #[arg(long, help = "検索語、2〜255文字")]
     keyword: String,
@@ -105,6 +109,9 @@ struct FilesArgs {
 }
 
 #[derive(Debug, Args)]
+#[command(
+    after_help = "追加変換環境の導入: https://github.com/dj-thank/jgrants-cli/blob/main/skills/jgrants/references/setup.md"
+)]
 struct ReadArgs {
     path: PathBuf,
     #[arg(long, help = "JSONで包まず本文だけを出力する")]
@@ -164,6 +171,10 @@ fn fail(error: AppError) -> i32 {
     error.exit_code
 }
 
+fn output_error() -> AppError {
+    AppError::new("OUTPUT_ERROR", "標準出力へ書き込めませんでした。", 4)
+}
+
 fn write_output(value: &Value, text: bool) -> io::Result<()> {
     let mut stdout = io::stdout().lock();
     if text {
@@ -175,7 +186,9 @@ fn write_output(value: &Value, text: bool) -> io::Result<()> {
                 .as_bytes(),
         )?;
     } else {
-        serde_json::to_writer_pretty(&mut stdout, value).map_err(io::Error::other)?;
+        // Preserve the underlying I/O kind, especially a downstream consumer
+        // closing its pipe. Error::other would turn BrokenPipe into Other.
+        serde_json::to_writer_pretty(&mut stdout, value).map_err(io::Error::from)?;
     }
     writeln!(stdout)
 }
@@ -189,8 +202,11 @@ fn main() {
                 error.kind(),
                 ErrorKind::DisplayHelp | ErrorKind::DisplayVersion
             ) {
-                let _ = error.print();
-                0
+                match error.print() {
+                    Ok(()) => 0,
+                    Err(error) if error.kind() == io::ErrorKind::BrokenPipe => 0,
+                    Err(_) => fail(output_error()),
+                }
             } else {
                 fail(AppError::invalid(error.to_string()))
             };
@@ -198,6 +214,10 @@ fn main() {
         }
     };
     if ctrlc::set_handler(|| {
+        if files::request_interrupt() {
+            // The converter loop kills/reaps its child before returning 130.
+            return;
+        }
         let _ = io::stderr().write_all(b"{\"schema_version\":\"1.0\",\"error\":{\"code\":\"INTERRUPTED\",\"message\":\"Interrupted.\",\"retryable\":false}}\n");
         std::process::exit(130);
     }).is_err() {
@@ -207,11 +227,7 @@ fn main() {
         Ok((value, text)) => match write_output(&value, text) {
             Ok(()) => 0,
             Err(error) if error.kind() == io::ErrorKind::BrokenPipe => 0,
-            Err(_) => fail(AppError::new(
-                "OUTPUT_ERROR",
-                "標準出力へ書き込めませんでした。",
-                4,
-            )),
+            Err(_) => fail(output_error()),
         },
         Err(error) => fail(error),
     };

@@ -9,10 +9,12 @@ from __future__ import annotations
 import json
 import math
 import re
+import threading
 import time
+import zlib
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from typing import Any
+from typing import Any, Iterator
 
 import httpx
 
@@ -25,6 +27,9 @@ _SORT_FIELDS = frozenset(
     {"created_date", "acceptance_start_datetime", "acceptance_end_datetime"}
 )
 _SUBSIDY_ID = re.compile(r"[A-Za-z0-9_-]{1,18}\Z")
+_SURROGATES = re.compile(r"[\ud800-\udfff]")
+_MAX_JSON_DEPTH = 128
+_DECODE_CHUNK_BYTES = 64 * 1024
 
 
 class JGrantsError(Exception):
@@ -65,6 +70,139 @@ def _reject_json_constant(value: str) -> None:
     raise ValueError("Non-finite JSON number")
 
 
+def _finite_json_float(value: str) -> float:
+    # parse_constant does not see finite-looking literals such as 1e400.
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("Non-finite JSON number")
+    return number
+
+
+def _validate_json_tree(value: Any) -> None:
+    """Reject values that cannot safely survive copying and UTF-8 JSON output."""
+    # An iterator stack uses space proportional to depth, not the number of
+    # search results. Never recursively traverse an untrusted JSON tree.
+    stack = [(iter((value,)), 0)]
+    while stack:
+        items, depth = stack[-1]
+        try:
+            item = next(items)
+        except StopIteration:
+            stack.pop()
+            continue
+        if isinstance(item, (dict, list)):
+            if depth >= _MAX_JSON_DEPTH:
+                raise ValueError("Excessive JSON nesting")
+            if isinstance(item, dict):
+                if any(_SURROGATES.search(key) for key in item):
+                    raise ValueError("Invalid Unicode in JSON")
+                children = iter(item.values())
+            else:
+                children = iter(item)
+            stack.append((children, depth + 1))
+        elif isinstance(item, str) and _SURROGATES.search(item):
+            raise ValueError("Invalid Unicode in JSON")
+
+
+def _response_too_large() -> JGrantsError:
+    return JGrantsError(
+        "RESPONSE_TOO_LARGE", "JGrants API response exceeds the 64 MiB limit."
+    )
+
+
+def _invalid_encoding() -> JGrantsError:
+    return JGrantsError(
+        "INVALID_RESPONSE", "JGrants API returned an invalid response encoding."
+    )
+
+
+def _response_chunks(response: httpx.Response) -> Iterator[bytes]:
+    """Decode raw HTTP bytes with bounded allocations and complete streams.
+
+    HTTPX's iter_bytes() decompresses before yielding a chunk, so checking a
+    yielded chunk's size cannot bound the decompressor's allocation.
+    """
+    encodings = [
+        value.strip().lower()
+        for value in response.headers.get("Content-Encoding", "").split(",")
+        if value.strip().lower() not in {"", "identity"}
+    ]
+    if len(encodings) > 1 or any(
+        value not in {"gzip", "x-gzip", "deflate"} for value in encodings
+    ):
+        raise _invalid_encoding()
+    # Custom transports may supply an already-read response. Its public content
+    # property contains decoded bytes; normal network responses remain streams.
+    if response.is_stream_consumed:
+        content = response.content
+        if len(content) > MAX_RESPONSE_BYTES:
+            raise _response_too_large()
+        yield content
+        return
+
+    encoding = encodings[0] if encodings else "identity"
+    decoder = (
+        zlib.decompressobj(zlib.MAX_WBITS | 16)
+        if encoding in {"gzip", "x-gzip"} else None
+    )
+    prefix = bytearray()
+    wire_size = decoded_size = 0
+    for chunk in response.iter_raw():
+        wire_size += len(chunk)
+        if wire_size > MAX_RESPONSE_BYTES:
+            raise _response_too_large()
+        if encoding == "identity":
+            yield chunk
+            continue
+        if not chunk:
+            continue
+        if decoder is None:
+            # HTTP "deflate" uses a zlib wrapper, but accept the raw DEFLATE
+            # variant supported by HTTPX too. Two bytes identify the wrapper
+            # even when the header arrives in separate network chunks.
+            needed = 2 - len(prefix)
+            prefix.extend(chunk[:needed])
+            chunk = chunk[needed:]
+            if len(prefix) < 2:
+                continue
+            wrapped = (
+                prefix[0] & 0x0F == 8
+                and prefix[0] >> 4 <= 7
+                and int.from_bytes(prefix) % 31 == 0
+            )
+            decoder = zlib.decompressobj(zlib.MAX_WBITS if wrapped else -zlib.MAX_WBITS)
+            chunk = bytes(prefix) + chunk
+        elif decoder.eof:
+            if encoding == "deflate":
+                raise _invalid_encoding()
+            # A gzip representation may contain multiple consecutive members.
+            decoder = zlib.decompressobj(zlib.MAX_WBITS | 16)
+        while True:
+            maximum = min(_DECODE_CHUNK_BYTES, MAX_RESPONSE_BYTES - decoded_size + 1)
+            try:
+                decoded = decoder.decompress(chunk, maximum)
+            except zlib.error:
+                raise _invalid_encoding() from None
+            decoded_size += len(decoded)
+            if decoded_size > MAX_RESPONSE_BYTES:
+                raise _response_too_large()
+            if decoded:
+                yield decoded
+            if decoder.eof:
+                chunk = decoder.unused_data
+                if not chunk:
+                    break
+                if encoding == "deflate":
+                    raise _invalid_encoding()
+                decoder = zlib.decompressobj(zlib.MAX_WBITS | 16)
+            else:
+                chunk = decoder.unconsumed_tail
+                if not chunk and len(decoded) < maximum:
+                    break
+    if encoding != "identity" and (decoder is None or not decoder.eof):
+        raise _invalid_encoding()
+
+
 class JGrantsClient:
     """Make bounded, read-only requests without starting a local server.
 
@@ -80,7 +218,7 @@ class JGrantsClient:
         retries: int = 2,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
-        if not isinstance(base_url, str):
+        if not isinstance(base_url, str) or _SURROGATES.search(base_url):
             raise _invalid("base_url must be an HTTP or HTTPS URL.")
         try:
             url = httpx.URL(base_url)
@@ -97,13 +235,16 @@ class JGrantsClient:
             raise _invalid(
                 "base_url must have an HTTP(S) host and no credentials, query, or fragment."
             )
-        if (
-            isinstance(timeout, bool)
-            or not isinstance(timeout, (int, float))
-            or not math.isfinite(timeout)
-            or timeout <= 0
-        ):
+        if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
             raise _invalid("timeout must be a positive finite number.")
+        try:
+            timeout = float(timeout)
+        except OverflowError:
+            raise _invalid("timeout is outside the supported timer range.") from None
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise _invalid("timeout must be a positive finite number.")
+        if timeout > threading.TIMEOUT_MAX:
+            raise _invalid("timeout is outside the supported timer range.")
         if isinstance(retries, bool) or not isinstance(retries, int) or not 0 <= retries <= 5:
             raise _invalid("retries must be an integer between 0 and 5.")
 
@@ -117,6 +258,7 @@ class JGrantsClient:
                 follow_redirects=False,
                 headers={
                     "Accept": "application/json",
+                    "Accept-Encoding": "gzip, deflate",
                     "User-Agent": "jgrants-cli/0.2.0",
                 },
             )
@@ -156,6 +298,8 @@ class JGrantsClient:
         """Search using the four required API query parameters."""
         if not isinstance(keyword, str) or not 2 <= len(keyword.strip()) <= 255:
             raise _invalid("keyword must contain between 2 and 255 characters.")
+        if _SURROGATES.search(keyword):
+            raise _invalid("keyword must contain valid Unicode characters.")
         if isinstance(acceptance, bool) or not isinstance(acceptance, int) or acceptance not in (0, 1):
             raise _invalid("acceptance must be 0 or 1.")
         if not isinstance(sort, str) or sort not in _SORT_FIELDS:
@@ -181,6 +325,8 @@ class JGrantsClient:
             if value is not None:
                 if not isinstance(value, str) or not value.strip():
                     raise _invalid(f"{name} must be a non-empty string when supplied.")
+                if _SURROGATES.search(value):
+                    raise _invalid(f"{name} must contain valid Unicode characters.")
                 params[name] = value.strip()
         return self._get("v1/public/subsidies", params=params)
 
@@ -271,18 +417,17 @@ class JGrantsClient:
         except ValueError:
             declared_length = 0
         if declared_length > MAX_RESPONSE_BYTES:
-            raise JGrantsError(
-                "RESPONSE_TOO_LARGE", "JGrants API response exceeds the 64 MiB limit."
-            )
+            raise _response_too_large()
         body = bytearray()
-        for chunk in response.iter_bytes():
+        for chunk in _response_chunks(response):
             if len(body) + len(chunk) > MAX_RESPONSE_BYTES:
-                raise JGrantsError(
-                    "RESPONSE_TOO_LARGE", "JGrants API response exceeds the 64 MiB limit."
-                )
+                raise _response_too_large()
             body.extend(chunk)
         try:
-            envelope = json.loads(body, parse_constant=_reject_json_constant)
+            envelope = json.loads(
+                body, parse_constant=_reject_json_constant, parse_float=_finite_json_float
+            )
+            _validate_json_tree(envelope)
         except (ValueError, UnicodeError, RecursionError):
             raise JGrantsError(
                 "INVALID_RESPONSE", "JGrants API returned invalid JSON."

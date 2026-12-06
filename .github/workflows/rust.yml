@@ -34,20 +34,18 @@ jobs:
         shell: bash
         run: ./target/release/jgrants${{ runner.os == 'Windows' && '.exe' || '' }} --version
       - uses: actions/setup-python@v5
-        if: runner.os == 'Linux'
         with:
           python-version: "3.12"
       - name: Check Python and Rust output contracts
-        if: runner.os == 'Linux'
         env:
-          JGRANTS_RUST_BIN: target/release/jgrants
+          JGRANTS_RUST_BIN: target/release/jgrants${{ runner.os == 'Windows' && '.exe' || '' }}
         run: |
           python -m pip install '.[dev]'
           python -m pytest tests_rust -q
+      - name: Package CLI with license and checksums
+        run: python scripts/package_artifact.py --binary target/release/jgrants${{ runner.os == 'Windows' && '.exe' || '' }} --platform ${{ runner.os }} --arch ${{ runner.arch }} --output dist/artifacts
       - uses: actions/upload-artifact@v4
         with:
           name: jgrants-${{ runner.os }}-${{ runner.arch }}
-          path: |
-            target/release/jgrants
-            target/release/jgrants.exe
+          path: dist/artifacts/*
           if-no-files-found: error

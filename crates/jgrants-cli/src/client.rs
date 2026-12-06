@@ -9,7 +9,7 @@ use std::fs;
 use std::io::{self, Read};
 use std::path::PathBuf;
 use std::thread;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use reqwest::blocking::{Client as HttpClient, ClientBuilder, Response};
 use reqwest::header::{HeaderMap, HeaderValue, ACCEPT, CONTENT_LENGTH, RETRY_AFTER};
@@ -287,6 +287,11 @@ impl Client {
         if timeout.is_zero() {
             return Err(AppError::invalid(
                 "timeout is below the supported timer resolution.",
+            ));
+        }
+        if Instant::now().checked_add(timeout).is_none() {
+            return Err(AppError::invalid(
+                "timeout is outside the supported timer range.",
             ));
         }
         if config.retries > 5 {
@@ -749,6 +754,8 @@ mod tests {
             "<html>private</html>",
             "{\"result\":[],\"x\":NaN}",
             "{\"result\":[],\"x\":1e400}",
+            r#"{"result":[{"title":"\ud800"}]}"#,
+            r#"{"result":[],"metadata":{"\udfff":"private"}}"#,
         ] {
             let (url, _, handle) = server(vec![(200, vec![], body.as_bytes().to_vec())]);
             let error = test_client(url, 0).search(&parameters()).unwrap_err();
@@ -756,6 +763,20 @@ mod tests {
             assert!(!error.message.contains("private"));
             handle.join().unwrap();
         }
+    }
+
+    #[test]
+    fn excessive_json_nesting_is_rejected_before_service_processing() {
+        let body = format!(
+            "{{\"result\":[{{\"extra\":{}0{}}}]}}",
+            "[".repeat(500),
+            "]".repeat(500)
+        );
+        let (url, _, handle) = server(vec![(200, vec![], body.into_bytes())]);
+        let error = test_client(url, 0).search(&parameters()).unwrap_err();
+        assert_eq!(error.code, "INVALID_RESPONSE");
+        assert!(!error.retryable);
+        handle.join().unwrap();
     }
 
     #[test]
@@ -971,7 +992,7 @@ mod tests {
             assert!(!error.message.contains("private"));
             assert!(!error.message.contains("secret"));
         }
-        for timeout in [0.0, -1.0, f64::INFINITY, f64::NAN, f64::MAX] {
+        for timeout in [0.0, -1.0, 1e-300, 1e19, f64::INFINITY, f64::NAN, f64::MAX] {
             assert_eq!(
                 Client::with_environment(
                     ClientConfig {

@@ -6,12 +6,13 @@
 //! directory replacement with the portable filesystem API.
 
 use std::borrow::Cow;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::ffi::OsStr;
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use base64::engine::general_purpose::STANDARD;
@@ -32,9 +33,28 @@ const KINDS: [&str; 3] = [
 const DATA_KEYS: [&str; 4] = ["data", "file_data", "base64", "content_base64"];
 const MAX_FILE_BYTES: usize = 25 * 1024 * 1024;
 const MAX_TOTAL_BYTES: usize = 100 * 1024 * 1024;
+const MAX_ATTACHMENTS: usize = 1024;
 const CONVERTER_STDOUT_LIMIT: u64 = 32 * 1024 * 1024;
 const CONVERTER_STDERR_LIMIT: u64 = 256 * 1024;
 const CONVERTER_TIMEOUT: Duration = Duration::from_secs(60);
+static INTERRUPTED: AtomicBool = AtomicBool::new(false);
+static CONVERTER_ACTIVE: AtomicBool = AtomicBool::new(false);
+
+/// Ask an active converter to stop and report whether its cleanup must finish.
+/// Callers may exit immediately when false: a later converter checks the flag
+/// before spawning, closing the race with the signal handler.
+pub fn request_interrupt() -> bool {
+    INTERRUPTED.store(true, Ordering::SeqCst);
+    CONVERTER_ACTIVE.load(Ordering::SeqCst)
+}
+
+fn check_interrupted() -> Result<()> {
+    if INTERRUPTED.load(Ordering::SeqCst) {
+        Err(AppError::new("INTERRUPTED", "処理を中断しました。", 130))
+    } else {
+        Ok(())
+    }
+}
 
 #[derive(Debug)]
 struct Attachment<'a> {
@@ -100,6 +120,18 @@ fn attachments(detail: &Value) -> Result<Vec<Attachment<'_>>> {
     })?;
     let mut result = Vec::new();
     for kind in KINDS {
+        let count = match object.get(kind) {
+            Some(Value::Array(items)) => items.len(),
+            Some(Value::Object(_)) => 1,
+            _ => 0,
+        };
+        if count > MAX_ATTACHMENTS - result.len() {
+            return Err(AppError::new(
+                "TOO_MANY_ATTACHMENTS",
+                "添付資料は1回に1024件まで扱えます。",
+                4,
+            ));
+        }
         match object.get(kind) {
             None | Some(Value::Null) => {}
             Some(value @ Value::Object(_)) => result.push(attachment(kind, 1, value)?),
@@ -212,24 +244,45 @@ fn safe_filename(name: &str, fallback: &str) -> String {
     if name.is_empty() {
         name = fallback.to_owned();
     }
-    let base = name.split('.').next().unwrap_or("").to_ascii_uppercase();
-    let reserved = matches!(base.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-        || (base.len() == 4
-            && (base.starts_with("COM") || base.starts_with("LPT"))
-            && matches!(base.as_bytes()[3], b'1'..=b'9'));
-    if reserved {
-        name.insert(0, '_');
-    }
     let (mut stem, mut suffix) = split_suffix(&name);
     if suffix.len() > 32 {
         stem = &name;
         suffix = "";
     }
     let stem = truncate_bytes(stem, 220 - suffix.len());
-    format!(
+    let mut name = format!(
         "{}{suffix}",
         if stem.is_empty() { "attachment" } else { stem }
     )
+    .trim_end_matches([' ', '.'])
+    .to_owned();
+    if name.is_empty() {
+        name = "attachment".to_owned();
+    }
+    // Truncation can create a reserved name or an unsafe trailing dot/space.
+    let base = name
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .trim_end_matches(' ')
+        .to_ascii_uppercase();
+    let numbered_device = base
+        .strip_prefix("COM")
+        .or_else(|| base.strip_prefix("LPT"))
+        .is_some_and(|number| {
+            matches!(
+                number,
+                "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
+            )
+        });
+    if matches!(
+        base.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) || numbered_device
+    {
+        name.insert(0, '_');
+    }
+    name
 }
 
 fn decode_attachment(item: &Attachment<'_>, limit: usize) -> Result<Vec<u8>> {
@@ -297,6 +350,7 @@ struct Planned<'a> {
 fn prepare(detail: &Value, file_limit: usize, total_limit: usize) -> Result<Vec<Planned<'_>>> {
     let mut result = Vec::new();
     let mut used = HashSet::new();
+    let mut next_duplicate = HashMap::new();
     let mut total = 0_usize;
     for item in attachments(detail)? {
         let bytes = decode_attachment(&item, file_limit)?;
@@ -316,12 +370,14 @@ fn prepare(detail: &Value, file_limit: usize, total_limit: usize) -> Result<Vec<
         }
         let name = safe_filename(&item.name, &format!("{}_{}.bin", item.kind, item.index));
         let mut candidate = name.clone();
-        let mut duplicate = 2;
+        let key = name.as_str().case_fold().collect::<String>();
+        let mut duplicate = *next_duplicate.get(&key).unwrap_or(&2);
+        let (stem, suffix) = split_suffix(&name);
         while !used.insert(candidate.as_str().case_fold().collect::<String>()) {
-            let (stem, suffix) = split_suffix(&name);
             candidate = format!("{stem}_{duplicate}{suffix}");
             duplicate += 1;
         }
+        next_duplicate.insert(key, duplicate);
         result.push(Planned {
             attachment: item,
             name: candidate,
@@ -332,6 +388,9 @@ fn prepare(detail: &Value, file_limit: usize, total_limit: usize) -> Result<Vec<
 }
 
 pub(crate) fn absolute_path(path: &Path) -> Result<PathBuf> {
+    if path.to_str().is_none() {
+        return Err(AppError::invalid("パスは有効なUTF-8で指定してください。"));
+    }
     let expanded = match path.strip_prefix("~") {
         Ok(rest) => {
             let variable = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
@@ -351,6 +410,9 @@ pub(crate) fn absolute_path(path: &Path) -> Result<PathBuf> {
             .map_err(|_| file_read_error())?
             .join(expanded)
     };
+    if absolute.to_str().is_none() {
+        return Err(AppError::invalid("パスは有効なUTF-8で指定してください。"));
+    }
     let mut normalized = PathBuf::new();
     for component in absolute.components() {
         match component {
@@ -605,6 +667,22 @@ mod storage {
         if is_link(&metadata) || !metadata.is_file() {
             return Err(file_read_error());
         }
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            // Open a raced-in reparse point itself instead of following it.
+            let file = fs::OpenOptions::new()
+                .read(true)
+                .custom_flags(0x00200000) // FILE_FLAG_OPEN_REPARSE_POINT
+                .open(path)
+                .map_err(|_| file_read_error())?;
+            let metadata = file.metadata().map_err(|_| file_read_error())?;
+            if is_link(&metadata) || !metadata.is_file() {
+                return Err(file_read_error());
+            }
+            Ok(file)
+        }
+        #[cfg(not(windows))]
         File::open(path).map_err(|_| file_read_error())
     }
 }
@@ -625,7 +703,7 @@ pub fn save_attachments(detail: &Value, output: &Path, overwrite: bool) -> Resul
         saved.push(json!({
             "kind": item.attachment.kind, "index": item.attachment.index,
             "name": item.name, "original_name": item.attachment.name,
-            "path": directory.path.join(&item.name).to_string_lossy(),
+            "path": directory.path.join(&item.name).to_str().unwrap(),
             "size_bytes": item.bytes.len(), "sha256": format!("{:x}", Sha256::digest(&item.bytes)),
         }));
     }
@@ -694,6 +772,36 @@ fn stop_converter(child: &mut std::process::Child) {
     let _ = child.wait();
 }
 
+struct ConverterGuard {
+    child: Option<std::process::Child>,
+    snapshot: Option<tempfile::TempDir>,
+}
+
+impl ConverterGuard {
+    fn new() -> Result<Self> {
+        CONVERTER_ACTIVE.store(true, Ordering::SeqCst);
+        let guard = Self {
+            child: None,
+            snapshot: None,
+        };
+        // A signal arriving before the active flag was set must never be
+        // followed by a spawn, even if the handler is about to exit.
+        check_interrupted()?;
+        Ok(guard)
+    }
+}
+
+impl Drop for ConverterGuard {
+    fn drop(&mut self) {
+        if let Some(child) = self.child.as_mut() {
+            stop_converter(child);
+        }
+        // Reap the reader before removing its snapshot, including on Windows.
+        self.snapshot.take();
+        CONVERTER_ACTIVE.store(false, Ordering::SeqCst);
+    }
+}
+
 fn python_converter_command(path: &Path, python: &OsStr) -> Command {
     let mut command = Command::new(python);
     // Only the selected interpreter's installed package may supply the
@@ -707,24 +815,48 @@ fn python_converter_command(path: &Path, python: &OsStr) -> Command {
 }
 
 fn python_read_with(path: &Path, python: &OsStr, timeout: Duration) -> Result<Value> {
+    let mut converter = ConverterGuard::new()?;
+    let result = python_read_guarded(path, python, timeout, &mut converter);
+    drop(converter);
+    // A signal may arrive while Drop is reaping the child or removing the
+    // snapshot. Honor that deferred signal before returning either outcome.
+    check_interrupted()?;
+    result
+}
+
+fn python_read_guarded(
+    path: &Path,
+    python: &OsStr,
+    timeout: Duration,
+    converter: &mut ConverterGuard,
+) -> Result<Value> {
+    let bytes = read_local_bytes(path)?;
+    let snapshot_directory = tempfile::tempdir().map_err(|_| file_read_error())?;
+    let suffix = path.extension().and_then(OsStr::to_str).unwrap_or("");
+    let snapshot = snapshot_directory.path().join(format!("document.{suffix}"));
+    converter.snapshot = Some(snapshot_directory);
+    fs::write(&snapshot, &bytes).map_err(|_| file_read_error())?;
     // Temporary files prevent pipe deadlocks and let the parent inspect output
     // sizes while conversion is running. JSON parsing is bounded separately.
     let mut stdout = tempfile::tempfile().map_err(|_| file_read_error())?;
     let mut stderr = tempfile::tempfile().map_err(|_| file_read_error())?;
-    let mut child = python_converter_command(path, python)
-        .stdin(Stdio::null())
-        .stdout(stdout.try_clone().map_err(|_| file_read_error())?)
-        .stderr(stderr.try_clone().map_err(|_| file_read_error())?)
-        .spawn()
-        .map_err(|_| converter_dependency_error())?;
+    check_interrupted()?;
+    converter.child = Some(
+        python_converter_command(&snapshot, python)
+            .stdin(Stdio::null())
+            .stdout(stdout.try_clone().map_err(|_| file_read_error())?)
+            .stderr(stderr.try_clone().map_err(|_| file_read_error())?)
+            .spawn()
+            .map_err(|_| converter_dependency_error())?,
+    );
     let started = Instant::now();
     let status = loop {
+        check_interrupted()?;
         let lengths = stdout
             .metadata()
             .and_then(|out| stderr.metadata().map(|err| (out.len(), err.len())));
         match lengths {
             Ok((out, err)) if out > CONVERTER_STDOUT_LIMIT || err > CONVERTER_STDERR_LIMIT => {
-                stop_converter(&mut child);
                 return Err(AppError::new(
                     "DOCUMENT_OUTPUT_TOO_LARGE",
                     "文書変換の出力が上限を超えています。資料を分割してください。",
@@ -732,21 +864,18 @@ fn python_read_with(path: &Path, python: &OsStr, timeout: Duration) -> Result<Va
                 ));
             }
             Err(_) => {
-                stop_converter(&mut child);
                 return Err(file_read_error());
             }
             _ => {}
         }
-        match child.try_wait() {
+        match converter.child.as_mut().unwrap().try_wait() {
             Ok(Some(status)) => break status,
             Err(_) => {
-                stop_converter(&mut child);
                 return Err(converter_output_error());
             }
             Ok(None) => {}
         }
         if started.elapsed() >= timeout {
-            stop_converter(&mut child);
             return Err(AppError::new(
                 "DOCUMENT_TIMEOUT",
                 "文書変換が60秒の制限時間を超えました。資料を分割してください。",
@@ -778,7 +907,52 @@ fn python_read_with(path: &Path, python: &OsStr, timeout: Duration) -> Result<Va
             4,
         ));
     }
-    parse_converter_output(status.success(), status.code(), &out, &err)
+    check_interrupted()?;
+    let mut result = parse_converter_output(status.success(), status.code(), &out, &err)?;
+    // The converter only sees the private snapshot. Public metadata continues
+    // to describe the user's selected file, with its actual bounded byte count.
+    result["path"] = json!(path.to_str().ok_or_else(|| {
+        AppError::invalid("パスは有効なUTF-8で指定してください。")
+    })?);
+    result["name"] = json!(path.file_name().and_then(OsStr::to_str).unwrap_or(""));
+    result["size_bytes"] = json!(bytes.len());
+    Ok(result)
+}
+
+fn read_local_bytes(path: &Path) -> Result<Vec<u8>> {
+    let file = storage::open_read(path)?;
+    let metadata = file.metadata().map_err(|_| file_read_error())?;
+    if !metadata.is_file() {
+        return Err(AppError::new(
+            "INVALID_FILE",
+            "通常のローカルファイルを指定してください。",
+            4,
+        ));
+    }
+    if metadata.len() > MAX_FILE_BYTES as u64 {
+        return Err(AppError::new(
+            "FILE_TOO_LARGE",
+            "読み取るファイルが25 MiBの上限を超えています。",
+            4,
+        ));
+    }
+    read_bounded(file, MAX_FILE_BYTES)
+}
+
+fn read_bounded(reader: impl Read, limit: usize) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    reader
+        .take(limit as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| file_read_error())?;
+    if bytes.len() > limit {
+        return Err(AppError::new(
+            "FILE_TOO_LARGE",
+            "読み取るファイルが25 MiBの上限を超えています。",
+            4,
+        ));
+    }
+    Ok(bytes)
 }
 
 /// Read UTF-8 locally; use an explicitly available Python converter for documents.
@@ -822,26 +996,7 @@ pub fn read_document(path: &Path) -> Result<Value> {
     ]
     .contains(&suffix.as_str())
     {
-        let file = storage::open_read(&path)?;
-        let metadata = file.metadata().map_err(|_| file_read_error())?;
-        if !metadata.is_file() {
-            return Err(AppError::new(
-                "INVALID_FILE",
-                "通常のローカルファイルを指定してください。",
-                4,
-            ));
-        }
-        let mut bytes = Vec::new();
-        file.take(MAX_FILE_BYTES as u64 + 1)
-            .read_to_end(&mut bytes)
-            .map_err(|_| file_read_error())?;
-        if bytes.len() > MAX_FILE_BYTES {
-            return Err(AppError::new(
-                "FILE_TOO_LARGE",
-                "読み取るファイルが25 MiBの上限を超えています。",
-                4,
-            ));
-        }
+        let bytes = read_local_bytes(&path)?;
         let body = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&bytes);
         let text = std::str::from_utf8(body).map_err(|_| {
             AppError::new(
@@ -857,7 +1012,7 @@ pub fn read_document(path: &Path) -> Result<Value> {
             Cow::Borrowed(text)
         };
         let mut result = json!({
-            "path": path.to_string_lossy(), "name": path.file_name().unwrap_or_default().to_string_lossy(),
+            "path": path.to_str().unwrap(), "name": path.file_name().unwrap_or_default().to_str().unwrap(),
             "size_bytes": bytes.len(), "mime_type": mime_guess::from_path(&path).first_or_octet_stream().to_string(),
             "content": content, "format": "text", "extraction_method": "utf-8",
         });
@@ -891,6 +1046,47 @@ pub fn read_document(path: &Path) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    static CONVERTER_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn lock_converter_tests() -> std::sync::MutexGuard<'static, ()> {
+        let lock = CONVERTER_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        INTERRUPTED.store(false, Ordering::SeqCst);
+        CONVERTER_ACTIVE.store(false, Ordering::SeqCst);
+        lock
+    }
+
+    #[cfg(unix)]
+    fn fixture_converter(directory: &Path, source: &str) -> Option<PathBuf> {
+        use std::os::unix::fs::PermissionsExt;
+        let interpreter = ["python3", "python"].iter().find_map(|name| {
+            let output = Command::new(name)
+                .args(["-I", "-c", "import sys; print(sys.executable)"])
+                .output()
+                .ok()?;
+            if !output.status.success() {
+                return None;
+            }
+            Some(String::from_utf8(output.stdout).ok()?.trim().to_owned())
+        })?;
+        let script = directory.join("converter-fixture.py");
+        fs::write(&script, source).unwrap();
+        let wrapper = directory.join("fixture-python");
+        let quoted = |value: &str| format!("'{}'", value.replace('\'', "'\\''"));
+        fs::write(
+            &wrapper,
+            format!(
+                "#!/bin/sh\nexec {} {} \"$@\"\n",
+                quoted(&interpreter),
+                quoted(script.to_str().unwrap())
+            ),
+        )
+        .unwrap();
+        fs::set_permissions(&wrapper, fs::Permissions::from_mode(0o700)).unwrap();
+        Some(wrapper)
+    }
 
     fn physical_tempdir() -> tempfile::TempDir {
         // macOS commonly exposes its temp root through /var -> /private/var.
@@ -1006,6 +1202,135 @@ mod tests {
         assert_eq!(plan[3].name, "STRASSE_2.txt");
         assert_eq!(plan[4].name, "é.txt");
         assert_eq!(plan[5].name, "é_2.txt");
+    }
+
+    #[test]
+    fn windows_device_names_and_truncated_endings_are_portable() {
+        for name in [
+            "COM¹.txt",
+            "LPT².docx",
+            "LPT³",
+            "CONIN$",
+            "CONOUT$.txt",
+            "CON .txt",
+            "AUX   .pdf",
+        ] {
+            assert_eq!(safe_filename(name, "fallback.bin"), format!("_{name}"));
+        }
+        for name in [
+            format!("{} b", "a".repeat(219)),
+            format!("{}.{}", "a".repeat(219), "b".repeat(33)),
+        ] {
+            let safe = safe_filename(&name, "fallback.bin");
+            assert!(!safe.ends_with([' ', '.']));
+            assert!(safe.len() < 255);
+        }
+        let reserved_after_truncation = format!("CON{}x.txt", " ".repeat(217));
+        assert!(safe_filename(&reserved_after_truncation, "fallback.bin").starts_with("_CON"));
+    }
+
+    #[test]
+    fn duplicate_names_preserve_existing_numbered_attachments() {
+        let items: Vec<Value> = [
+            "same.txt",
+            "same_2.txt",
+            "SAME.txt",
+            "same_2.txt",
+            "same.txt",
+            "same_3.txt",
+        ]
+        .iter()
+        .map(|name| attached(name, b"x"))
+        .collect();
+        let detail = json!({"application_guidelines": items});
+        let plan = prepare(&detail, 100, 100).unwrap();
+        assert_eq!(
+            plan.iter()
+                .map(|item| item.name.as_str())
+                .collect::<Vec<_>>(),
+            [
+                "same.txt",
+                "same_2.txt",
+                "SAME_3.txt",
+                "same_2_2.txt",
+                "same_4.txt",
+                "same_3_2.txt"
+            ]
+        );
+    }
+
+    #[test]
+    fn attachment_count_is_bounded_across_all_kinds_before_writes() {
+        let mut detail =
+            json!({"application_guidelines": vec![attached("same.txt", b"x"); MAX_ATTACHMENTS]});
+        assert_eq!(
+            attachment_metadata(&detail)
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .len(),
+            MAX_ATTACHMENTS
+        );
+        let plan = prepare(&detail, 100, MAX_ATTACHMENTS).unwrap();
+        assert_eq!(plan.last().unwrap().name, "same_1024.txt");
+        detail["application_form"] = attached("extra.txt", b"x");
+        let temp = physical_tempdir();
+        let output = temp.path().join("not-created");
+        let error = save_attachments(&detail, &output, false).unwrap_err();
+        assert_eq!(error.code, "TOO_MANY_ATTACHMENTS");
+        assert_eq!(error.exit_code, 4);
+        assert!(!output.exists());
+        assert_eq!(
+            attachment_metadata(&detail).unwrap_err().code,
+            "TOO_MANY_ATTACHMENTS"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn non_utf8_paths_are_rejected_without_lossy_metadata() {
+        use std::os::unix::ffi::OsStringExt;
+        let temp = physical_tempdir();
+        let path = temp
+            .path()
+            .join(std::ffi::OsString::from_vec(b"invalid-\xff.txt".to_vec()));
+        fs::write(&path, b"text").unwrap();
+        let error = read_document(&path).unwrap_err();
+        assert_eq!(error.code, "INVALID_ARGUMENT");
+        assert_eq!(error.exit_code, 2);
+        assert_eq!(absolute_path(&path).unwrap_err().code, "INVALID_ARGUMENT");
+    }
+
+    #[test]
+    fn bounded_reader_rejects_bytes_past_the_metadata_limit() {
+        assert_eq!(
+            read_bounded(std::io::Cursor::new(vec![b'x'; 32]), 32)
+                .unwrap()
+                .len(),
+            32
+        );
+        assert_eq!(
+            read_bounded(std::io::Cursor::new(vec![b'x'; 33]), 32)
+                .unwrap_err()
+                .code,
+            "FILE_TOO_LARGE"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn pinned_descriptor_keeps_original_bytes_after_path_is_replaced() {
+        use std::os::unix::fs::symlink;
+        let temp = physical_tempdir();
+        let path = temp.path().join("selected.txt");
+        let outside = temp.path().join("outside.txt");
+        fs::write(&path, b"selected").unwrap();
+        fs::write(&outside, b"outside").unwrap();
+        let file = storage::open_read(&path).unwrap();
+        fs::remove_file(&path).unwrap();
+        symlink(&outside, &path).unwrap();
+        assert_eq!(read_bounded(file, 32).unwrap(), b"selected");
+        assert!(storage::open_read(&path).is_err());
     }
 
     #[test]
@@ -1338,7 +1663,9 @@ Path(__file__).with_name("shadow-startup-ran").write_text("ran", encoding="utf-8
 
     #[test]
     fn missing_converter_program_is_an_actionable_dependency_error() {
+        let _lock = lock_converter_tests();
         let temp = physical_tempdir();
+        fs::write(temp.path().join("doc.pdf"), b"fixture").unwrap();
         let error = python_read_with(
             &temp.path().join("doc.pdf"),
             temp.path().join("nonexistent-python").as_os_str(),
@@ -1347,5 +1674,97 @@ Path(__file__).with_name("shadow-startup-ran").write_text("ran", encoding="utf-8
         .unwrap_err();
         assert_eq!(error.code, "MISSING_DEPENDENCY");
         assert_eq!(error.exit_code, 5);
+        assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn converter_guard_honors_interrupt_before_and_after_activation() {
+        let _lock = lock_converter_tests();
+        assert!(!request_interrupt());
+        assert_eq!(ConverterGuard::new().err().unwrap().code, "INTERRUPTED");
+        assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
+        INTERRUPTED.store(false, Ordering::SeqCst);
+        let guard = ConverterGuard::new().unwrap();
+        assert!(request_interrupt());
+        assert_eq!(check_interrupted().unwrap_err().exit_code, 130);
+        drop(guard);
+        assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
+        INTERRUPTED.store(false, Ordering::SeqCst);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn converter_reads_snapshot_and_returns_original_file_metadata() {
+        let _lock = lock_converter_tests();
+        let temp = physical_tempdir();
+        let document = temp.path().join("original.pdf");
+        fs::write(&document, b"selected document").unwrap();
+        let source = format!(
+            "from pathlib import Path\noriginal = Path({})\n",
+            json!(document.to_str().unwrap())
+        ) + r#"import json, sys
+original.write_text("replacement", encoding="utf-8")
+snapshot = Path(sys.argv[-1])
+print(json.dumps({"content": snapshot.read_text(), "extraction_method": "fixture",
+    "path": str(snapshot), "name": snapshot.name, "size_bytes": 999,
+    "snapshot_path": str(snapshot)}))
+"#;
+        let Some(interpreter) = fixture_converter(temp.path(), &source) else {
+            return;
+        };
+        let result =
+            python_read_with(&document, interpreter.as_os_str(), Duration::from_secs(5)).unwrap();
+        assert_eq!(result["content"], "selected document");
+        assert_eq!(result["path"], document.to_str().unwrap());
+        assert_eq!(result["name"], "original.pdf");
+        assert_eq!(result["size_bytes"], 17);
+        assert_eq!(fs::read_to_string(&document).unwrap(), "replacement");
+        let snapshot = Path::new(result["snapshot_path"].as_str().unwrap());
+        assert!(!snapshot.parent().unwrap().exists());
+        assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn converter_interruption_reaps_the_child_and_removes_snapshot() {
+        let _lock = lock_converter_tests();
+        let temp = physical_tempdir();
+        let document = temp.path().join("original.pdf");
+        fs::write(&document, b"selected").unwrap();
+        let marker = temp.path().join("started.json");
+        let source = format!(
+            "from pathlib import Path\nmarker = Path({})\n",
+            json!(marker.to_str().unwrap())
+        ) + r#"import json, os, sys, time
+marker.write_text(json.dumps({"pid": os.getpid(), "snapshot": sys.argv[-1]}), encoding="utf-8")
+time.sleep(30)
+"#;
+        let Some(interpreter) = fixture_converter(temp.path(), &source) else {
+            return;
+        };
+        let marker_for_interrupt = marker.clone();
+        let interrupter = std::thread::spawn(move || {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while !marker_for_interrupt.exists() && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert!(marker_for_interrupt.exists());
+            assert!(request_interrupt());
+        });
+        let error = python_read_with(&document, interpreter.as_os_str(), Duration::from_secs(10))
+            .unwrap_err();
+        interrupter.join().unwrap();
+        assert_eq!(error.code, "INTERRUPTED");
+        assert_eq!(error.exit_code, 130);
+        let started: Value = serde_json::from_slice(&fs::read(&marker).unwrap()).unwrap();
+        let status = Command::new("kill")
+            .args(["-0", &started["pid"].to_string()])
+            .output()
+            .unwrap();
+        assert!(!status.status.success());
+        let snapshot = Path::new(started["snapshot"].as_str().unwrap());
+        assert!(!snapshot.parent().unwrap().exists());
+        assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
+        INTERRUPTED.store(false, Ordering::SeqCst);
     }
 }

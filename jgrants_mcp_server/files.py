@@ -10,10 +10,12 @@ import base64
 import binascii
 import copy
 import hashlib
+import io
 import mimetypes
 import os
 import re
 import stat
+import tempfile
 import unicodedata
 import uuid
 from contextlib import contextmanager
@@ -26,6 +28,7 @@ ATTACHMENT_KINDS = ("application_guidelines", "outline_of_grant", "application_f
 _DATA_KEYS = frozenset({"data", "file_data", "base64", "content_base64"})
 _MAX_FILE_BYTES = 25 * 1024 * 1024
 _MAX_TOTAL_BYTES = 100 * 1024 * 1024
+_MAX_ATTACHMENTS = 1024
 _TEXT_SUFFIXES = {".txt", ".text", ".md", ".json", ".csv", ".tsv", ".log", ".yaml", ".yml"}
 _OFFICE_SUFFIXES = {".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".html", ".htm", ".xml", ".rtf"}
 _ARCHIVE_SUFFIXES = {".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar"}
@@ -47,6 +50,8 @@ def iter_attachments(detail: dict[str, Any]) -> list[dict[str, Any]]:
         items = [value] if isinstance(value, dict) else value
         if not isinstance(items, list):
             raise JGrantsError("INVALID_ATTACHMENT", f"{kind} の形式が不正です。")
+        if len(attachments) + len(items) > _MAX_ATTACHMENTS:
+            raise JGrantsError("TOO_MANY_ATTACHMENTS", "添付資料は1回に1024件まで扱えます。", exit_code=4)
         for index, item in enumerate(items, start=1):
             if not isinstance(item, dict):
                 raise JGrantsError("INVALID_ATTACHMENT", f"{kind} の添付情報が不正です。")
@@ -98,8 +103,6 @@ def _safe_filename(name: str, fallback: str) -> str:
     name = re.sub(r'[<>:"/\\|?*]', "_", name).strip(" .")
     if not name:
         name = fallback
-    if re.fullmatch(r"(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])", name.split(".")[0]):
-        name = "_" + name
     # Leave room for duplicate suffixes and avoid common 255-byte name limits.
     suffix = Path(name).suffix
     if len(suffix.encode("utf-8")) > 32:
@@ -107,7 +110,34 @@ def _safe_filename(name: str, fallback: str) -> str:
     stem = name[:-len(suffix)] if suffix else name
     budget = 220 - len(suffix.encode("utf-8"))
     stem = stem.encode("utf-8")[:budget].decode("utf-8", errors="ignore")
-    return (stem or "attachment") + suffix
+    name = ((stem or "attachment") + suffix).rstrip(" .") or "attachment"
+    # Truncation can create a device name or trailing dot/space, so validate
+    # the completed name. Windows also reserves superscript 1, 2 and 3.
+    base = name.split(".")[0].rstrip(" ")
+    if re.fullmatch(r"(?i:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9¹²³]|LPT[1-9¹²³])", base):
+        name = "_" + name
+    return name
+
+
+def absolute_path(path: Path) -> Path:
+    """Resolve a path that can be represented faithfully in the JSON output."""
+    path = Path(path)
+    try:
+        str(path).encode("utf-8")
+        absolute = Path(os.path.abspath(path.expanduser()))
+        str(absolute).encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise JGrantsError("INVALID_ARGUMENT", "パスは有効なUTF-8で指定してください。", exit_code=2) from exc
+    except (RuntimeError, ValueError) as exc:
+        raise JGrantsError("INVALID_ARGUMENT", "パスを解決できません。絶対パスを指定してください。", exit_code=2) from exc
+    return absolute
+
+
+def _is_link(metadata: os.stat_result) -> bool:
+    return stat.S_ISLNK(metadata.st_mode) or bool(
+        getattr(metadata, "st_file_attributes", 0)
+        & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+    )
 
 
 def _decode_attachment(item: dict[str, Any], max_file_bytes: int) -> bytes:
@@ -135,7 +165,7 @@ def _decode_attachment(item: dict[str, Any], max_file_bytes: int) -> bytes:
 @contextmanager
 def _output_directory(path: Path) -> Iterator[tuple[Path, int | None]]:
     """Pin directories with no-follow descriptors where the OS supports it."""
-    absolute = Path(os.path.abspath(path.expanduser()))
+    absolute = absolute_path(path)
     use_dir_fd = os.open in os.supports_dir_fd and hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_DIRECTORY")
     descriptor: int | None = None
     try:
@@ -157,10 +187,12 @@ def _output_directory(path: Path) -> Iterator[tuple[Path, int | None]]:
             current = Path(absolute.anchor)
             for part in absolute.parts[1:]:
                 current /= part
-                if current.is_symlink():
-                    raise JGrantsError("UNSAFE_OUTPUT_PATH", "保存先にシンボリックリンクは使用できません。", exit_code=4)
-                current.mkdir(exist_ok=True)
-                if not current.is_dir():
+                try:
+                    metadata = current.lstat()
+                except FileNotFoundError:
+                    current.mkdir(exist_ok=True)
+                    metadata = current.lstat()
+                if _is_link(metadata) or not stat.S_ISDIR(metadata.st_mode):
                     raise JGrantsError("UNSAFE_OUTPUT_PATH", "保存先がディレクトリではありません。", exit_code=4)
         yield absolute, descriptor
     except OSError as exc:
@@ -230,8 +262,10 @@ def save_attachments(
     for limit in (max_file_bytes, max_total_bytes):
         if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
             raise JGrantsError("INVALID_ARGUMENT", "ファイルサイズ上限は正の整数で指定してください。", exit_code=2)
+    output_dir = absolute_path(output_dir)
     plan: list[tuple[dict[str, Any], str, bytes]] = []
     used: set[str] = set()
+    next_duplicate: dict[str, int] = {}
     total = 0
     for item in iter_attachments(detail):
         data = _decode_attachment(item, max_file_bytes)
@@ -240,11 +274,13 @@ def save_attachments(
             raise JGrantsError("ATTACHMENTS_TOO_LARGE", "添付資料の合計が保存サイズの上限を超えています。", exit_code=4)
         name = _safe_filename(item["name"], f"{item['kind']}_{item['index']}.bin")
         candidate = name
-        duplicate = 2
+        key = name.casefold()
+        duplicate = next_duplicate.get(key, 2)
+        path = Path(name)
         while candidate.casefold() in used:
-            path = Path(name)
             candidate = f"{path.stem}_{duplicate}{path.suffix}"
             duplicate += 1
+        next_duplicate[key] = duplicate
         used.add(candidate.casefold())
         plan.append((item, candidate, data))
     if not plan:
@@ -255,7 +291,7 @@ def save_attachments(
             existing = _target_status(directory, descriptor, name)
             if existing is None:
                 continue
-            if not stat.S_ISREG(existing.st_mode):
+            if _is_link(existing) or not stat.S_ISREG(existing.st_mode):
                 raise JGrantsError("UNSAFE_OUTPUT_PATH", "保存先に同名のリンクまたは通常ファイル以外の項目があります。", exit_code=4)
             if not overwrite:
                 raise JGrantsError("FILE_EXISTS", "同名の保存済みファイルがあります。上書きする場合は --overwrite を指定してください。", exit_code=4)
@@ -269,25 +305,52 @@ def save_attachments(
     return saved
 
 
+def _read_local_bytes(path: Path) -> bytes:
+    """Read one pinned regular file, bounding bytes even if it grows."""
+    before = path.lstat()
+    if _is_link(before) or not stat.S_ISREG(before.st_mode):
+        raise JGrantsError("INVALID_FILE", "通常のローカルファイルを指定してください。", exit_code=4)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    descriptor = os.open(path, flags)
+    with os.fdopen(descriptor, "rb") as stream:
+        metadata = os.fstat(stream.fileno())
+        # Comparing identities also detects replacement on platforms without
+        # O_NOFOLLOW. Only this descriptor supplies the bytes to parsers.
+        if _is_link(metadata) or not stat.S_ISREG(metadata.st_mode) or not os.path.samestat(before, metadata):
+            raise JGrantsError("INVALID_FILE", "通常のローカルファイルを指定してください。", exit_code=4)
+        if metadata.st_size > _MAX_FILE_BYTES:
+            raise JGrantsError("FILE_TOO_LARGE", "読み取るファイルが25 MiBの上限を超えています。", exit_code=4)
+        data = stream.read(_MAX_FILE_BYTES + 1)
+    if len(data) > _MAX_FILE_BYTES:
+        raise JGrantsError("FILE_TOO_LARGE", "読み取るファイルが25 MiBの上限を超えています。", exit_code=4)
+    return data
+
+
 def read_document(path: Path) -> dict[str, Any]:
     """Read an explicitly selected local document without executing its content."""
-    path = Path(path).expanduser().absolute()
+    path = absolute_path(path)
     try:
-        if path.is_symlink() or not path.is_file():
+        try:
+            metadata = path.lstat()
+        except FileNotFoundError as exc:
+            raise JGrantsError("INVALID_FILE", "通常のローカルファイルを指定してください。", exit_code=4) from exc
+        if _is_link(metadata) or not stat.S_ISREG(metadata.st_mode):
             raise JGrantsError("INVALID_FILE", "通常のローカルファイルを指定してください。", exit_code=4)
-        size = path.stat().st_size
-        if size > _MAX_FILE_BYTES:
+        if metadata.st_size > _MAX_FILE_BYTES:
             raise JGrantsError("FILE_TOO_LARGE", "読み取るファイルが25 MiBの上限を超えています。", exit_code=4)
         suffix = path.suffix.lower()
         if suffix in _ARCHIVE_SUFFIXES:
             raise JGrantsError("UNSUPPORTED_FORMAT", "アーカイブの自動展開には対応していません。必要な文書を個別に指定してください。", exit_code=4)
+        if suffix not in _TEXT_SUFFIXES | _OFFICE_SUFFIXES | {".pdf"}:
+            raise JGrantsError("UNSUPPORTED_FORMAT", "このファイル形式の読み取りには対応していません。", exit_code=4)
+        data = _read_local_bytes(path)
         result: dict[str, Any] = {
-            "path": str(path), "name": path.name, "size_bytes": size,
+            "path": str(path), "name": path.name, "size_bytes": len(data),
             "mime_type": mimetypes.guess_type(path.name)[0] or "application/octet-stream",
         }
         if suffix in _TEXT_SUFFIXES:
             try:
-                content = path.read_text(encoding="utf-8-sig")
+                content = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
             except UnicodeDecodeError as exc:
                 raise JGrantsError("UNSUPPORTED_ENCODING", "テキストファイルはUTF-8で指定してください。", exit_code=4) from exc
             result.update(content=content, format="text", extraction_method="utf-8")
@@ -297,7 +360,7 @@ def read_document(path: Path) -> dict[str, Any]:
             except ImportError as exc:
                 raise JGrantsError("MISSING_DEPENDENCY", "PDFの読み取りにはpdf追加依存関係（pdfplumber）が必要です。", exit_code=5) from exc
             try:
-                with pdfplumber.open(path) as document:
+                with pdfplumber.open(io.BytesIO(data)) as document:
                     content = "\n\n".join(page.extract_text() or "" for page in document.pages)
             except Exception as exc:
                 raise JGrantsError("DOCUMENT_READ_ERROR", "PDFを読み取れませんでした。形式や破損を確認してください。", exit_code=4) from exc
@@ -308,12 +371,15 @@ def read_document(path: Path) -> dict[str, Any]:
             except ImportError as exc:
                 raise JGrantsError("MISSING_DEPENDENCY", "この文書の読み取りにはdocuments追加依存関係（markitdown）が必要です。", exit_code=5) from exc
             try:
-                content = MarkItDown().convert(str(path)).text_content
+                # Some converters reopen paths. Give them a private snapshot
+                # instead of re-reading a file that another process can swap.
+                with tempfile.TemporaryDirectory(prefix="jgrants-read-") as directory:
+                    snapshot = Path(directory) / ("document" + suffix)
+                    snapshot.write_bytes(data)
+                    content = MarkItDown().convert(str(snapshot)).text_content
             except Exception as exc:
                 raise JGrantsError("DOCUMENT_READ_ERROR", "文書を変換できませんでした。形式と追加依存関係を確認してください。", exit_code=4) from exc
             result.update(content=content, format="markdown", extraction_method="markitdown")
-        else:
-            raise JGrantsError("UNSUPPORTED_FORMAT", "このファイル形式の読み取りには対応していません。", exit_code=4)
         if not result["content"].strip():
             result["warnings"] = ["テキストを抽出できませんでした。画像の文書では別途OCRが必要です。"]
         return result

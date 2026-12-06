@@ -6,6 +6,7 @@ import base64
 import copy
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 import httpx
 import pytest
@@ -151,3 +152,14 @@ def test_files_result_groups_by_id_and_returns_file_hash(tmp_path):
     assert result["save_directory"] == str(tmp_path / "fixture1")
     assert (tmp_path / "fixture1" / "form.txt").read_bytes() == b"content"
     assert len(result["files"][0]["sha256"]) == 64
+
+
+def test_files_rejects_non_utf8_output_before_fetch_even_with_no_attachments():
+    def forbidden(request):
+        pytest.fail("Invalid output path reached the API")
+
+    with JGrantsClient(transport=httpx.MockTransport(forbidden)) as client:
+        with pytest.raises(JGrantsError) as captured:
+            service.files_result(client, "fixture1", Path("invalid-\udcff"))
+    assert captured.value.code == "INVALID_ARGUMENT"
+    assert captured.value.exit_code == 2
