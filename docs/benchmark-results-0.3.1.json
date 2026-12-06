@@ -1,0 +1,632 @@
+{
+  "benchmark_schema_version": "1.0",
+  "started_at_utc": "2026-12-06T21:01:25.224882+00:00",
+  "started_at_jst": "2026-12-07T06:01:25.224882+09:00",
+  "completed_at_utc": "2026-12-06T21:02:00.969591+00:00",
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpu_count": 9,
+    "harness_python": "3.12.16",
+    "cpu_affinity_count": 9
+  },
+  "source": {
+    "available": true,
+    "head": "c7ff436047cc7a3b9f1a97f06c0d5cb5e2e871aa",
+    "tree": "b52a576d64614c600ca93ae35d596b95ccfcbd5c",
+    "tree_scope": "HEAD commit tree; uncommitted edits are indicated separately",
+    "dirty": false,
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "untracked_entries": 0
+  },
+  "implementations": {
+    "python": {
+      "command": [
+        ".venv-bench/bin/python",
+        "-m",
+        "jgrants_mcp_server.cli"
+      ],
+      "cli_version": "jgrants 0.2.1",
+      "interpreter_version": "Python 3.12.16",
+      "interpreter_executable_bytes": 31028464,
+      "size_note": "Interpreter size only; excludes Python libraries and installed dependencies",
+      "dependency_versions": {
+        "anyio": "4.16.0",
+        "certifi": "2026.11.20",
+        "h11": "0.16.0",
+        "httpcore": "1.0.9",
+        "httpx": "0.29.0",
+        "idna": "3.21",
+        "socksio": "1.0.0",
+        "typing-extensions": "4.16.0"
+      },
+      "dependency_scope": "Installed distributions in the HTTPX dependency closure, including installed optional dependencies"
+    },
+    "rust": {
+      "command": [
+        "target/release/jgrants"
+      ],
+      "cli_version": "jgrants 0.3.1 (Rust)",
+      "binary_bytes": 4484968,
+      "binary_sha256": "03a894857be8021e968727f34a088513945ceffa7d2fd606b1d3f8783a8c777b",
+      "size_note": "Executable file size; dynamically linked system libraries are excluded",
+      "dependency_lock": {
+        "available": true,
+        "sha256": "f7a8cd6af8e735d5b6a27bf41d6423aa773b242ed3bc1980a7ce938247e70b67",
+        "selected_versions": {
+          "chrono": [
+            "0.4.45"
+          ],
+          "clap": [
+            "4.6.10"
+          ],
+          "reqwest": [
+            "0.12.28"
+          ],
+          "rustls": [
+            "0.23.48"
+          ],
+          "serde_json": [
+            "1.0.154"
+          ]
+        },
+        "scope": "Current Cargo.lock; the measured binary must be built from this checkout"
+      },
+      "toolchain": {
+        "rustc": {
+          "available": true,
+          "command": [
+            "rustc",
+            "--version",
+            "--verbose"
+          ],
+          "version": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5"
+        },
+        "cargo": {
+          "available": true,
+          "command": [
+            "cargo",
+            "--version"
+          ],
+          "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+        },
+        "scope": "Tools in the benchmark environment; the binary does not embed its build toolchain"
+      }
+    }
+  },
+  "configuration": {
+    "samples_per_implementation_per_scenario": 30,
+    "warmups_per_implementation_per_scenario": 5,
+    "synthetic_rows": 1000,
+    "synthetic_response_bytes": 428942,
+    "rss_samples_separate_from_timing": 5,
+    "requested_time_binary": "/tmp/time",
+    "gnu_time": {
+      "available": true,
+      "command": [
+        "/tmp/time",
+        "--version"
+      ],
+      "version": "time (GNU Time) 1.9\nCopyright (C) 2018 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by David Keppel, David MacKenzie, and Assaf Gordon."
+    },
+    "p95_method": "nearest-rank: sorted samples[ceil(0.95*n)-1]",
+    "timing": "perf_counter_ns around subprocess launch, execution and captured output",
+    "sample_order": "Python then Rust on even samples; Rust then Python on odd samples"
+  },
+  "scenarios": {
+    "startup_help": {
+      "python": {
+        "sample_count": 30,
+        "median_ms": 108.35002850000001,
+        "p95_ms": 128.899545,
+        "minimum_ms": 92.776947,
+        "maximum_ms": 165.171922,
+        "durations_ms": [
+          99.599194,
+          92.776947,
+          96.749257,
+          106.0206,
+          112.092985,
+          94.915599,
+          128.899545,
+          103.860265,
+          114.002317,
+          109.712294,
+          165.171922,
+          106.955467,
+          116.301599,
+          109.729353,
+          112.39986,
+          106.322676,
+          123.047108,
+          109.591715,
+          114.674434,
+          108.395251,
+          104.412966,
+          95.126587,
+          108.304806,
+          107.312111,
+          108.950871,
+          106.372917,
+          109.926558,
+          98.850141,
+          111.516563,
+          96.617121
+        ],
+        "last_output_bytes": 1289,
+        "peak_rss": {
+          "available": true,
+          "unit": "KiB",
+          "sample_count": 5,
+          "median_peak_rss_kib": 17280,
+          "maximum_peak_rss_kib": 17280,
+          "samples_kib": [
+            17280,
+            17280,
+            17280,
+            17280,
+            17280
+          ],
+          "method": "Separate GNU time -f %M runs; not wall-time samples"
+        }
+      },
+      "rust": {
+        "sample_count": 30,
+        "median_ms": 2.170524,
+        "p95_ms": 2.547769,
+        "minimum_ms": 1.618151,
+        "maximum_ms": 2.776302,
+        "durations_ms": [
+          2.49801,
+          1.618151,
+          2.26326,
+          2.074806,
+          2.297067,
+          1.889632,
+          2.480042,
+          2.067349,
+          2.514392,
+          2.026107,
+          2.242605,
+          1.904671,
+          2.500413,
+          1.973989,
+          2.436816,
+          2.073149,
+          2.200169,
+          2.212882,
+          2.140879,
+          2.034786,
+          2.547769,
+          1.849811,
+          2.334637,
+          1.697684,
+          2.776302,
+          1.928101,
+          2.354452,
+          1.738049,
+          2.222529,
+          1.866093
+        ],
+        "last_output_bytes": 1000,
+        "peak_rss": {
+          "available": true,
+          "unit": "KiB",
+          "sample_count": 5,
+          "median_peak_rss_kib": 2428,
+          "maximum_peak_rss_kib": 2592,
+          "samples_kib": [
+            2476,
+            2312,
+            2428,
+            2428,
+            2592
+          ],
+          "method": "Separate GNU time -f %M runs; not wall-time samples"
+        }
+      },
+      "python_over_rust_median_ratio": 49.91883457635115,
+      "python_over_rust_p95_ratio": 50.593105183397704,
+      "median_difference_ms": 106.17950450000001,
+      "synthetic_server_delay_ms": 0,
+      "local_http_requests": 0,
+      "semantic_validation": {
+        "status": "not_applicable",
+        "reason": "Implementation-specific help text"
+      }
+    },
+    "search_local": {
+      "python": {
+        "sample_count": 30,
+        "median_ms": 182.380755,
+        "p95_ms": 224.204808,
+        "minimum_ms": 157.885821,
+        "maximum_ms": 251.959234,
+        "durations_ms": [
+          177.737352,
+          174.504242,
+          174.350197,
+          251.959234,
+          189.448634,
+          185.992323,
+          178.909208,
+          180.347787,
+          189.719356,
+          178.148198,
+          175.260339,
+          181.845643,
+          182.344561,
+          163.957885,
+          157.885821,
+          167.966816,
+          216.196261,
+          189.351823,
+          182.416949,
+          185.776125,
+          181.423286,
+          176.514481,
+          195.402101,
+          192.466794,
+          176.643475,
+          224.204808,
+          189.503325,
+          212.499175,
+          182.50822,
+          195.888935
+        ],
+        "last_output_bytes": 555520,
+        "peak_rss": {
+          "available": true,
+          "unit": "KiB",
+          "sample_count": 5,
+          "median_peak_rss_kib": 26288,
+          "maximum_peak_rss_kib": 26352,
+          "samples_kib": [
+            26288,
+            26284,
+            26284,
+            26352,
+            26352
+          ],
+          "method": "Separate GNU time -f %M runs; not wall-time samples"
+        }
+      },
+      "rust": {
+        "sample_count": 30,
+        "median_ms": 21.396307999999998,
+        "p95_ms": 30.709513,
+        "minimum_ms": 19.833112,
+        "maximum_ms": 49.49058,
+        "durations_ms": [
+          20.09683,
+          20.08312,
+          24.429695,
+          21.572863,
+          22.875952,
+          20.34892,
+          20.030039,
+          24.650456,
+          21.469911,
+          19.833112,
+          25.516424,
+          20.488244,
+          21.10679,
+          20.198259,
+          20.790229,
+          21.150706,
+          22.912891,
+          23.531071,
+          22.389911,
+          20.751294,
+          30.709513,
+          21.8716,
+          21.317602,
+          21.835505,
+          49.49058,
+          23.762687,
+          23.775489,
+          21.322705,
+          20.101898,
+          21.14425
+        ],
+        "last_output_bytes": 555520,
+        "peak_rss": {
+          "available": true,
+          "unit": "KiB",
+          "sample_count": 5,
+          "median_peak_rss_kib": 7220,
+          "maximum_peak_rss_kib": 7308,
+          "samples_kib": [
+            7220,
+            7136,
+            7224,
+            7308,
+            7188
+          ],
+          "method": "Separate GNU time -f %M runs; not wall-time samples"
+        }
+      },
+      "python_over_rust_median_ratio": 8.523935764992727,
+      "python_over_rust_p95_ratio": 7.3008259036865875,
+      "median_difference_ms": 160.984447,
+      "synthetic_server_delay_ms": 0,
+      "local_http_requests": 80,
+      "semantic_validation": {
+        "status": "passed",
+        "checked_outputs": 80,
+        "reference": "First Python warmup output",
+        "ignored_json_paths": [
+          "source.retrieved_at"
+        ],
+        "timing": "After each subprocess timer stops, including warmups and separate RSS runs"
+      }
+    },
+    "search_with_100ms_latency": {
+      "python": {
+        "sample_count": 30,
+        "median_ms": 286.37023550000004,
+        "p95_ms": 314.311226,
+        "minimum_ms": 260.472281,
+        "maximum_ms": 363.740079,
+        "durations_ms": [
+          283.368977,
+          284.181714,
+          278.843931,
+          290.428039,
+          294.97125,
+          279.095977,
+          286.24194,
+          284.298584,
+          260.472281,
+          302.779504,
+          290.579295,
+          292.167856,
+          279.452277,
+          296.562056,
+          314.311226,
+          289.761513,
+          292.373588,
+          280.551719,
+          283.90905,
+          283.278872,
+          296.54894,
+          286.498531,
+          275.460362,
+          363.740079,
+          286.918423,
+          288.749509,
+          281.241394,
+          261.432524,
+          288.433137,
+          285.721462
+        ],
+        "last_output_bytes": 555528,
+        "peak_rss": {
+          "available": true,
+          "unit": "KiB",
+          "sample_count": 5,
+          "median_peak_rss_kib": 26352,
+          "maximum_peak_rss_kib": 26532,
+          "samples_kib": [
+            26336,
+            26352,
+            26352,
+            26532,
+            26344
+          ],
+          "method": "Separate GNU time -f %M runs; not wall-time samples"
+        }
+      },
+      "rust": {
+        "sample_count": 30,
+        "median_ms": 122.004816,
+        "p95_ms": 127.70502,
+        "minimum_ms": 119.902614,
+        "maximum_ms": 156.133393,
+        "durations_ms": [
+          121.95945,
+          119.902614,
+          122.074348,
+          121.27513,
+          124.416187,
+          120.435108,
+          120.849317,
+          121.058402,
+          124.971078,
+          123.530637,
+          123.978635,
+          122.34066,
+          122.949924,
+          123.15356,
+          122.148261,
+          120.914835,
+          121.101485,
+          120.165482,
+          121.012021,
+          156.133393,
+          120.692579,
+          120.064091,
+          120.919744,
+          122.207823,
+          121.24246,
+          122.097771,
+          121.765197,
+          122.108991,
+          127.70502,
+          122.050182
+        ],
+        "last_output_bytes": 555528,
+        "peak_rss": {
+          "available": true,
+          "unit": "KiB",
+          "sample_count": 5,
+          "median_peak_rss_kib": 7276,
+          "maximum_peak_rss_kib": 7328,
+          "samples_kib": [
+            7160,
+            7328,
+            7276,
+            7276,
+            7320
+          ],
+          "method": "Separate GNU time -f %M runs; not wall-time samples"
+        }
+      },
+      "python_over_rust_median_ratio": 2.3472043554411823,
+      "python_over_rust_p95_ratio": 2.46122843095753,
+      "median_difference_ms": 164.36541950000003,
+      "synthetic_server_delay_ms": 100,
+      "local_http_requests": 80,
+      "semantic_validation": {
+        "status": "passed",
+        "checked_outputs": 80,
+        "reference": "First Python warmup output",
+        "ignored_json_paths": [
+          "source.retrieved_at"
+        ],
+        "timing": "After each subprocess timer stops, including warmups and separate RSS runs"
+      }
+    },
+    "read_utf8": {
+      "python": {
+        "sample_count": 30,
+        "median_ms": 110.0478865,
+        "p95_ms": 131.711476,
+        "minimum_ms": 96.413901,
+        "maximum_ms": 232.625066,
+        "durations_ms": [
+          110.664355,
+          105.929376,
+          117.894026,
+          104.055731,
+          110.329293,
+          113.009571,
+          119.072942,
+          102.898824,
+          131.711476,
+          98.597311,
+          119.549224,
+          102.96579,
+          110.463562,
+          98.474211,
+          118.960237,
+          232.625066,
+          108.209426,
+          122.627739,
+          116.079306,
+          108.975516,
+          110.073594,
+          98.446668,
+          114.951618,
+          96.413901,
+          109.213766,
+          108.64204,
+          112.970182,
+          100.290447,
+          110.022179,
+          100.125115
+        ],
+        "last_output_bytes": 86233,
+        "peak_rss": {
+          "available": true,
+          "unit": "KiB",
+          "sample_count": 5,
+          "median_peak_rss_kib": 17920,
+          "maximum_peak_rss_kib": 17920,
+          "samples_kib": [
+            17920,
+            17920,
+            17920,
+            17920,
+            17920
+          ],
+          "method": "Separate GNU time -f %M runs; not wall-time samples"
+        }
+      },
+      "rust": {
+        "sample_count": 30,
+        "median_ms": 2.8693489999999997,
+        "p95_ms": 4.50044,
+        "minimum_ms": 2.202888,
+        "maximum_ms": 4.877932,
+        "durations_ms": [
+          3.515346,
+          2.758775,
+          4.50044,
+          3.206437,
+          2.773651,
+          2.592839,
+          2.808914,
+          2.266118,
+          4.442873,
+          2.318899,
+          4.877932,
+          3.283846,
+          2.820536,
+          3.782612,
+          3.000134,
+          2.202888,
+          2.810007,
+          2.299086,
+          3.534896,
+          3.023239,
+          3.316511,
+          2.612083,
+          4.163777,
+          3.242883,
+          2.868781,
+          2.405319,
+          3.572626,
+          2.869917,
+          2.687441,
+          2.70445
+        ],
+        "last_output_bytes": 86233,
+        "peak_rss": {
+          "available": true,
+          "unit": "KiB",
+          "sample_count": 5,
+          "median_peak_rss_kib": 2812,
+          "maximum_peak_rss_kib": 2860,
+          "samples_kib": [
+            2860,
+            2812,
+            2736,
+            2740,
+            2812
+          ],
+          "method": "Separate GNU time -f %M runs; not wall-time samples"
+        }
+      },
+      "python_over_rust_median_ratio": 38.352910886755154,
+      "python_over_rust_p95_ratio": 29.266355289705007,
+      "median_difference_ms": 107.1785375,
+      "synthetic_server_delay_ms": 0,
+      "local_http_requests": 0,
+      "semantic_validation": {
+        "status": "passed",
+        "checked_outputs": 80,
+        "reference": "First Python warmup output",
+        "ignored_json_paths": [
+          "source.retrieved_at"
+        ],
+        "timing": "After each subprocess timer stops, including warmups and separate RSS runs"
+      }
+    }
+  },
+  "limitations": [
+    "No live government API calls; this does not measure or establish production network speed.",
+    "Fresh CLI subprocesses with warmed filesystem/runtime caches; not a cold-machine measurement.",
+    "The 100 ms delay is synthetic and identical for both implementations; server payloads are not cached by the clients.",
+    "Captured JSON serialization and pipe output are included; validation and RSS instrumentation are outside timing samples.",
+    "Git state and installed toolchain describe the benchmark checkout and environment; they do not prove how a prebuilt Rust binary was compiled.",
+    "Results describe this machine, binaries and test workload; they are not universal speed guarantees."
+  ],
+  "publication_note": "Only the two CLI executable paths were changed to repository-relative paths. All timing and RSS samples, timestamps, hashes, source revision, dependency metadata, and computed values are unchanged.",
+  "gnu_time_build": {
+    "source_url": "https://ftp.gnu.org/gnu/time/time-1.9.tar.gz",
+    "source_archive_sha256": "fbacf0c81e62429df3e33bda4cee38756604f18e01d977338e23306a3e3b521e",
+    "note": "Built locally from GNU Time 1.9 source; not installed system-wide."
+  }
+}

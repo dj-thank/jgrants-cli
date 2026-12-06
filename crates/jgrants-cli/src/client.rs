@@ -992,7 +992,17 @@ mod tests {
             assert!(!error.message.contains("private"));
             assert!(!error.message.contains("secret"));
         }
-        for timeout in [0.0, -1.0, 1e-300, 1e19, f64::INFINITY, f64::NAN, f64::MAX] {
+        let mut invalid_timeouts = vec![0.0, -1.0, 1e-300, f64::INFINITY, f64::NAN, f64::MAX];
+        // Instant's range is platform-dependent: 1e19 seconds overflows on
+        // Linux but is representable on Windows. Test overflow only where it
+        // actually occurs, without imposing an additional public timeout cap.
+        if Instant::now()
+            .checked_add(Duration::from_secs_f64(1e19))
+            .is_none()
+        {
+            invalid_timeouts.push(1e19);
+        }
+        for timeout in invalid_timeouts {
             assert_eq!(
                 Client::with_environment(
                     ClientConfig {

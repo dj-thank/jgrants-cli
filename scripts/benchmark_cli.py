@@ -451,7 +451,7 @@ def main(argv=None) -> int:
         directory = Path(temporary)
         read_content = "合成公募要領の本文。対象者・募集期間・補助率を確認する。\n" * 1000
         document = directory / "fixture.txt"
-        document.write_text(read_content, encoding="utf-8")
+        document.write_text(read_content, encoding="utf-8", newline="\n")
         environment_info = versions(commands, python, rust, environment, directory, args.timeout_seconds)
         time_program = gnu_time_command(environment, args.time_bin)
         time_info = (

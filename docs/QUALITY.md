@@ -49,6 +49,13 @@ OS固有の`/dev/full`・POSIXシグナル等を必要とする試験は、該�
 GitHub ActionsはRustをLinux・macOS・Windowsでビルドし、同じ3 OSでPython/Rust契約テストを実行する構成です。
 実際の実行結果は[ワークフロー](https://github.com/dj-thank/jgrants-cli/actions/workflows/rust.yml)で対象コミットを確認してください。
 
+最初のmacOS CIでは、不正UTF-8パスの試験準備がファイル作成を試み、OSの`Illegal byte sequence`で失敗しました。
+不正パスはファイル操作前に拒否する仕様なので、試験はファイルを作らずCLIの拒否結果を検査する形へ修正しました。
+また、1 OSの失敗で他のOSを取り消さず、すべての結果を取得するようCIを変更しました。
+Windowsでは`Instant`が表現できる範囲が広く、Linuxで桁あふれになるタイムアウト値も表現できました。
+実装の期限検査は維持し、試験が各OSの表現範囲を前提に確認するよう直しました。
+合成UTF-8文書は改行をLFで明示し、Windowsの自動改行変換で入力自体が変わらないようにしています。
+
 ## Skillの独立試行
 
 実装・レビューの文脈を持たない新しいエージェントへ、コピーしたSkill、CLI、合成APIと
@@ -76,6 +83,24 @@ GitHub ActionsはRustをLinux・macOS・Windowsでビルドし、同じ3 OSでPy
 `--time-bin`でGNU timeの実行先を指定でき、利用できない場合と明示的に無効化した場合を分けて記録します。
 これらの計測メタデータは、既存のバイナリからビルド来歴を復元するものではありません。
 
+## 公式APIと実資料の確認
+
+**2026-12-07 06:02〜06:03 JST**に、測定と同じRustバイナリで公式APIへ3回のGETを行いました。
+再試行は0回で、検索・詳細v2・資料保存が成功しています。詳細は
+[rust-live-validation-0.3.1.json](rust-live-validation-0.3.1.json)にあり、資料本文とBase64は記録していません。
+
+| 対象 | 結果 |
+| --- | --- |
+| 「開発」・東京都・受付期間ありの検索 | 全4件からローカル上限で2件を出力 |
+| 返却された1件の詳細v2 | 募集回1件、添付9件 |
+| 9件の添付保存 | 保存後の実バイト数とSHA-256がCLIの戻り値と一致 |
+| 実PDFの追加変換 | 8,085文字。Rustから分離Pythonで変換した本文と、Python CLIの本文が一致 |
+| 実DOCXの追加変換 | 1,032文字。同じく本文が一致し、戻り値のパスは元ファイルを保持 |
+
+検索・詳細・保存は、`JGRANTS_PYTHON`に存在しないパスを指定した状態で成功しました。
+資料変換はpdfplumber 0.11.9、MarkItDown 0.1.10を使う別の一時Python環境で確認しています。
+これらは機能の少数確認であり、本番APIの性能測定や検索結果の申請適格性の判断ではありません。
+
 ## 残る仕様と確認範囲
 
 - Rustの`--timeout`は各通信試行全体、Pythonは接続・各読み取り等の待ち時間上限です。総所要時間が同じとは扱いません。
@@ -86,4 +111,5 @@ GitHub ActionsはRustをLinux・macOS・Windowsでビルドし、同じ3 OSでPy
 - Muse・Dots等の個別環境への配備や、Skillの自動同期は確認対象外です。
 - 性能は同一ホストの合成負荷で比較します。政府APIやエージェントの推論時間が速くなるという測定ではありません。
 
-過去の検証結果と測定データは[VALIDATION.md](VALIDATION.md)、[PERFORMANCE.md](PERFORMANCE.md)に保持しています。
+過去の検証結果は[VALIDATION.md](VALIDATION.md)、0.3.0の性能記録は[PERFORMANCE_0.3.0.md](PERFORMANCE_0.3.0.md)に保持しています。
+現在の性能測定は[PERFORMANCE.md](PERFORMANCE.md)を参照してください。

@@ -372,7 +372,7 @@ def test_invalid_attachment_is_not_a_successful_save(implementation, invoke, loc
 def test_local_utf8_read_and_plain_text_mode_do_not_call_api(implementation, invoke, local_api, tmp_path):
     path = tmp_path / "document.txt"
     content = "日本語の文書\n募集条件を確認する。"
-    path.write_text("\ufeff" + content, encoding="utf-8")
+    path.write_text("\ufeff" + content, encoding="utf-8", newline="\n")
     result = success(invoke(implementation, "read", str(path), base_url=local_api.url))
     assert result["content"] == content
     assert result["format"] == "text"

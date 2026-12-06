@@ -1,0 +1,134 @@
+{
+  "started_at": "2026-12-06T21:02:49.295683+00:00",
+  "binary_sha256": "03a894857be8021e968727f34a088513945ceffa7d2fd606b1d3f8783a8c777b",
+  "requests": [
+    {
+      "operation": "search",
+      "exit_code": 0
+    },
+    {
+      "operation": "detail",
+      "exit_code": 0
+    },
+    {
+      "operation": "files",
+      "exit_code": 0
+    }
+  ],
+  "scope": "Three read-only GET requests at most; retries disabled; timing is not a benchmark.",
+  "search": {
+    "source": {
+      "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+      "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+      "name": "Jグランツ（jGrants）",
+      "retrieved_at": "2026-12-06T21:02:56.468609+00:00"
+    },
+    "total_count": 4,
+    "returned_count": 2,
+    "search_conditions": {
+      "acceptance": 1,
+      "keyword": "開発",
+      "order": "ASC",
+      "sort": "acceptance_end_datetime",
+      "target_area_search": "東京都"
+    }
+  },
+  "detail": {
+    "source": {
+      "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0W5h00000UbQnXEAV",
+      "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+      "name": "Jグランツ（jGrants）",
+      "retrieved_at": "2026-12-06T21:03:02.270288+00:00"
+    },
+    "id": "a0W5h00000UbQnXEAV",
+    "api_version": 2,
+    "workflow_count": 1,
+    "attachment_count": 9
+  },
+  "files": {
+    "source": {
+      "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0W5h00000UbQnXEAV",
+      "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+      "name": "Jグランツ（jGrants）",
+      "retrieved_at": "2026-12-06T21:03:07.749227+00:00"
+    },
+    "file_count": 9,
+    "files": [
+      {
+        "name": "東京都中小企業障害者雇用支援助成金支給要領（H30.04.01）.pdf",
+        "size_bytes": 93368,
+        "sha256": "d4e28d3ce061d3d0051b09ce5b5954da19e698ce64921da17d93425119ead423"
+      },
+      {
+        "name": "東京都中小企業障害者雇用支援助成金支給要綱（R06.04.01）.pdf",
+        "size_bytes": 286896,
+        "sha256": "6b5fb3d4befcedac5b7157ed8b587e78984b59cc414e08504cb4b6dce7d81bfb"
+      },
+      {
+        "name": "継続雇用計画書（様式第１号）.doc",
+        "size_bytes": 44544,
+        "sha256": "b75c3672403fe5a6349f5c20f1a184434b606da85ddc9d1b88a8e54c96f017c1"
+      },
+      {
+        "name": "支給申請書（様式第２号）.doc",
+        "size_bytes": 57856,
+        "sha256": "7147770fbf8f44fe96f5a19c7ddf3615cf096a588ec0a9136d39059e331eb784"
+      },
+      {
+        "name": "誓約書（様式第２号－２）.docx",
+        "size_bytes": 23795,
+        "sha256": "80eed48c0d8a7a1480201598601bd0a71cac8d9ecf729d0c70f9c82080ae153f"
+      },
+      {
+        "name": "実績報告書（様式第５号）.doc",
+        "size_bytes": 54784,
+        "sha256": "384867257c206328b94450c157b15b90ff28172df12f7dfa8dfd29996a9ed387"
+      },
+      {
+        "name": "名称等変更報告書（様式第７号）.doc",
+        "size_bytes": 32256,
+        "sha256": "502820c0a9232d6f041bf995fb579857cbe406b66b5f1716d91a7bae9cee2608"
+      },
+      {
+        "name": "雇用継続の念書の見本【任意様式】.doc",
+        "size_bytes": 31232,
+        "sha256": "52d75cc5edf560dd1af0baa022e18e72fdc6b6ec0e90b52647c5904aaed48c71"
+      },
+      {
+        "name": "支払金口座振替依頼書（第１号様式）.doc",
+        "size_bytes": 47104,
+        "sha256": "5459f62e1e2767f640cc236b0e46527b2baee58ad55425ecab983fd4cefe0ce7"
+      }
+    ]
+  },
+  "completed_at": "2026-12-06T21:03:07.758818+00:00",
+  "document_conversion": {
+    "python": ".venv-docs/bin/python",
+    "dependencies": {
+      "pdfplumber": "0.11.9",
+      "markitdown": "0.1.10"
+    },
+    "checks": [
+      {
+        "format": "pdf",
+        "name": "東京都中小企業障害者雇用支援助成金支給要綱（R06.04.01）.pdf",
+        "characters": 8085,
+        "content_sha256": "2d431afb10079410bec429177308a5c219f34d3304ecea3dce36051d81f6e014",
+        "python_rust_content_equal": true,
+        "original_path_preserved": true
+      },
+      {
+        "format": "docx",
+        "name": "誓約書（様式第２号－２）.docx",
+        "characters": 1032,
+        "content_sha256": "1d4731a26947ea539516261cab937753d18c20fb588ea67a08272e9516f4ded7",
+        "python_rust_content_equal": true,
+        "original_path_preserved": true
+      }
+    ],
+    "environment_note": "Temporary virtual environment with system site packages for preinstalled pdfplumber, installed jgrants-cli and markitdown[docx]. Both conversions invoked the installed module in Python isolated mode."
+  },
+  "cli_version": "jgrants 0.3.1 (Rust)",
+  "code_commit": "c7ff436047cc7a3b9f1a97f06c0d5cb5e2e871aa",
+  "record_completed_at": "2026-12-06T21:07:31.090203+00:00"
+}
