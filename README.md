@@ -308,6 +308,7 @@ Windowsにもsymlink/reparse point検査と原子的な保存がありますが�
 - [Release・Homebrew・cargo-binstall](docs/DISTRIBUTION.md)
 - [API v1/v2・利用条件・実通信の確認](docs/API.md)
 - [Agent Skill](skills/jgrants/SKILL.md)
+- [実際の20ケースによる検索品質評価（2026-12-07、2回）](docs/evaluation/2026-12-07.md)
 - [Python版の検証結果と限界](docs/VALIDATION.md)
 - [Rust版の性能・互換性検証](docs/PERFORMANCE.md)
 - [Rust 0.3.1 / Python 0.2.1の品質改善と検証](docs/QUALITY.md)
