@@ -1,7 +1,5 @@
-"""
-jGrants MCP Server - 補助金情報提供MCPサーバー
-"""
+"""JGrants API client, command line tools, and optional MCP adapter."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = ["__version__"]

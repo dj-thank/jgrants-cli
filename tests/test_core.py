@@ -1,66 +1,34 @@
-#!/usr/bin/env python3
-"""jGrants MCP Server 統合テスト"""
+"""Opt-in live MCP integration test retained from the upstream project.
+
+Set MCP_SERVER_URL to enable it. The default unit suite uses MockTransport and
+an in-process MCP server instead, and never requires a listening server.
+"""
 
 import asyncio
 import os
-import sys
-from datetime import datetime
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pytest
 
-from fastmcp import Client
+SERVER_URL = os.environ.get("MCP_SERVER_URL")
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.skipif(not SERVER_URL, reason="MCP_SERVER_URL is not explicitly configured"),
+]
 
 
-async def test_server():
-    """MCP Serverの全機能をテスト"""
+def test_server():
+    fastmcp = pytest.importorskip("fastmcp", reason="optional MCP dependencies are not installed")
 
-    server_url = os.environ.get('MCP_SERVER_URL', 'http://localhost:8000/mcp')
-
-    print(f"\n{'='*60}")
-    print(f"jGrants MCP Server Test")
-    print(f"Server: {server_url}")
-    print(f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"{'='*60}")
-
-    try:
-        async with Client(server_url) as client:
-            # 1. Tools テスト
-            print("\n[Tools]")
+    async def check():
+        async with fastmcp.Client(SERVER_URL) as client:
             tools = await client.list_tools()
-            print(f"✅ {len(tools)} tools found")
-
-            # search_subsidies実行
+            assert "search_subsidies" in {tool.name for tool in tools}
             await client.call_tool("search_subsidies", {"keyword": "IT"})
-            print(f"✅ search_subsidies executed")
-
-            # 2. Resources テスト
-            print("\n[Resources]")
             resources = await client.list_resources()
-            print(f"✅ {len(resources)} resources found")
-
-            if resources:
-                await client.read_resource("jgrants://guidelines")
-                print(f"✅ resource read successful")
-
-            # 3. Prompts テスト
-            print("\n[Prompts]")
+            assert any(str(resource.uri) == "jgrants://guidelines" for resource in resources)
+            await client.read_resource("jgrants://guidelines")
             prompts = await client.list_prompts()
-            print(f"✅ {len(prompts)} prompts found")
+            assert "subsidy_search_guide" in {prompt.name for prompt in prompts}
+            await client.get_prompt("subsidy_search_guide")
 
-            if prompts:
-                await client.get_prompt("subsidy_search_guide")
-                print(f"✅ prompt retrieved")
-
-            print(f"\n{'='*60}")
-            print("✅ ALL TESTS PASSED")
-            print(f"{'='*60}\n")
-            return True
-
-    except Exception as e:
-        print(f"\n❌ Test failed: {e}")
-        return False
-
-
-if __name__ == "__main__":
-    success = asyncio.run(test_server())
-    sys.exit(0 if success else 1)
+    asyncio.run(check())

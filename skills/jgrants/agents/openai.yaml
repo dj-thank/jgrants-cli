@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jグランツ補助金調査"
+  short_description: "CLIで補助金の候補を探し、募集回ごとの条件と公募要領を確認する"
+  default_prompt: "$jgrants を使って、私の事業に合う補助金候補と募集条件を調べてください。"

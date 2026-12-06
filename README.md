@@ -1,315 +1,229 @@
-# Jグランツ MCP Server
+# Jグランツ — CLI for Agents + Agent Skills
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![FastMCP](https://img.shields.io/badge/FastMCP-2.12.2%2B-green.svg)](https://gofastmcp.com)
+**MCPサーバーを起動せず、Jグランツの公開APIを直接使うCLIです。**
+Codex、Claude Code、シェルを使えるエージェントから、補助金の検索・詳細取得・公募要領の保存を行えます。
 
-デジタル庁が運用する補助金電子申請システム「**Jグランツ**」の公開APIをModel Context Protocol（MCP）サーバーとして実装。FastMCPフレームワークを使用し、LLMから自然言語で補助金検索・詳細取得が可能です。
+- **CLI for Agents:** エージェントがコマンドを実行しやすいJSON出力、明確な終了コード、`--help`を備えたCLI。必要な処理を1回実行して終了します。
+- **Agent Skills:** いつ検索を広げるか、どの募集回を確認するか、資料をどう読むか、出典と未確認事項をどう示すかを教える再利用可能な手順です。
 
+Skillが調査の進め方を伝え、CLIがAPI通信とファイル処理を実行します。エージェントのコンピューターに導入して使います。
 
-## 特徴
+[デジタル庁の jgrants-mcp-server](https://github.com/digital-go-jp/jgrants-mcp-server) を元にしたコミュニティ版です。デジタル庁の公式CLIではありません。
+元のMITライセンスと著作権表示を保持しています。APIから取得する情報・添付資料には別途公式の利用条件が適用されます。
 
-- **リモート対応**: Streamable-HTTP経由でリモート接続可能
-- **高度な検索機能**: キーワード、業種、従業員数、地域での絞り込み
-- **統計分析**: 補助金の統計情報を自動集計（締切期間別、金額規模別）
-- **ファイルダウンロード**: 募集要項や申請書類の自動ダウンロード・保存
-- **添付資料アクセス**: PDFなどの添付資料をMarkdown/BASE64形式で取得可能
-- **LLM統合**: 自然言語での補助金検索と詳細取得
-- **ファイル変換**: PDF、Word、Excel、ZIPなど多様な形式をMarkdownに変換
-- **動的ツール検出**: サーバーのツール変更を自動検出・適応
-- **FastMCP**: 最新のFastMCPフレームワーク (v2.12.2) を使用
-- **Prompts/Resources**: LLM向けのガイドとリソースを提供
+## できること
 
-## 動作確認環境
+| コマンド | 処理 |
+| --- | --- |
+| `jgrants search` | キーワード・地域・業種・利用目的・従業員数・制度名で検索 |
+| `jgrants detail ID` | 詳細v2と募集回ごとの条件を取得。v1も明示指定可能 |
+| `jgrants files ID` | 公募要領・交付要綱・申請様式を保存し、サイズとSHA-256を返す |
+| `jgrants read PATH` | 保存した資料を読む。PDF・Office変換は追加依存で利用 |
 
-- **Claude Desktop**: v0.7.10以上
-- **Python**: 3.11以上
-- **FastMCP**: 2.12.2以上
+基本CLIの実行時依存はHTTPX（SOCKSプロキシ対応を含む）だけです。FastMCP・Webサーバー・文書変換ライブラリは読み込みません。
+コマンドは1回処理して終了します。公開APIの利用にAPIキーは不要ですが、実行環境からのHTTPS通信は必要です。
 
-## クイックスタート
+## 導入
 
-### 前提条件
-
-- Python 3.11以上
-- pip (Pythonパッケージマネージャー)
-
-### 環境セットアップ
+Python **3.11以上**が必要です。このフォークをcloneしたディレクトリで実行してください。
+PyPIへの公開はしていません。出所を確認せず、同名のPyPIパッケージをインストールしないでください。
 
 ```bash
-# リポジトリのクローン
-git clone https://github.com/digital-go-jp/jgrants-mcp-server.git
-cd jgrants-mcp-server
-
-# Python仮想環境の作成
-python -m venv venv
-
-# 仮想環境の有効化
-# macOS/Linux:
-source venv/bin/activate
-# Windows:
-# venv\Scripts\activate
-
-# 依存パッケージのインストール
-pip install -r requirements.txt
+git clone https://github.com/dj-thank/jgrants-cli.git
+cd jgrants-cli
 ```
 
-### UV を使った環境セットアップ（推奨）
-
-[UV](https://docs.astral.sh/uv/) は高速なPythonパッケージマネージャーです。より高速なインストールを実現します。
+### uvでCLIをインストール
 
 ```bash
-# リポジトリのクローン
-git clone https://github.com/digital-go-jp/jgrants-mcp-server.git
-cd jgrants-mcp-server
+uv tool install .
+jgrants --version
+jgrants --help
+```
 
-# UVで仮想環境を作成
-uv venv
+PDFを読みたい場合は、代わりに追加依存を含めます。
 
-# 仮想環境の有効化
+```bash
+uv tool install '.[pdf]' --force
+```
+
+Word・Excel・PowerPoint等も変換する場合は `'.[documents]'` を指定します。
+DOCX・XLSX・PPTXなど、変換ライブラリが対応する形式が対象です。旧式のDOC・PPT等は変換できない場合があります。
+OCRは実装していません。画像だけのPDFや変換に失敗した資料は未確認として扱います。
+
+### pipで作業環境へ入れる
+
+```bash
+python -m venv .venv
 source .venv/bin/activate
-
-# UVで依存パッケージをインストール
-uv pip install -r requirements.txt
+python -m pip install -e .
+jgrants --help
 ```
 
-### 環境変数（オプション）
+Windowsの有効化コマンドは `.venv\Scripts\Activate.ps1` です。
+このリポジトリでは `requirements.txt` も基本CLIのみを導入します。
 
-必要に応じて以下の環境変数を設定できます：
+## 基本の使い方
 
-| 環境変数 | デフォルト値 | 説明 |
-|---------|------------|------|
-| `JGRANTS_FILES_DIR` | `./jgrants_files` | 添付ファイル保存ディレクトリ |
-| `API_BASE_URL` | `https://api.jgrants-portal.go.jp/exp/v1/public` | JグランツAPIエンドポイント |
-
-設定例：
-```bash
-export JGRANTS_FILES_DIR=/tmp/jgrants_files
-```
-
-## サーバー起動
-
-### HTTPサーバーモード
+### 1. 検索する
 
 ```bash
-# HTTPサーバーを起動（デフォルト: localhost:8000）
-python -m jgrants_mcp_server.core
-
-# ホストとポートを指定
-python -m jgrants_mcp_server.core --host 0.0.0.0 --port 8080
+jgrants search \
+  --keyword "研究開発" \
+  --area "東京都" \
+  --acceptance 1 \
+  --limit 20 \
+  --json
 ```
 
-### UV を使った起動
-
-UV を使った場合、`uv run` で直接サーバーを起動できます：
+- `--acceptance 1`（既定）は募集期間で絞り込み、`0`は期間で絞り込みません。
+- `--keyword` は2〜255文字です。APIへは `keyword / sort / order / acceptance` の4必須項目を送ります。
+- `--limit` は取得後の出力件数だけを制限します。APIのページングや通信量削減ではありません。
+- 並び順はAPIの返却順を保持します。締切昇順を指定しても順番が一致しない実例を確認したため、先頭N件を「締切が近いN件」とは扱わず、必要な候補の日時を確認してください。
+- `--institution` は制度名です。`--purpose`、`--industry`、`--employees` の正式な値は [検索条件リファレンス](skills/jgrants/references/api-filters.md) を参照してください。
+- 空結果は正常です。一度の検索結果は全補助金の一覧ではありません。
 
 ```bash
-# HTTPサーバーを起動（デフォルト: localhost:8000）
-uv run python -m jgrants_mcp_server.core
-
-# ホストとポートを指定
-uv run python -m jgrants_mcp_server.core --host 0.0.0.0 --port 8484
+jgrants search --keyword "設備" --industry "製造業" --acceptance 0 --json
 ```
 
-サーバー起動後、以下のエンドポイントが利用可能になります：
-- **MCP エンドポイント**: `http://localhost:8000/mcp` もしくは `http://127.0.0.1:8000/mcp`
-- **トランスポート**: Streamable-HTTP
+### 2. 詳細と募集回を確認する
 
-## Claude Desktop との連携
-
-### FastMCP CLI経由での接続（推奨）
-
-Claude Desktop は stdio 接続のみサポートするため、FastMCP CLIをHTTPプロキシとして使用します。
-この方法はResources、Prompts、Toolsのすべての機能をサポートします。
-
-1. **MCP Server を起動**:
-   ```bash
-   python -m jgrants_mcp_server.core --port 8000
-   ```
-
-2. **Claude Desktop 設定ファイルを編集**:
-
-   **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-   **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-   **Linux**: `~/.config/Claude/claude_desktop_config.json`
-
-   ```json
-   {
-     "mcpServers": {
-       "jgrants": {
-         "command": "uvx",
-         "args": [
-           "fastmcp",
-           "run",
-           "http://localhost:8000/mcp"
-         ]
-       }
-     }
-   }
-   ```
-
-   **備考**:
-   - localhostでうまくいかない場合は 127.0.0.1 でお試しください
-   - `uvx`は`uv`のコマンドラインツール実行機能です（`pip install uv`でインストール）
-   - `uvx`がインストールされていない場合は、`fastmcp`を直接使用することもできます：
-     ```json
-     {
-       "mcpServers": {
-         "jgrants": {
-           "command": "fastmcp",
-           "args": [
-             "run",
-             "http://localhost:8000/mcp"
-           ]
-         }
-       }
-     }
-     ```
-
-4. **Claude Desktop を再起動**
-
-## Roo-Code との連携
-
-[Roo-Code](https://roocode.com/) は VS Code 拡張機能で、Streamable-HTTP 経由での MCP サーバー接続をサポートしています。
-
-### Streamable-HTTP接続の設定
-
-1. **リモートサーバーでMCPサーバーを起動**:
-   ```bash
-   uv run python -m jgrants_mcp_server.core --host 0.0.0.0 --port 8484
-   ```
-
-2. **Roo-Code の MCP 設定ファイルを編集**:
-
-   VS Code で Roo-Code 拡張機能をインストール後、MCP 設定を編集します。
-
-   詳細な設定方法は [Roo-Code MCP ドキュメント](https://docs.roocode.com/features/mcp/using-mcp-in-roo?utm_source=extension&utm_medium=ide&utm_campaign=mcp_edit_settings#editing-mcp-settings-files) を参照してください。
-
-   ```json
-   {
-     "mcpServers": {
-       "jgrants": {
-         "type": "streamable-http",
-         "url": "http://192.168.0.131:8484/mcp",
-         "alwaysAllow": [
-           "search_subsidies",
-           "get_subsidy_detail",
-           "get_subsidy_overview",
-           "get_file_content",
-           "ping"
-         ]
-       }
-     }
-   }
-   ```
-
-   **備考**:
-   - `url` には実際のサーバーのIPアドレスとポート番号を指定してください
-   - `alwaysAllow` は自動的に実行を許可するツールの一覧です（省略可）
-   - リモート接続の場合、ファイアウォールやネットワーク設定を確認してください
-
-3. **VS Code を再起動**
-
-### 接続確認
-
-**Claude Desktop の場合:**
-Claude Desktop を開き、新しい会話で以下のように質問してみてください：
-
-```
-補助金を検索できますか？
-```
-
-**Roo-Code の場合:**
-VS Code で Roo-Code を開き、チャットで以下のように質問してみてください：
-
-```
-補助金を検索できますか？
-```
-
-サーバーが正しく設定されていれば、利用可能なツールの一覧が表示されます。
-
-## Prompts と Resources
-
-MCPサーバーは、LLMが効果的にツールを使用できるよう、プロンプトとリソースを提供します。
-
-### Prompts（動的ガイド）
-
-- **`subsidy_search_guide`**: 補助金検索のベストプラクティスと推奨検索パターン
-- **`api_usage_agreement`**: API利用規約と免責事項の確認
-
-### Resources（静的リファレンス）
-
-- **`jgrants://guidelines`**: MCPサーバー利用ガイドライン、API制限、トラブルシューティング
-
-## 利用可能なツール
-
-### 1. `search_subsidies`
-補助金を検索します。キーワード、業種、地域、従業員数などで絞り込み可能。
-
-**パラメータ:**
-- `keyword` (str): 検索キーワード（2文字以上必須）
-- `industry` (str, optional): 業種
-- `target_area_search` (str, optional): 対象地域
-- `target_number_of_employees` (str, optional): 従業員数制約
-- `sort` (str): ソート順（`acceptance_end_datetime` / `acceptance_start_datetime` / `created_date`）
-- `order` (str): 昇順/降順（`ASC` / `DESC`）
-- `acceptance` (int): 受付状態（`0`: 全て / `1`: 受付中のみ）
-
-### 2. `get_subsidy_detail`
-補助金の詳細情報を取得し、添付ファイルをローカルに保存します。
-
-**パラメータ:**
-- `subsidy_id` (str): 補助金ID（18文字以下）
-
-**返却情報:**
-- 補助金の詳細情報（タイトル、補助上限額、補助率、受付期間など）
-- 添付ファイルのfile:// URL（公募要領、概要資料、申請様式など）
-- ファイル保存先ディレクトリのパス
-
-### 3. `get_subsidy_overview`
-補助金の統計情報を取得します（締切期間別、金額規模別の集計）。
-
-**パラメータ:**
-- `output_format` (str): 出力形式（`json` / `csv`）
-
-### 4. `get_file_content`
-保存済みの添付ファイルの内容を取得します。
-
-**パラメータ:**
-- `subsidy_id` (str): 補助金ID
-- `filename` (str): ファイル名
-- `return_format` (str): 返却形式（`markdown` / `base64`）
-
-**機能:**
-- PDF、Word、Excel、PowerPoint、ZIPをMarkdownに自動変換
-- 変換失敗時はBASE64形式で返却
-
-### 5. `ping`
-サーバーの疎通確認を行います。
-
-## 開発とテスト
-
-### テスト実行
+検索結果の `subsidies[].id` を使います。
 
 ```bash
-# テスト実行
-pytest tests/test_core.py
+jgrants detail "<検索結果のID>" --json
+jgrants detail "<検索結果のID>" --api-version 1 --json
 ```
 
-### デバッグ
+既定は詳細API **v2** です。`subsidy.workflow[]` に募集回ごとの地域・開始・終了などを保持します。
+一つの代表締切へ勝手に集約せず、nullも保持します。
+`computed_acceptance_status` は日時から計算した `open / upcoming / closed / unknown` で、申請資格や予算残高を保証しません。
+元のタイムゾーン付き日時を残し、欠落・解析失敗を受付中として扱いません。
+
+詳細JSONから添付のBase64本文を除き、`attachments` に名前などのメタデータを返します。
+APIからの受信自体に添付本文が含まれることはあります。エラー時のv1への自動切替はしません。
+
+### 3. 資料を保存して読む
 
 ```bash
-# デバッグモードで起動
-python -m jgrants_mcp_server.core --log-level DEBUG
+jgrants files "<検索結果のID>" --output ./jgrants-files --json
+jgrants read "<files[].pathで返された保存先>" --text
 ```
 
-## ライセンス
+`files` は `保存先/補助金ID/` の下に保存します。既存ファイルは上書きしません。
+再取得で置換する場合は `--overwrite` を明示します。
+同じ応答内の重複ファイル名は連番化し、元の名前も記録します。
 
-MIT License - 詳細は[LICENSE](LICENSE)ファイルを参照してください。
+保存上限は1ファイル25 MiB・1回100 MiB、APIのJSON応答上限は展開後64 MiBです。
+添付データを実行したり、ZIPを自動展開したりしません。
+`read` の既定出力はJSON、`--text` を付けた場合だけ本文をそのまま出します。
 
-## 免責事項
-本実装は、技術検証を目的としたサンプルコードです。以下の点にご留意ください：
-- 本コードは現状のまま提供され、動作の安定性や継続的な保守を保証するものではありません
-- Jグランツサービスの検索性や動作の安定性を保証するものではありません
-- 実際の利用にあたっては、JグランツAPIの利用規約 (https://www.jgrants-portal.go.jp/open-api) に準じてご利用ください
+## Codex・Claude Code・その他のエージェント
+
+このSkillによる検索手順を使う場合は、**CLI本体とSkillを導入します。** CLIは単体でも利用できます。
+Skillは通信権限やPythonを用意するものではありません。
+
+このリポジトリ内では `.agents/skills/jgrants` と `.claude/skills/jgrants` が共通の
+[Skill](skills/jgrants/SKILL.md) を参照します。リポジトリでエージェントを起動し、CLIをPATHに通してください。
+
+ほかの作業でも使う場合は、次のいずれかを実行します。既存のSkillは上書きしません。
+
+```bash
+python scripts/install_skill.py --agent codex --scope user
+python scripts/install_skill.py --agent claude --scope user
+```
+
+| 対象 | 個人用配置先 | 呼び出し例 |
+| --- | --- | --- |
+| Codex | `~/.agents/skills/jgrants/` | `$jgrants 東京都の設備導入向け補助金を調べて` |
+| Claude Code | `~/.claude/skills/jgrants/` | `/jgrants 東京都の設備導入向け補助金を調べて` |
+| クラウド環境 | その実行環境のリポジトリまたは正式なSkills配布経路 | CLIの導入とAPI宛て通信許可を別途確認 |
+| Muse・Dots等 | 各エージェントのSkill読込先 | シェルとネットワークの権限がある環境でCLIを使用 |
+
+Windows等でリポジトリのシンボリックリンクが利用できない場合も、上記スクリプトで個人用配置先へコピーできます。
+別のプロジェクトに置く場合は `--scope project --project-dir /path/to/project` を指定します。
+Muse・Dotsの個別環境への自動登録や、ローカルSkillのクラウドへの自動同期は行いません。
+
+## JSON・終了コード・通信設定
+
+成功結果は **stdoutにJSON**、失敗は **stderrにJSON** を出し、非ゼロで終了します。
+`--help` と `--version` は人が読むテキストです。JSON結果には `schema_version: "1.0"` を付けます。
+API取得コマンドには出典・取得日時を、検索結果には検索条件も付けます。`read --text` は本文だけを出力します。
+
+| 終了コード | 意味 |
+| --- | --- |
+| 0 | 成功。検索0件も成功 |
+| 2 | 引数・設定の誤り |
+| 3 | 通信、HTTP、応答形式のエラー |
+| 4 | 詳細が空、ファイルがない、保存・読み取りに失敗したなど。詳細はerror.codeを参照 |
+| 5 | 必要な追加依存が未導入 |
+| 130 | 中断 |
+
+HTTP 404そのものはHTTPエラー（3）です。HTTP 200で詳細が空の場合はNOT_FOUND（4）です。
+
+```bash
+jgrants --timeout 20 --retries 1 search --keyword "研究開発" --json
+```
+
+一時的な通信障害とHTTP 429/502/503/504のみ再試行します。既定2回の追加試行、最初の通信を含め最大3回です。
+Retry-Afterが5秒を超える場合は指定より早く再送せず、再試行可能なエラーを返します。
+通常のHTTP(S)/SOCKSプロキシ環境設定とTLS証明書検証を尊重します。
+
+`JGRANTS_API_BASE_URL` または `--base-url` でAPIルートを明示変更できます。既定値は
+`https://api.jgrants-portal.go.jp/exp` です。テスト用以外では公式URLを使ってください。
+
+公式の10回/秒という上限は、複数プロセスを合わせて守る必要があります。
+本ツールにプロセス間の集中レート制限はありません。
+
+## 任意のMCP互換入口
+
+MCPを利用する既存クライアント向けに5ツール・プロンプト・リソースを残しています。
+共通処理を使いますが、基本CLIにはMCP依存は不要です。
+
+```bash
+python -m pip install -e '.[mcp]'
+python -m jgrants_mcp_server.core --transport stdio
+```
+
+HTTP方式は次のとおりです。
+
+```bash
+python -m jgrants_mcp_server.core --transport http --host 127.0.0.1 --port 8000
+```
+
+MCPの `get_subsidy_detail` は旧クライアント向けに詳細v1・自動資料保存の動作を維持します。
+この互換入口は従来どおり同名資料を再取得時に置換します。CLIの保存は明示指定なしに置換しません。
+MCPの受付状態には正確性のため「受付開始前」「不明」が加わります。
+統計は既定検索語「事業」・受付中の検索結果の集計であり、全補助金の統計ではありません。
+詳細は [元のREADMEの記録](docs/UPSTREAM_README.md) と [検証記録](docs/VALIDATION.md) を参照してください。
+
+## 開発・検証
+
+```bash
+uv venv
+uv pip install -e '.[dev]'
+uv run pytest -q
+uv run ruff check .
+uv run python -m build
+```
+
+自動テストはMockTransportとローカルの合成APIを使い、公的APIへ大量アクセスしません。
+MCPテストはmcp追加依存がある場合のみ実行し、外部HTTPサーバー統合試験は
+`MCP_SERVER_URL` を明示した場合だけ実行します。
+
+[検証記録](docs/VALIDATION.md) では実行済みの結果と未検証の環境を分けています。
+[API調査](docs/API.md) には公式APIへの少数の実通信結果を記録しています。
+
+## 調査と設計
+
+- [設計と公式ドキュメントの調査](docs/RESEARCH.md)
+- [API v1/v2・利用条件・実通信の確認](docs/API.md)
+- [Agent Skill](skills/jgrants/SKILL.md)
+- [検証結果と限界](docs/VALIDATION.md)
+- [MIT License](LICENSE)
+
+元の実装を保持した基準コミットは `a3bd8d62076f83d897bd2d6ad8990d568637fc66` です。
+出典を付けた調査結果と公募要領を照合し、実際の申請前に公式の最新情報を確認してください。
 
 
