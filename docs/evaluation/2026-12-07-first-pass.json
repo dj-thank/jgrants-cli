@@ -1,0 +1,2321 @@
+{
+  "date_jst": "2026-12-07",
+  "binary": "v0.4.0",
+  "workflow_run": 47717939544,
+  "aggregate": {
+    "scenario_count": 20,
+    "live_cli_calls": 49,
+    "baseline_proxy_cases": 5,
+    "expanded_proxy_cases": 8,
+    "cases_with_added_proxy": 5,
+    "deadline_inversion_cases": 3,
+    "retrieval_error_cases": 0
+  },
+  "cases": [
+    {
+      "id": "01",
+      "scenario": "東京都・製造業・従業員10人の設備導入",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 4,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:14.477222+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "industry": "製造業",
+            "keyword": "設備",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "東京都",
+            "target_number_of_employees": "20名以下",
+            "use_purpose": "設備整備・IT導入をしたい"
+          },
+          "metadata_count": 4,
+          "elapsed_ms": 942,
+          "arguments": [
+            "search",
+            "--keyword",
+            "設備",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "東京都",
+            "--industry",
+            "製造業",
+            "--employees",
+            "20名以下",
+            "--purpose",
+            "設備整備・IT導入をしたい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 13,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:15.793178+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "設備",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "東京都"
+          },
+          "metadata_count": 13,
+          "elapsed_ms": 916,
+          "arguments": [
+            "search",
+            "--keyword",
+            "設備",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "東京都"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 2,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:16.809069+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "省力化",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 2,
+          "elapsed_ms": 616,
+          "arguments": [
+            "search",
+            "--keyword",
+            "省力化",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 3,
+      "expanded_proxy": 6,
+      "added_proxy": 3,
+      "baseline_examples": [
+        {
+          "id": "a0WJ200000CDaTCMA1",
+          "title": "令和８年_設備投資_事業化状況報告",
+          "target_area_search": "栃木県 / 群馬県 / 埼玉県 / 千葉県 / 東京都 / 神奈川県 / 山梨県",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-09-07T00:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-31T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 200000000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDXRpMAP",
+          "title": "令和７年度（補正）　商用車等の電動化促進事業（建設機械）",
+          "target_area_search": "全国 / 北海道 / 青森県 / 岩手県 / 宮城県 / 秋田県 / 山形県 / 福島県 / 茨城県 / 栃木県 / 群馬県 / 埼玉県 / 千葉県 / 東京都 / 神奈川県 / 新潟県 / 山梨県 / 長野県 / 富山県 / 石川県 / 福井県 / 岐阜県 / 静岡県 / 愛知県 / 三重県 / 滋賀県 / 京都府 / 大阪府 / 兵庫県 / 奈良県 / 和歌山県 / 鳥取県 / 島根県 / 岡山県 / 広島県 / 山口県 / 徳島県 / 香川県 / 愛媛県 / 高知県 / 福岡県 / 佐賀県 / 長崎県 / 熊本県 / 大分県 / 宮崎県 / 鹿児島県 / 沖縄県",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-03-19T05:00:00.000Z",
+          "acceptance_end_datetime": "2027-01-29T08:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 1431000000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDXoBMAX",
+          "title": "設備投資支援事業_事業完了後申請（令和８年）",
+          "target_area_search": "茨城県 / 栃木県 / 群馬県 / 埼玉県 / 千葉県 / 東京都 / 神奈川県 / 山梨県",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-04-01T00:00:00.000Z",
+          "acceptance_end_datetime": "2027-03-31T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 200000000,
+          "institution_name": null
+        }
+      ],
+      "added_examples": [
+        {
+          "id": "a0WfQ000003wLYbUAM",
+          "title": "令和８年度　宿泊事業者向け省力化推進事業補助金",
+          "target_area_search": "東京都",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-11-19T15:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-18T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 8000000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDQuHMAX",
+          "title": "令和７年度ＮＢＣ災害・テロ対策設備整備補助事業",
+          "target_area_search": "東京都",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2025-11-03T15:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-30T15:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 33762000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDY9gMAH",
+          "title": "令和8年度省エネ型VOC排出削減設備導入促進事業",
+          "target_area_search": "東京都",
+          "target_number_of_employees": "300名以下",
+          "acceptance_start_datetime": "2026-04-01T00:00:00.000Z",
+          "acceptance_end_datetime": "2027-03-31T08:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 20000000,
+          "institution_name": null
+        }
+      ],
+      "expanded_examples": [
+        {
+          "id": "a0WfQ000003wLYbUAM",
+          "title": "令和８年度　宿泊事業者向け省力化推進事業補助金",
+          "target_area_search": "東京都",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-11-19T15:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-18T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 8000000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDQuHMAX",
+          "title": "令和７年度ＮＢＣ災害・テロ対策設備整備補助事業",
+          "target_area_search": "東京都",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2025-11-03T15:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-30T15:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 33762000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDaTCMA1",
+          "title": "令和８年_設備投資_事業化状況報告",
+          "target_area_search": "栃木県 / 群馬県 / 埼玉県 / 千葉県 / 東京都 / 神奈川県 / 山梨県",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-09-07T00:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-31T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 200000000,
+          "institution_name": null
+        }
+      ],
+      "deadline_order_inversions": 6,
+      "status": "candidate_found",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "02",
+      "scenario": "大阪府の小規模飲食店のIT導入",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:17.837656+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "industry": "宿泊業、飲食サービス業",
+            "keyword": "IT導入",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "大阪府",
+            "target_number_of_employees": "5名以下",
+            "use_purpose": "設備整備・IT導入をしたい"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 628,
+          "arguments": [
+            "search",
+            "--keyword",
+            "IT導入",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "大阪府",
+            "--industry",
+            "宿泊業、飲食サービス業",
+            "--employees",
+            "5名以下",
+            "--purpose",
+            "設備整備・IT導入をしたい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:18.870357+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "IT導入",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "大阪府"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 633,
+          "arguments": [
+            "search",
+            "--keyword",
+            "IT導入",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "大阪府"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 13,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:20.011074+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "デジタル",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 13,
+          "elapsed_ms": 741,
+          "arguments": [
+            "search",
+            "--keyword",
+            "デジタル",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 0,
+      "added_proxy": 0,
+      "baseline_examples": [],
+      "added_examples": [],
+      "expanded_examples": [],
+      "deadline_order_inversions": 0,
+      "status": "no_proxy_match",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "03",
+      "scenario": "北海道の農業法人の機械購入",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:21.028272+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "industry": "農業、林業",
+            "keyword": "農業",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "北海道"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 617,
+          "arguments": [
+            "search",
+            "--keyword",
+            "農業",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "北海道",
+            "--industry",
+            "農業、林業"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:22.092131+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "農業",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "北海道"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 664,
+          "arguments": [
+            "search",
+            "--keyword",
+            "農業",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "北海道"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:23.020520+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "農機",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 528,
+          "arguments": [
+            "search",
+            "--keyword",
+            "農機",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 0,
+      "added_proxy": 0,
+      "baseline_examples": [],
+      "added_examples": [],
+      "expanded_examples": [],
+      "deadline_order_inversions": 0,
+      "status": "no_proxy_match",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "04",
+      "scenario": "愛知県の工場の省エネ設備",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 1,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:24.051683+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "industry": "製造業",
+            "keyword": "省エネ",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "愛知県",
+            "use_purpose": "エコ・SDGs活動支援がほしい"
+          },
+          "metadata_count": 1,
+          "elapsed_ms": 631,
+          "arguments": [
+            "search",
+            "--keyword",
+            "省エネ",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "愛知県",
+            "--industry",
+            "製造業",
+            "--purpose",
+            "エコ・SDGs活動支援がほしい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 1,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:25.069982+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "省エネ",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "愛知県"
+          },
+          "metadata_count": 1,
+          "elapsed_ms": 618,
+          "arguments": [
+            "search",
+            "--keyword",
+            "省エネ",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "愛知県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 23,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:26.130736+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "脱炭素",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 23,
+          "elapsed_ms": 661,
+          "arguments": [
+            "search",
+            "--keyword",
+            "脱炭素",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 2,
+      "added_proxy": 2,
+      "baseline_examples": [],
+      "added_examples": [
+        {
+          "id": "a0WfQ000004H0qvUAC",
+          "title": "2026年度～2027年度「脱炭素社会実現に向けた省エネルギー技術の研究開発・社会実装促進プログラムおよび戦略的省エネルギー技術革新プログラムの成果把握および分析業務等」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-12-01T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-15T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDa1bMAD",
+          "title": "令和８年度 脱炭素成長型経済構造移行推進対策費補助金 （業務用建築物の脱炭素改修加速化事業）",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-06-04T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-24T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 1000000000,
+          "institution_name": null
+        }
+      ],
+      "expanded_examples": [
+        {
+          "id": "a0WfQ000004H0qvUAC",
+          "title": "2026年度～2027年度「脱炭素社会実現に向けた省エネルギー技術の研究開発・社会実装促進プログラムおよび戦略的省エネルギー技術革新プログラムの成果把握および分析業務等」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-12-01T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-15T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDa1bMAD",
+          "title": "令和８年度 脱炭素成長型経済構造移行推進対策費補助金 （業務用建築物の脱炭素改修加速化事業）",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-06-04T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-24T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 1000000000,
+          "institution_name": null
+        }
+      ],
+      "deadline_order_inversions": 0,
+      "status": "candidate_found",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "05",
+      "scenario": "京都府の工芸事業者の販路開拓",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:27.187573+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "販路",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "京都府",
+            "use_purpose": "販路拡大・海外展開をしたい"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 656,
+          "arguments": [
+            "search",
+            "--keyword",
+            "販路",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "京都府",
+            "--purpose",
+            "販路拡大・海外展開をしたい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:28.328718+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "販路",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "京都府"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 741,
+          "arguments": [
+            "search",
+            "--keyword",
+            "販路",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "京都府"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 6,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:29.373434+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "展示会",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 6,
+          "elapsed_ms": 645,
+          "arguments": [
+            "search",
+            "--keyword",
+            "展示会",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 0,
+      "added_proxy": 0,
+      "baseline_examples": [],
+      "added_examples": [],
+      "expanded_examples": [],
+      "deadline_order_inversions": 0,
+      "status": "no_proxy_match",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "06",
+      "scenario": "福岡県の中小企業の海外展開",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 1,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:30.424800+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "海外展開",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "福岡県",
+            "use_purpose": "販路拡大・海外展開をしたい"
+          },
+          "metadata_count": 1,
+          "elapsed_ms": 651,
+          "arguments": [
+            "search",
+            "--keyword",
+            "海外展開",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "福岡県",
+            "--purpose",
+            "販路拡大・海外展開をしたい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 1,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:31.457885+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "海外展開",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "福岡県"
+          },
+          "metadata_count": 1,
+          "elapsed_ms": 633,
+          "arguments": [
+            "search",
+            "--keyword",
+            "海外展開",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "福岡県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 1,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:32.917102+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "輸出",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 1,
+          "elapsed_ms": 1059,
+          "arguments": [
+            "search",
+            "--keyword",
+            "輸出",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 1,
+      "expanded_proxy": 1,
+      "added_proxy": 0,
+      "baseline_examples": [
+        {
+          "id": "a0WJ200000CDXk8MAH",
+          "title": "【飯塚市】令和8年度海外展開支援事業費補助金",
+          "target_area_search": "福岡県",
+          "target_number_of_employees": "300名以下",
+          "acceptance_start_datetime": "2026-04-01T00:55:00.000Z",
+          "acceptance_end_datetime": "2027-03-31T00:55:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 100000,
+          "institution_name": null
+        }
+      ],
+      "added_examples": [],
+      "expanded_examples": [
+        {
+          "id": "a0WJ200000CDXk8MAH",
+          "title": "【飯塚市】令和8年度海外展開支援事業費補助金",
+          "target_area_search": "福岡県",
+          "target_number_of_employees": "300名以下",
+          "acceptance_start_datetime": "2026-04-01T00:55:00.000Z",
+          "acceptance_end_datetime": "2027-03-31T00:55:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 100000,
+          "institution_name": null
+        }
+      ],
+      "deadline_order_inversions": 0,
+      "status": "candidate_found",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "07",
+      "scenario": "沖縄県の宿泊事業者の観光振興",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:34.256142+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "industry": "宿泊業、飲食サービス業",
+            "keyword": "観光",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "沖縄県"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 939,
+          "arguments": [
+            "search",
+            "--keyword",
+            "観光",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "沖縄県",
+            "--industry",
+            "宿泊業、飲食サービス業"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:35.285364+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "観光",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "沖縄県"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 629,
+          "arguments": [
+            "search",
+            "--keyword",
+            "観光",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "沖縄県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 8,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:36.271526+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "宿泊",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 8,
+          "elapsed_ms": 586,
+          "arguments": [
+            "search",
+            "--keyword",
+            "宿泊",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 0,
+      "added_proxy": 0,
+      "baseline_examples": [],
+      "added_examples": [],
+      "expanded_examples": [],
+      "deadline_order_inversions": 0,
+      "status": "no_proxy_match",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "08",
+      "scenario": "宮城県の防災・災害対策",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:37.260435+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "防災",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "宮城県",
+            "use_purpose": "安全・防災対策支援がほしい"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 589,
+          "arguments": [
+            "search",
+            "--keyword",
+            "防災",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "宮城県",
+            "--purpose",
+            "安全・防災対策支援がほしい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:38.222329+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "防災",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "宮城県"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 562,
+          "arguments": [
+            "search",
+            "--keyword",
+            "防災",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "宮城県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 17,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:39.257258+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "災害",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 17,
+          "elapsed_ms": 635,
+          "arguments": [
+            "search",
+            "--keyword",
+            "災害",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 2,
+      "added_proxy": 2,
+      "baseline_examples": [],
+      "added_examples": [
+        {
+          "id": "a0WJ200000CDc0YMAT",
+          "title": "令和８年度都市ガス分野の災害対応・レジリエンス強化に係る支援事業費補助金",
+          "target_area_search": "全国",
+          "target_number_of_employees": "300名以下",
+          "acceptance_start_datetime": "2026-10-07T00:00:00.000Z",
+          "acceptance_end_datetime": "2027-02-26T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 130502000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDXFjMAP",
+          "title": "地上基幹放送等に関する耐災害性強化支援事業（令和８年度公募）",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-01-30T05:00:00.000Z",
+          "acceptance_end_datetime": "2027-03-31T05:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        }
+      ],
+      "expanded_examples": [
+        {
+          "id": "a0WJ200000CDc0YMAT",
+          "title": "令和８年度都市ガス分野の災害対応・レジリエンス強化に係る支援事業費補助金",
+          "target_area_search": "全国",
+          "target_number_of_employees": "300名以下",
+          "acceptance_start_datetime": "2026-10-07T00:00:00.000Z",
+          "acceptance_end_datetime": "2027-02-26T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 130502000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDXFjMAP",
+          "title": "地上基幹放送等に関する耐災害性強化支援事業（令和８年度公募）",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-01-30T05:00:00.000Z",
+          "acceptance_end_datetime": "2027-03-31T05:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        }
+      ],
+      "deadline_order_inversions": 0,
+      "status": "candidate_found",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "09",
+      "scenario": "長野県の事業承継",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 1,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:40.246472+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "事業承継",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "長野県",
+            "use_purpose": "事業を引き継ぎたい"
+          },
+          "metadata_count": 1,
+          "elapsed_ms": 589,
+          "arguments": [
+            "search",
+            "--keyword",
+            "事業承継",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "長野県",
+            "--purpose",
+            "事業を引き継ぎたい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 1,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:41.245384+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "事業承継",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "長野県"
+          },
+          "metadata_count": 1,
+          "elapsed_ms": 599,
+          "arguments": [
+            "search",
+            "--keyword",
+            "事業承継",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "長野県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 4,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:42.412832+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "引継ぎ",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 4,
+          "elapsed_ms": 767,
+          "arguments": [
+            "search",
+            "--keyword",
+            "引継ぎ",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 1,
+      "expanded_proxy": 1,
+      "added_proxy": 0,
+      "baseline_examples": [
+        {
+          "id": "a0WJ200000CDY6dMAH",
+          "title": "【長野県茅野市】特定創業者等支援奨励金（事業承継）",
+          "target_area_search": "長野県",
+          "target_number_of_employees": "300名以下",
+          "acceptance_start_datetime": "2026-03-31T15:00:00.000Z",
+          "acceptance_end_datetime": "2027-03-31T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 100000,
+          "institution_name": null
+        }
+      ],
+      "added_examples": [],
+      "expanded_examples": [
+        {
+          "id": "a0WJ200000CDY6dMAH",
+          "title": "【長野県茅野市】特定創業者等支援奨励金（事業承継）",
+          "target_area_search": "長野県",
+          "target_number_of_employees": "300名以下",
+          "acceptance_start_datetime": "2026-03-31T15:00:00.000Z",
+          "acceptance_end_datetime": "2027-03-31T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 100000,
+          "institution_name": null
+        }
+      ],
+      "deadline_order_inversions": 0,
+      "status": "candidate_found",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "10",
+      "scenario": "広島県の企業の人材育成",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:43.451596+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "人材育成",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "広島県",
+            "use_purpose": "人材育成を行いたい"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 638,
+          "arguments": [
+            "search",
+            "--keyword",
+            "人材育成",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "広島県",
+            "--purpose",
+            "人材育成を行いたい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:44.560911+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "人材育成",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "広島県"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 709,
+          "arguments": [
+            "search",
+            "--keyword",
+            "人材育成",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "広島県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 15,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:45.569030+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "研修",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 15,
+          "elapsed_ms": 608,
+          "arguments": [
+            "search",
+            "--keyword",
+            "研修",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 0,
+      "added_proxy": 0,
+      "baseline_examples": [],
+      "added_examples": [],
+      "expanded_examples": [],
+      "deadline_order_inversions": 0,
+      "status": "no_proxy_match",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "11",
+      "scenario": "神奈川県の創業準備中の個人",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:46.613358+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "創業",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "神奈川県",
+            "use_purpose": "新たな事業を行いたい"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 644,
+          "arguments": [
+            "search",
+            "--keyword",
+            "創業",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "神奈川県",
+            "--purpose",
+            "新たな事業を行いたい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:47.602679+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "創業",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "神奈川県"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 589,
+          "arguments": [
+            "search",
+            "--keyword",
+            "創業",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "神奈川県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 3,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:48.654847+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "起業",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 3,
+          "elapsed_ms": 652,
+          "arguments": [
+            "search",
+            "--keyword",
+            "起業",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 0,
+      "added_proxy": 0,
+      "baseline_examples": [],
+      "added_examples": [],
+      "expanded_examples": [],
+      "deadline_order_inversions": 0,
+      "status": "no_proxy_match",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "12",
+      "scenario": "埼玉県の小売店の販促",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:49.589973+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "industry": "卸売業、小売業",
+            "keyword": "販促",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "埼玉県",
+            "target_number_of_employees": "5名以下"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 535,
+          "arguments": [
+            "search",
+            "--keyword",
+            "販促",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "埼玉県",
+            "--industry",
+            "卸売業、小売業",
+            "--employees",
+            "5名以下"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:50.668420+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "販促",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "埼玉県"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 678,
+          "arguments": [
+            "search",
+            "--keyword",
+            "販促",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "埼玉県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 7,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:51.698474+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "販路開拓",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 7,
+          "elapsed_ms": 630,
+          "arguments": [
+            "search",
+            "--keyword",
+            "販路開拓",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 0,
+      "added_proxy": 0,
+      "baseline_examples": [],
+      "added_examples": [],
+      "expanded_examples": [],
+      "deadline_order_inversions": 0,
+      "status": "no_proxy_match",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "13",
+      "scenario": "東京都の情報通信企業のAI研究開発",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:52.675727+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "industry": "情報通信業",
+            "keyword": "AI",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "東京都",
+            "use_purpose": "研究開発・実証事業を行いたい"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 577,
+          "arguments": [
+            "search",
+            "--keyword",
+            "AI",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "東京都",
+            "--industry",
+            "情報通信業",
+            "--purpose",
+            "研究開発・実証事業を行いたい"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 1,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:53.617070+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "AI",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "東京都"
+          },
+          "metadata_count": 1,
+          "elapsed_ms": 541,
+          "arguments": [
+            "search",
+            "--keyword",
+            "AI",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "東京都"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 17,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:54.652251+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "研究開発",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 17,
+          "elapsed_ms": 635,
+          "arguments": [
+            "search",
+            "--keyword",
+            "研究開発",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 5,
+      "added_proxy": 5,
+      "baseline_examples": [],
+      "added_examples": [
+        {
+          "id": "a0WJ200000CDe82MAD",
+          "title": "「太陽光発電導入拡大等技術開発事業」の第3回公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-10-19T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-08T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WfQ000004H0qvUAC",
+          "title": "2026年度～2027年度「脱炭素社会実現に向けた省エネルギー技術の研究開発・社会実装促進プログラムおよび戦略的省エネルギー技術革新プログラムの成果把握および分析業務等」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-12-01T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-15T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WfQ000003qLZhUAM",
+          "title": "「ポスト５Ｇ情報通信システム基盤強化研究開発事業／記録レス介護実現のための介護特化モデル等に関する研究開発（委託）」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-11-16T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-16T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        }
+      ],
+      "expanded_examples": [
+        {
+          "id": "a0WJ200000CDe82MAD",
+          "title": "「太陽光発電導入拡大等技術開発事業」の第3回公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-10-19T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-08T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WfQ000004H0qvUAC",
+          "title": "2026年度～2027年度「脱炭素社会実現に向けた省エネルギー技術の研究開発・社会実装促進プログラムおよび戦略的省エネルギー技術革新プログラムの成果把握および分析業務等」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-12-01T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-15T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WfQ000003qLZhUAM",
+          "title": "「ポスト５Ｇ情報通信システム基盤強化研究開発事業／記録レス介護実現のための介護特化モデル等に関する研究開発（委託）」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-11-16T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-16T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        }
+      ],
+      "deadline_order_inversions": 0,
+      "status": "candidate_found",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "14",
+      "scenario": "熊本県の医療・福祉事業所の業務効率化",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:55.657807+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "industry": "医療、福祉",
+            "keyword": "介護",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "熊本県"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 605,
+          "arguments": [
+            "search",
+            "--keyword",
+            "介護",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "熊本県",
+            "--industry",
+            "医療、福祉"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:56.649280+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "介護",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "熊本県"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 591,
+          "arguments": [
+            "search",
+            "--keyword",
+            "介護",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "熊本県"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 2,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:57.616600+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "ICT",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 2,
+          "elapsed_ms": 567,
+          "arguments": [
+            "search",
+            "--keyword",
+            "ICT",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "baseline_proxy": 0,
+      "expanded_proxy": 0,
+      "added_proxy": 0,
+      "baseline_examples": [],
+      "added_examples": [],
+      "expanded_examples": [],
+      "deadline_order_inversions": 0,
+      "status": "no_proxy_match",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "15",
+      "scenario": "全国の研究開発支援",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 5,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:58.694355+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "研究開発",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "全国"
+          },
+          "metadata_count": 5,
+          "elapsed_ms": 677,
+          "arguments": [
+            "search",
+            "--keyword",
+            "研究開発",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "全国"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 5,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:58.694355+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "研究開発",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "全国"
+          },
+          "metadata_count": 5,
+          "elapsed_ms": 677,
+          "arguments": [
+            "search",
+            "--keyword",
+            "研究開発",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "全国"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 3,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:44:59.714096+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "実証",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "全国"
+          },
+          "metadata_count": 3,
+          "elapsed_ms": 620,
+          "arguments": [
+            "search",
+            "--keyword",
+            "実証",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "全国"
+          ]
+        }
+      ],
+      "baseline_proxy": 5,
+      "expanded_proxy": 6,
+      "added_proxy": 1,
+      "baseline_examples": [
+        {
+          "id": "a0WJ200000CDe82MAD",
+          "title": "「太陽光発電導入拡大等技術開発事業」の第3回公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-10-19T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-08T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WfQ000004H0qvUAC",
+          "title": "2026年度～2027年度「脱炭素社会実現に向けた省エネルギー技術の研究開発・社会実装促進プログラムおよび戦略的省エネルギー技術革新プログラムの成果把握および分析業務等」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-12-01T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-15T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WfQ000003qLZhUAM",
+          "title": "「ポスト５Ｇ情報通信システム基盤強化研究開発事業／記録レス介護実現のための介護特化モデル等に関する研究開発（委託）」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-11-16T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-16T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        }
+      ],
+      "added_examples": [
+        {
+          "id": "a0WJ200000CDY6KMAX",
+          "title": "【倉敷市】実証実験サポート事業",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-04-01T00:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-28T08:15:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 500000,
+          "institution_name": null
+        }
+      ],
+      "expanded_examples": [
+        {
+          "id": "a0WJ200000CDe82MAD",
+          "title": "「太陽光発電導入拡大等技術開発事業」の第3回公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-10-19T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-08T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WfQ000004H0qvUAC",
+          "title": "2026年度～2027年度「脱炭素社会実現に向けた省エネルギー技術の研究開発・社会実装促進プログラムおよび戦略的省エネルギー技術革新プログラムの成果把握および分析業務等」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-12-01T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-15T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WfQ000003qLZhUAM",
+          "title": "「ポスト５Ｇ情報通信システム基盤強化研究開発事業／記録レス介護実現のための介護特化モデル等に関する研究開発（委託）」の公募",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-11-16T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-16T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        }
+      ],
+      "deadline_order_inversions": 2,
+      "status": "candidate_found",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "16",
+      "scenario": "全国の事業者向けの締切が近い設備支援",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 24,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:45:01.010855+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "設備",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "全国"
+          },
+          "metadata_count": 24,
+          "elapsed_ms": 897,
+          "arguments": [
+            "search",
+            "--keyword",
+            "設備",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "全国"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 24,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:45:01.010855+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "設備",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "全国"
+          },
+          "metadata_count": 24,
+          "elapsed_ms": 897,
+          "arguments": [
+            "search",
+            "--keyword",
+            "設備",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "全国"
+          ]
+        },
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:45:02.009228+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "省力化",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "全国"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 598,
+          "arguments": [
+            "search",
+            "--keyword",
+            "省力化",
+            "--acceptance",
+            "1",
+            "--json",
+            "--area",
+            "全国"
+          ]
+        }
+      ],
+      "baseline_proxy": 7,
+      "expanded_proxy": 7,
+      "added_proxy": 0,
+      "baseline_examples": [
+        {
+          "id": "a0WfQ000003cAFxUAM",
+          "title": "交通システムの省CO2 化に向けた設備整備事業（鉄道事業等におけるネットワーク型低炭素化促進事業）（三次公募）",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-10-05T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-23T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDVkeMAH",
+          "title": "【経済産業省】ものづくり・商業・サービス生産性向上促進補助金（20次締切）",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2025-10-27T08:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-28T08:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 35000000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDHQZMA5",
+          "title": "在宅人工呼吸器使用難病患者非常用電源設備整備事業補助金",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-03-31T15:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-28T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        }
+      ],
+      "added_examples": [],
+      "expanded_examples": [
+        {
+          "id": "a0WfQ000003cAFxUAM",
+          "title": "交通システムの省CO2 化に向けた設備整備事業（鉄道事業等におけるネットワーク型低炭素化促進事業）（三次公募）",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-10-05T01:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-23T03:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDVkeMAH",
+          "title": "【経済産業省】ものづくり・商業・サービス生産性向上促進補助金（20次締切）",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2025-10-27T08:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-28T08:00:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 35000000,
+          "institution_name": null
+        },
+        {
+          "id": "a0WJ200000CDHQZMA5",
+          "title": "在宅人工呼吸器使用難病患者非常用電源設備整備事業補助金",
+          "target_area_search": "全国",
+          "target_number_of_employees": "従業員数の制約なし",
+          "acceptance_start_datetime": "2026-03-31T15:00:00.000Z",
+          "acceptance_end_datetime": "2026-12-28T14:59:00.000Z",
+          "computed_acceptance_status": "open",
+          "subsidy_max_limit": 0,
+          "institution_name": null
+        }
+      ],
+      "deadline_order_inversions": 9,
+      "status": "candidate_found",
+      "criterion": "Explicit target prefecture or nationwide + open dates + title keyword; not eligibility"
+    },
+    {
+      "id": "17",
+      "scenario": "存在しない検索語を正常0件と区別",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 0,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:45:02.928092+00:00"
+          },
+          "conditions": {
+            "acceptance": 1,
+            "keyword": "存在しない補助金検証語ZXQ918273645",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime"
+          },
+          "metadata_count": 0,
+          "elapsed_ms": 518,
+          "arguments": [
+            "search",
+            "--keyword",
+            "存在しない補助金検証語ZXQ918273645",
+            "--acceptance",
+            "1",
+            "--json"
+          ]
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "18",
+      "scenario": "不正な1文字の検索語",
+      "exit": 2,
+      "error": "INVALID_ARGUMENT",
+      "status": "pass"
+    },
+    {
+      "id": "19",
+      "scenario": "終了済み募集を含む履歴調査",
+      "requests": [
+        {
+          "exit": 0,
+          "error": null,
+          "count": 129,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:45:04.376164+00:00"
+          },
+          "conditions": {
+            "acceptance": 0,
+            "keyword": "事業承継",
+            "order": "ASC",
+            "sort": "acceptance_end_datetime",
+            "target_area_search": "全国"
+          },
+          "metadata_count": 129,
+          "elapsed_ms": 1046,
+          "arguments": [
+            "search",
+            "--keyword",
+            "事業承継",
+            "--acceptance",
+            "0",
+            "--json",
+            "--area",
+            "全国"
+          ]
+        }
+      ],
+      "computed_status_counts": {
+        "closed": 124,
+        "open": 5
+      },
+      "status": "pass"
+    },
+    {
+      "id": "20",
+      "scenario": "候補のv2詳細・添付保存・SHA-256・公募資料読取",
+      "doctor_exit": 0,
+      "doctor_ready": true,
+      "attempts": [
+        {
+          "scenario_id": "01",
+          "id": "a0WfQ000003wLYbUAM",
+          "title": "令和８年度　宿泊事業者向け省力化推進事業補助金",
+          "exit": 0,
+          "error": null,
+          "source": {
+            "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WfQ000003wLYbUAM",
+            "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+            "name": "Jグランツ（jGrants）",
+            "retrieved_at": "2026-12-06T23:45:07.269774+00:00"
+          },
+          "official_url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003wLYbUAM",
+          "workflows": [
+            {
+              "id": "a0XfQ000009QgBJUA0",
+              "title": null,
+              "target_area_search": "東京都",
+              "target_number_of_employees": null,
+              "acceptance_start_datetime": "2026-11-19T15:00Z",
+              "acceptance_end_datetime": "2026-12-18T14:59Z",
+              "computed_acceptance_status": "open",
+              "subsidy_max_limit": null,
+              "institution_name": null,
+              "round": null
+            }
+          ],
+          "files": [
+            {
+              "name": "宿泊事業者向け先進的省力化推進事業_補助金募集要領.pdf",
+              "bytes": 611005,
+              "hash_ok": true
+            },
+            {
+              "name": "宿泊事業者向け省力化推進事業_補助金交付要綱.pdf",
+              "bytes": 567460,
+              "hash_ok": true
+            },
+            {
+              "name": "宿泊事業者向け省力化推進事業補助金_様式一式.zip",
+              "bytes": 201565,
+              "hash_ok": true
+            }
+          ],
+          "extracted": [
+            {
+              "kind": "pdf",
+              "name": "宿泊事業者向け先進的省力化推進事業_補助金募集要領.pdf",
+              "exit": 0,
+              "error": null,
+              "chars": 8068,
+              "excerpt": "【令和８年度】 宿泊事業者向け省力化推進事業 補助金 募集要領 令和８年１０月１日 東京都産業労働局観光部受入環境課 令和８年度 宿泊事業者向け省力化推進事業補助金募集要領 １ 事業の目的 本事業は、「宿泊事業者向け省力化推進事業」の一環として、先進的・独創的な技術やノ ウハウに基づき作成され、優れた省力効果を持つ製品化済の機器・システム等（以下、「省 力化機器等」といいます。）を都内宿泊施設が導入する取組を支援するため、その取組に 要"
+            }
+          ]
+        }
+      ],
+      "status": "pass"
+    }
+  ]
+}

@@ -3,18 +3,18 @@
 import argparse
 import hashlib
 import json
-import os
-from pathlib import Path
 import subprocess
 import tempfile
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT / "eval/scenarios.json").read_text(encoding="utf-8"))
 API = "https://api.jgrants-portal.go.jp/exp"
 QUERY_CACHE = {}
 REQUESTS = 0
+REQUEST_BUDGET = 64
 
 def utc(value):
     try:
@@ -27,7 +27,7 @@ def run(binary, args, *, live=False, env=None):
     global REQUESTS
     if live:
         # One process, sequential requests, at most 2.5 starts/sec; no retries.
-        if REQUESTS >= 64:
+        if REQUESTS >= REQUEST_BUDGET:
             raise RuntimeError("live request budget exhausted")
         REQUESTS += 1
         time.sleep(0.4)

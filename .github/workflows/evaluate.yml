@@ -34,7 +34,7 @@ jobs:
           python -m pip install '.[documents]'
           echo "JGRANTS_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
       - name: Run 20 read-only scenarios
-        run: python -u scripts/evaluate_scenarios.py --live --binary "$EVAL_BIN" --output eval-output/report.json
+        run: python -u -m scripts.evaluate_quality --live --binary "$EVAL_BIN" --output eval-output/report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
