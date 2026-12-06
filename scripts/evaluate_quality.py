@@ -129,11 +129,13 @@ def audit(binary,out):
     zero=base.search(binary,"存在しない補助金検証語ZXQ918273645")
     item={"id":"17","scenario":"検索0件","status":"pass" if zero["exit"]==0 and not base.rows(zero) else "fail",
           "query":base.summary(zero)}
-    cases.append(item);emit(item)
+    cases.append(item)
+    emit(item)
     bad=base.run(binary,["search","--keyword","a","--json"])
     item={"id":"18","scenario":"不正な検索語","status":"pass" if bad["exit"]==2 and bad["error"]=="INVALID_ARGUMENT" else "fail",
           "exit":bad["exit"],"error":bad["error"]}
-    cases.append(item);emit(item)
+    cases.append(item)
+    emit(item)
     history=base.search(binary,"事業承継","全国",acceptance=0)
     counts={}
     for row in base.rows(history):
@@ -141,7 +143,8 @@ def audit(binary,out):
         counts[str(state)]=counts.get(str(state),0)+1
     item={"id":"19","scenario":"履歴・受付状態","status":"pass" if history["exit"]==0 else "fail",
           "query":base.summary(history),"computed_status_counts":counts}
-    cases.append(item);emit(item)
+    cases.append(item)
+    emit(item)
     attempts=[]
     with tempfile.TemporaryDirectory(prefix="jgrants-quality-") as output:
         doctor=base.run(binary,["doctor","--format","pdf","--json"])
@@ -152,9 +155,12 @@ def audit(binary,out):
             if not evidence["attachment_count"]:
                 continue
             saved=base.run(binary,["files",row["id"],"--include-detail","--output",output,"--json"],live=True)
-            data=saved["data"];files=[];extractions=[]
+            data=saved["data"]
+            files=[]
+            extractions=[]
             for f in data.get("files",[]):
-                path=Path(f["path"]);payload=path.read_bytes()
+                path=Path(f["path"])
+                payload=path.read_bytes()
                 files.append({"name":path.name,"kind":f.get("kind"),"bytes":len(payload),
                               "hash_ok":hashlib.sha256(payload).hexdigest()==f.get("sha256") and len(payload)==f.get("size_bytes")})
             documents=sorted([f for f in data.get("files",[]) if Path(f["path"]).suffix.lower() in {".pdf",".docx",".xlsx",".pptx"}],
@@ -172,7 +178,8 @@ def audit(binary,out):
         item={"id":"20","scenario":"選別後の候補から公募要領を取得・読取","doctor_ready":doctor["data"].get("ready"),
               "attempts":attempts,"status":"pass" if any(a["files"] and all(f["hash_ok"] for f in a["files"]) and
                        any(d["chars"]>0 for d in a["extracted"]) for a in attempts) else "unavailable_or_partial"}
-        cases.append(item);emit(item)
+        cases.append(item)
+        emit(item)
     aggregate={"scenario_count":len(cases),"live_cli_calls":base.REQUESTS,
         "baseline_reviewable_cases":sum(c.get("baseline_reviewable",0)>0 for c in cases),
         "expanded_reviewable_cases":sum(c.get("expanded_reviewable",0)>0 for c in cases),

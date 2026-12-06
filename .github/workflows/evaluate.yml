@@ -1,8 +1,6 @@
 name: Opt-in real-world JGrants evaluation
 
 on:
-  push:
-    branches: ["eval/**"]
   workflow_dispatch:
 
 permissions:
