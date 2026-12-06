@@ -6,7 +6,7 @@ mod service;
 use std::io::{self, Write};
 use std::path::PathBuf;
 
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde_json::{json, Value};
 
 use client::{Client, ClientConfig, SearchParams};
@@ -55,6 +55,8 @@ enum Command {
     Files(FilesArgs),
     #[command(about = "保存資料を読む。UTF-8は内蔵、PDF/Officeは任意のPython変換機能")]
     Read(ReadArgs),
+    #[command(about = "文書変換環境を通信せず診断。JSONのreadyとrecoveryを確認")]
+    Doctor(DoctorArgs),
 }
 
 #[derive(Debug, Args)]
@@ -106,11 +108,13 @@ struct FilesArgs {
     output: PathBuf,
     #[arg(long, help = "既存ファイルの置換を明示的に許可")]
     overwrite: bool,
+    #[arg(long, help = "同じAPI応答の詳細も返す（添付Base64を除去）。MCP互換用")]
+    include_detail: bool,
 }
 
 #[derive(Debug, Args)]
 #[command(
-    after_help = "追加変換環境の導入: https://github.com/dj-thank/jgrants-cli/blob/main/skills/jgrants/references/setup.md"
+    after_help = "変換環境の診断: jgrants doctor --format pdf --json\n追加変換環境の導入: https://github.com/dj-thank/jgrants-cli/blob/main/skills/jgrants/references/setup.md"
 )]
 struct ReadArgs {
     path: PathBuf,
@@ -118,7 +122,38 @@ struct ReadArgs {
     text: bool,
 }
 
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum DoctorFormat {
+    All,
+    Pdf,
+    Office,
+    Text,
+}
+
+impl DoctorFormat {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Pdf => "pdf",
+            Self::Office => "office",
+            Self::Text => "text",
+        }
+    }
+}
+
+#[derive(Debug, Args)]
+#[command(
+    after_help = "診断完了は終了コード0。依存不足はJSONのready:falseとrecoveryで判定。自動導入やAPI通信は行いません。"
+)]
+struct DoctorArgs {
+    #[arg(long, value_enum, default_value_t = DoctorFormat::All, help = "確認する資料形式。textはPythonを起動しない")]
+    format: DoctorFormat,
+}
+
 fn run(cli: Cli) -> Result<(Value, bool)> {
+    if let Command::Doctor(args) = cli.command {
+        return Ok((files::doctor(args.format.as_str())?, false));
+    }
     if let Command::Read(args) = cli.command {
         if args.text && cli.json {
             return Err(AppError::invalid("--textと--jsonは同時に指定できません。"));
@@ -157,8 +192,9 @@ fn run(cli: Cli) -> Result<(Value, bool)> {
             &args.output,
             args.api_version,
             args.overwrite,
+            args.include_detail,
         )?,
-        Command::Read(_) => unreachable!(),
+        Command::Read(_) | Command::Doctor(_) => unreachable!(),
     };
     Ok((result, false))
 }

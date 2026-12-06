@@ -1,4 +1,5 @@
-> 履歴: Rust 0.3.0 / Python 0.2.0の測定記録です。現在の測定は [PERFORMANCE.md](PERFORMANCE.md) を参照してください。
+> 履歴: Rust 0.3.0 / Python 0.2.0の測定記録です。0.3.1の記録は [PERFORMANCE.md](PERFORMANCE.md) を参照してください。
+> 現行0.4.0のPython入口はRustへ委譲します。この数値を現行版の独立実装間の比較とは扱いません。
 > 追記: この版の[CI run 47679083478](https://github.com/dj-thank/jgrants-cli/actions/runs/47679083478)は、後にLinux・macOS・Windowsすべて成功したことを確認しました。本文中の未確認は記録作成時点の状態です。
 
 # Rust版CLIの性能・互換性検証
@@ -10,7 +11,7 @@
 
 測定開始は **2026-12-07 02:20:34 JST**、終了は同日 **02:20:56 JST** です。
 全サンプルと集計値は [benchmark-results.json](benchmark-results.json)、
-測定方法の実装は [scripts/benchmark_cli.py](../scripts/benchmark_cli.py) にあります。
+測定方法の実装は [当時のscripts/benchmark_cli.py](https://github.com/dj-thank/jgrants-cli/blob/4a89c9c38d5c059d09d799482e5a02f7c0c1cee3/scripts/benchmark_cli.py) にあります。
 以下の数値はこの1台・この実行ファイル・この負荷の結果です。
 
 ## 実測結果
@@ -144,9 +145,11 @@ DOCX・PDFは、別途導入したPython変換環境を分離モードで呼び�
 
 ## 再現方法と公開データ
 
-リポジトリのルートで実行します。以下はLinux・macOS向けの例です。
+当時の実装が残るコミットを別worktreeへ取り出して実行します。以下はLinux・macOS向けの例です。
 
 ```bash
+git worktree add --detach ../jgrants-benchmark-0.3.0 4a89c9c38d5c059d09d799482e5a02f7c0c1cee3
+cd ../jgrants-benchmark-0.3.0
 cargo build --release --locked
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'

@@ -1,9 +1,9 @@
 # テストの実行方法
 
-基本CLIのテストには、MCPサーバーも公式APIへの通信も必要ありません。
+Rust CLIとPython補助機能の通常のテストには、MCPサーバーも公式APIへの通信も必要ありません。
 Python 3.11以上を使い、リポジトリのルートで実行します。
 
-## 基本CLI
+## Python補助機能
 
 ```bash
 python -m pip install -e '.[dev]'
@@ -21,18 +21,36 @@ python -m pytest -q
 ```
 
 `test_mcp.py`はFastMCPのインプロセスクライアントで、ツール・プロンプト・リソースと互換動作を確認します。
-APIへの要求はモックし、待受ポートは使いません。FastMCP 2.12.4と3系をCIの別ジョブで確認します。
+Rustへの委譲をモックし、待受ポートは使いません。FastMCP 2.12.4と3系をCIの別ジョブで確認します。
 
 ## テストの分担
 
 | ファイル | 主な確認対象 |
 | --- | --- |
-| `test_client.py` | 必須引数、v1/v2パス、応答形式、サイズ上限、タイムアウト・再試行、プロキシ・証明書設定エラー |
-| `test_service.py` | 検索条件・出典、出力件数、募集回・null保持、日時と受付状態、詳細IDの整合性 |
-| `test_files.py` | 添付の配列・object・null、Base64、サイズ上限、保存先、上書き、重複名、シンボリックリンク、読取失敗 |
-| `test_cli.py` | 実際のサブプロセス、ローカル合成API、JSON・終了コード、CLIからの任意依存の分離 |
+| `test_bridge.py` | Rustの選択、旧Python版の誤選択、出力・時間上限、中断、JSONプロトコル |
+| `test_converter.py` | Python文書変換の診断・復旧、専用プロトコル、旧read入口 |
+| `test_files.py` | ローカル文書のサイズ・読取・検査済み内容の変換 |
+| `test_cli.py` | Python移行入口、ローカル合成API、JSON・終了コード。API統合は`JGRANTS_BIN`指定時 |
 | `test_mcp.py` | 5ツール・2プロンプト・リソース、v1互換、添付保存、ファイル読取とエラー |
 | `test_core.py` | 明示的に指定した既存HTTP MCPサーバーへの疎通 |
+| `test_package_artifact.py` / `test_release_bundle.py` | 配布ファイル・チェックサム・対象版とソースコミット |
+
+API仕様はRustが担当します。Pythonの独立したAPI実装と旧性能比較のテストはGit履歴に残しています。
+
+## Rust本体とPython移行入口
+
+```bash
+cargo test --locked
+cargo build --release --locked
+JGRANTS_RUST_BIN=target/release/jgrants python -m pytest tests_rust -q
+JGRANTS_BIN="$PWD/target/release/jgrants" python -m pytest -q
+python scripts/check_versions.py
+```
+
+`tests_rust`は同じRustに対する直接実行とPython経由の振る舞いを確認する試験です。
+独立した二つのAPI実装の比較ではありません。診断コマンドの公開JSONと、
+`files --include-detail`の1回取得・資料保存・Base64除去も確認します。
+Windowsではバイナリ名を`jgrants.exe`へ変更し、環境変数をPowerShellの構文で設定してください。
 
 ## 外部HTTP MCPの統合試験（明示指定のみ）
 

@@ -1,11 +1,12 @@
-"""Black-box Python/Rust CLI contract checks against loopback fixtures only.
+"""Black-box Rust CLI and Python compatibility-entry checks against loopback fixtures.
 
 Run with the Python development environment::
 
     JGRANTS_RUST_BIN=target/release/jgrants .venv/bin/python -m pytest tests_rust -q
 
-An absent default Rust binary skips Rust cases while still checking the Python
-baseline. An explicitly selected, missing binary is an error. No test calls the
+Python's API commands delegate to this same Rust binary; these are interface
+regressions, not independent-implementation comparisons. An absent default Rust
+binary skips integration cases. An explicitly selected, missing binary is an error. No test calls the
 government API; even error paths receive a loopback-only default API root.
 """
 
@@ -132,6 +133,7 @@ def subprocess_environment(base_url=None, overrides=None):
         "PYTHONIOENCODING": "utf-8",
         "NO_PROXY": "127.0.0.1,localhost",
         "JGRANTS_API_BASE_URL": base_url or "http://127.0.0.1:1/exp",
+        "JGRANTS_BIN": command_for("rust")[0],
     })
     environment.update(overrides or {})
     return environment
@@ -360,6 +362,40 @@ def test_files_hashes_duplicate_names_no_clobber_and_explicit_overwrite(implemen
     assert replaced["files"][0]["sha256"] == hashlib.sha256(replacement).hexdigest()
 
 
+@pytest.mark.parametrize("version", [1, 2])
+def test_files_can_include_sanitized_detail_from_one_api_response(
+    implementation, invoke, local_api, tmp_path, version,
+):
+    path = f"/exp/v{version}/public/subsidies/id/fixture1"
+    local_api.routes[path] = Reply({"result": [detail_fixture()]})
+    result = success(invoke(
+        implementation, "files", "fixture1", "--api-version", str(version),
+        "--include-detail", "--output", str(tmp_path / "saved"), base_url=local_api.url,
+    ))
+    assert len(local_api.requests) == 1
+    assert result["api_version"] == version
+    assert result["subsidy"]["id"] == "fixture1"
+    assert result["subsidy"]["workflow"][0]["computed_acceptance_status"] == "closed"
+    assert "data" not in result["subsidy"]["application_guidelines"]
+    assert result["file_count"] == 2
+    for item in result["files"]:
+        content = Path(item["path"]).read_bytes()
+        assert hashlib.sha256(content).hexdigest() == item["sha256"]
+
+
+def test_files_include_detail_validates_before_saving(implementation, invoke, local_api, tmp_path):
+    record = detail_fixture()
+    record["workflow"] = "invalid workflow"
+    local_api.routes[DETAIL_PATH] = Reply({"result": [record]})
+    destination = tmp_path / "saved"
+    failure(invoke(
+        implementation, "files", "fixture1", "--include-detail", "--output", str(destination),
+        base_url=local_api.url,
+    ), 3, "INVALID_RESPONSE")
+    assert not destination.exists()
+    assert len(local_api.requests) == 1
+
+
 def test_invalid_attachment_is_not_a_successful_save(implementation, invoke, local_api, tmp_path):
     local_api.routes[DETAIL_PATH] = Reply({"result": [{"id": "fixture1", "application_form": {
         "name": "invalid.txt", "data": "not!valid!base64",
@@ -460,7 +496,7 @@ def test_v2_http_failure_never_falls_back_to_v1(implementation, invoke, local_ap
 
 
 @pytest.mark.parametrize("operation", ["search", "detail", "files", "read", "http_error"])
-def test_python_and_rust_have_equivalent_semantic_outputs(invoke, local_api, tmp_path, operation):
+def test_python_compatibility_entry_preserves_canonical_rust_output(invoke, local_api, tmp_path, operation):
     command_for("rust")
     local_api.routes[SEARCH_PATH] = Reply({"metadata": {"resultset": {"count": 2}}, "result": [
         {"id": "fixture1", "title": "制度一", "subsidy_max_limit": None}, {"id": "fixture2", "title": "制度二"},

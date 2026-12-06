@@ -9,6 +9,9 @@ pub struct AppError {
     pub retryable: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status_code: Option<u16>,
+    /// Optional, declarative recovery instructions. These are never executed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recovery: Option<serde_json::Value>,
     #[serde(skip)]
     pub exit_code: i32,
 }
@@ -20,6 +23,7 @@ impl AppError {
             message: message.into(),
             retryable: false,
             status_code: None,
+            recovery: None,
             exit_code,
         }
     }

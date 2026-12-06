@@ -188,13 +188,22 @@ pub fn files_result(
     output: &Path,
     version: u8,
     overwrite: bool,
+    include_detail: bool,
 ) -> Result<Value> {
     let subsidy = fetch_subsidy(client, subsidy_id, version)?;
     let now = Utc::now();
+    // The compatibility MCP tool needs both detail and saved files. Build the
+    // optional sanitized detail before writing anything and use this single
+    // response, avoiding a second request or mixing two API snapshots.
+    let detail = if include_detail {
+        Some(annotate_periods(&subsidy, now)?)
+    } else {
+        None
+    };
     let directory = output.join(subsidy_id);
     let saved = save_attachments(&subsidy, &directory, overwrite)?;
     let absolute_directory = absolute_path(&directory)?;
-    Ok(json!({
+    let mut result = json!({
         "schema_version": SCHEMA_VERSION,
         "subsidy_id": subsidy_id,
         "api_version": version,
@@ -202,7 +211,11 @@ pub fn files_result(
         "file_count": saved.len(),
         "files": saved,
         "source": provenance(client, &format!("v{version}/public/subsidies/id/{subsidy_id}"), now),
-    }))
+    });
+    if let Some(detail) = detail {
+        result["subsidy"] = detail;
+    }
+    Ok(result)
 }
 
 #[cfg(test)]

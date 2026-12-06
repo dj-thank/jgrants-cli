@@ -1,5 +1,5 @@
-"""JGrants API client, command line tools, and optional MCP adapter."""
+"""Optional document conversion and MCP compatibility for the canonical Rust CLI."""
 
-__version__ = "0.2.1"
+__version__ = "0.4.0"
 
 __all__ = ["__version__"]

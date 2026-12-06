@@ -1,11 +1,21 @@
 [package]
 name = "jgrants-cli"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2021"
 description = "CLI for Agents + Agent Skills: JGrants public API without an MCP server"
 license = "MIT"
 repository = "https://github.com/dj-thank/jgrants-cli"
 publish = false
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/jgrants-v{ version }-{ target }.tar.gz"
+pkg-fmt = "tgz"
+bin-dir = "jgrants-v{ version }-{ target }/{ bin }{ binary-ext }"
+disabled-strategies = ["quick-install", "compile"]
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-url = "{ repo }/releases/download/v{ version }/jgrants-v{ version }-{ target }.zip"
+pkg-fmt = "zip"
 
 [[bin]]
 name = "jgrants"

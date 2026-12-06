@@ -1,5 +1,9 @@
 # Rust CLIの性能検証 — 0.3.1
 
+> これはRust 0.3.1と、独立したPython API実装0.2.1の履歴です。
+> 0.4.0以降のPython互換入口はRustへ委譲するため、この比較を現行版の性能差として使いません。
+> 旧ベンチマークとPython実装は測定コミットに保存されています。
+
 **Rust版は今回の同一環境比較で、起動・ローカル処理の時間とピークRSSが小さくなりました。**
 合成APIから1,000件を取得・整形する処理はPython版182.381 ms、Rust版21.396 msの中央値で、
 ピークRSSの中央値はそれぞれ26,288 KiBと7,220 KiBでした。
@@ -7,7 +11,7 @@
 
 測定時刻は **2026-12-07 06:01:25〜06:02:00 JST**。
 全240時間サンプルと40メモリサンプルは [benchmark-results-0.3.1.json](benchmark-results-0.3.1.json)、
-実装は [benchmark_cli.py](../scripts/benchmark_cli.py) にあります。
+実装は [測定コミットのbenchmark_cli.py](https://github.com/dj-thank/jgrants-cli/blob/c7ff436047cc7a3b9f1a97f06c0d5cb5e2e871aa/scripts/benchmark_cli.py) にあります。
 
 ## 所要時間
 
@@ -102,9 +106,12 @@ RustツールチェーンとバイナリのハッシュをJSONに残しました
 
 ## 再現方法
 
-Rustツールチェーンが導入済みの環境で、リポジトリのルートから実行します。
+Rustツールチェーンが導入済みの環境で、まず測定コミットを別のworktreeへ取り出します。
+現行ブランチには独立したPython API実装や旧比較スクリプトを残していません。
 
 ```bash
+git worktree add --detach ../jgrants-benchmark-0.3.1 c7ff436047cc7a3b9f1a97f06c0d5cb5e2e871aa
+cd ../jgrants-benchmark-0.3.1
 cargo build --release --locked
 python3 -m venv .venv-bench
 .venv-bench/bin/python -m pip install .

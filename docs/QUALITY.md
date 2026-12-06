@@ -1,5 +1,8 @@
 # Rust 0.3.1 / Python 0.2.1の品質改善
 
+> この文書は0.3.1 / 0.2.1時点の検証履歴です。0.4.0の保守境界と移行は
+> [ARCHITECTURE.md](ARCHITECTURE.md)、検証結果は [VALIDATION_0.4.0.md](VALIDATION_0.4.0.md)を参照してください。
+
 実施日: **2026年12月7日（日本時間）**。
 Rust 0.3.0 / Python 0.2.0を基準に、CLIの入出力、API応答、文書読み取り、
 配布、Agent Skill、計測の再現性を確認して修正しました。

@@ -9,11 +9,14 @@ description: Jグランツの補助金候補を検索し、対象地域・業種
 
 `jgrants` コマンドを使う。シェル実行と
 `https://api.jgrants-portal.go.jp` へのHTTPS通信が必要。
-推奨はRust版CLI。検索・詳細・添付保存・UTF-8読取はPythonなしで動く。
-Python互換版やPDF／Officeの追加変換機能を使う場合はPython 3.11以上も必要。
+CLI本体はRust。検索・詳細・添付保存・UTF-8読取はPythonなしで動く。
+PDF／Officeの追加変換機能にはPython 3.11以上も必要。
+Pythonの互換入口やMCPもAPI処理は同じRust CLIへ委譲する。
 MCPサーバー、待受ポート、APIキーは不要。
 
 最初に `jgrants --version` と必要なサブコマンドの `--help` を確認する。
+PDFを読む前に `jgrants doctor --format pdf --json`、Officeなら`--format office`で診断する。
+診断の終了コード0だけで判断せず、JSONの`ready`を確認する。これは環境診断であり、資料の抽出成功やAPI疎通の保証ではない。
 CLIが見つからない、版が違う、PDF／Office変換ができない場合は、同梱の
 [導入・復旧手順](references/setup.md)を読む。コピー先でもこの参照を使える。
 導入や設定変更は依頼で認められた範囲だけ行い、検索依頼だけを理由に自動インストールしない。
@@ -36,8 +39,9 @@ CLIが見つからない、版が違う、PDF／Office変換ができない場�
    異なる募集回の条件を混ぜない。nullや不明日時を「全国」「受付中」と解釈しない。
 5. 必要な候補だけ `jgrants files "補助金ID" --output ./jgrants-files --json` で保存し、
    戻り値 `files[].path` を `read --text -- PATH` の最後の引数として渡して読む。
-   既存ファイルは既定で上書きしない。PDF／Officeの追加変換環境は
-   [導入・復旧手順](references/setup.md)に従う。
+   既存ファイルは既定で上書きしない。PDF／Officeの追加変換が不足する場合は`doctor`または
+   `error.recovery`の手順と[導入・復旧手順](references/setup.md)を参照する。
+   許可された導入が完了したら再診断し、同じ保存資料を読む。準備できない場合も検索・詳細・保存は進められる。
    変換できない資料は未確認と記録する。画像だけのPDFを文字がない公募要領と判断しない。
 6. 制度名、対象条件、募集回、締切、補助額・率、根拠、未確認事項を整理する。
 

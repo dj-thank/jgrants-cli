@@ -37,6 +37,9 @@ const MAX_ATTACHMENTS: usize = 1024;
 const CONVERTER_STDOUT_LIMIT: u64 = 32 * 1024 * 1024;
 const CONVERTER_STDERR_LIMIT: u64 = 256 * 1024;
 const CONVERTER_TIMEOUT: Duration = Duration::from_secs(60);
+const DIAGNOSTIC_TIMEOUT: Duration = Duration::from_secs(10);
+const DIAGNOSTIC_OUTPUT_LIMIT: u64 = 64 * 1024;
+const CONVERTER_PROTOCOL: &str = "1.0";
 static INTERRUPTED: AtomicBool = AtomicBool::new(false);
 static CONVERTER_ACTIVE: AtomicBool = AtomicBool::new(false);
 
@@ -711,7 +714,42 @@ pub fn save_attachments(detail: &Value, output: &Path, overwrite: bool) -> Resul
 }
 
 fn converter_dependency_error() -> AppError {
-    AppError::new("MISSING_DEPENDENCY", "PDF/Officeの読み取りには任意のPython版jgrants-cliとpdf/documents追加依存が必要です。導入済みPythonの実行ファイルはJGRANTS_PYTHONで指定できます。自動インストールは行いません。", 5)
+    let mut error = AppError::new("MISSING_DEPENDENCY", "PDF/Officeの読み取りにはPython 3.11以上と文書変換用パッケージが必要です。jgrants doctor --jsonで不足と導入手順を確認し、JGRANTS_PYTHONに変換環境のPythonを指定してください。", 5);
+    error.recovery = Some(converter_recovery("all"));
+    error
+}
+
+/// Recovery is data for the calling agent or user, never an automatic install.
+/// The requirement is tied to this CLI release rather than an unverified PyPI
+/// package or moving branch. All process examples are argv arrays, not shell.
+fn converter_recovery(format: &str) -> Value {
+    let extra = if format == "pdf" { "pdf" } else { "documents" };
+    let python = if cfg!(windows) { "python" } else { "python3" };
+    let environment_python = if cfg!(windows) {
+        ".venv-jgrants-docs\\Scripts\\python.exe"
+    } else {
+        ".venv-jgrants-docs/bin/python"
+    };
+    let requirement = format!(
+        "jgrants-cli[{extra}] @ https://github.com/dj-thank/jgrants-cli/archive/refs/tags/v{}.tar.gz",
+        env!("CARGO_PKG_VERSION")
+    );
+    json!({
+        "kind": "document_converter_setup",
+        "diagnostic_command": ["jgrants", "doctor", "--format", format, "--json"],
+        "python_minimum": "3.11",
+        "environment_variable": "JGRANTS_PYTHON",
+        "setup_url": "https://github.com/dj-thank/jgrants-cli/blob/main/skills/jgrants/references/setup.md",
+        "install_steps": [
+            {"argv": [python, "-m", "venv", ".venv-jgrants-docs"]},
+            {"argv": [environment_python, "-m", "pip", "install", requirement]},
+            {"set_environment": {"JGRANTS_PYTHON": environment_python}, "resolve_to_absolute_path": true},
+        ],
+        "fallback": {
+            "available_commands": ["search", "detail", "files", "read (UTF-8 text)"],
+            "message": "検索・詳細取得・資料保存は続行できます。未読のPDF/Officeから条件を推測せず、本文未確認と記録してください。"
+        }
+    })
 }
 
 fn converter_output_error() -> AppError {
@@ -756,6 +794,9 @@ fn parse_converter_output(
                     .get("status_code")
                     .and_then(Value::as_u64)
                     .and_then(|status| u16::try_from(status).ok());
+                if code == "MISSING_DEPENDENCY" {
+                    error_result.recovery = Some(converter_recovery("all"));
+                }
                 return Err(error_result);
             }
         }
@@ -809,7 +850,14 @@ fn python_converter_command(path: &Path, python: &OsStr) -> Command {
     // PYTHONPATH, or user site directory. -I ignores PYTHON* environment
     // variables, so request UTF-8 explicitly instead of relying on them.
     command
-        .args(["-I", "-X", "utf8", "-m", "jgrants_mcp_server.cli", "read"])
+        .args([
+            "-I",
+            "-X",
+            "utf8",
+            "-m",
+            "jgrants_mcp_server.converter",
+            "read",
+        ])
         .arg(path);
     command
 }
@@ -821,7 +869,21 @@ fn python_read_with(path: &Path, python: &OsStr, timeout: Duration) -> Result<Va
     // A signal may arrive while Drop is reaping the child or removing the
     // snapshot. Honor that deferred signal before returning either outcome.
     check_interrupted()?;
-    result
+    result.map_err(|mut error| {
+        if error.code == "MISSING_DEPENDENCY" {
+            let format = if path
+                .extension()
+                .and_then(OsStr::to_str)
+                .is_some_and(|suffix| suffix.eq_ignore_ascii_case("pdf"))
+            {
+                "pdf"
+            } else {
+                "office"
+            };
+            error.recovery = Some(converter_recovery(format));
+        }
+        error
+    })
 }
 
 fn python_read_guarded(
@@ -836,13 +898,36 @@ fn python_read_guarded(
     let snapshot = snapshot_directory.path().join(format!("document.{suffix}"));
     converter.snapshot = Some(snapshot_directory);
     fs::write(&snapshot, &bytes).map_err(|_| file_read_error())?;
+    let (status, out, err) = run_converter(
+        python_converter_command(&snapshot, python),
+        timeout,
+        CONVERTER_STDOUT_LIMIT,
+        converter,
+    )?;
+    let mut result = parse_converter_output(status.success(), status.code(), &out, &err)?;
+    // The converter only sees the private snapshot. Public metadata continues
+    // to describe the user's selected file, with its actual bounded byte count.
+    result["path"] = json!(path.to_str().ok_or_else(|| {
+        AppError::invalid("パスは有効なUTF-8で指定してください。")
+    })?);
+    result["name"] = json!(path.file_name().and_then(OsStr::to_str).unwrap_or(""));
+    result["size_bytes"] = json!(bytes.len());
+    Ok(result)
+}
+
+fn run_converter(
+    mut command: Command,
+    timeout: Duration,
+    stdout_limit: u64,
+    converter: &mut ConverterGuard,
+) -> Result<(std::process::ExitStatus, Vec<u8>, Vec<u8>)> {
     // Temporary files prevent pipe deadlocks and let the parent inspect output
     // sizes while conversion is running. JSON parsing is bounded separately.
     let mut stdout = tempfile::tempfile().map_err(|_| file_read_error())?;
     let mut stderr = tempfile::tempfile().map_err(|_| file_read_error())?;
     check_interrupted()?;
     converter.child = Some(
-        python_converter_command(&snapshot, python)
+        command
             .stdin(Stdio::null())
             .stdout(stdout.try_clone().map_err(|_| file_read_error())?)
             .stderr(stderr.try_clone().map_err(|_| file_read_error())?)
@@ -856,7 +941,7 @@ fn python_read_guarded(
             .metadata()
             .and_then(|out| stderr.metadata().map(|err| (out.len(), err.len())));
         match lengths {
-            Ok((out, err)) if out > CONVERTER_STDOUT_LIMIT || err > CONVERTER_STDERR_LIMIT => {
+            Ok((out, err)) if out > stdout_limit || err > CONVERTER_STDERR_LIMIT => {
                 return Err(AppError::new(
                     "DOCUMENT_OUTPUT_TOO_LARGE",
                     "文書変換の出力が上限を超えています。資料を分割してください。",
@@ -878,7 +963,7 @@ fn python_read_guarded(
         if started.elapsed() >= timeout {
             return Err(AppError::new(
                 "DOCUMENT_TIMEOUT",
-                "文書変換が60秒の制限時間を超えました。資料を分割してください。",
+                format!("文書変換または診断が{}秒の制限時間を超えました。変換環境と資料を確認してください。", timeout.as_secs()),
                 4,
             ));
         }
@@ -893,14 +978,14 @@ fn python_read_guarded(
     let mut out = Vec::new();
     let mut err = Vec::new();
     stdout
-        .take(CONVERTER_STDOUT_LIMIT + 1)
+        .take(stdout_limit + 1)
         .read_to_end(&mut out)
         .map_err(|_| file_read_error())?;
     stderr
         .take(CONVERTER_STDERR_LIMIT + 1)
         .read_to_end(&mut err)
         .map_err(|_| file_read_error())?;
-    if out.len() as u64 > CONVERTER_STDOUT_LIMIT || err.len() as u64 > CONVERTER_STDERR_LIMIT {
+    if out.len() as u64 > stdout_limit || err.len() as u64 > CONVERTER_STDERR_LIMIT {
         return Err(AppError::new(
             "DOCUMENT_OUTPUT_TOO_LARGE",
             "文書変換の出力が上限を超えています。資料を分割してください。",
@@ -908,14 +993,201 @@ fn python_read_guarded(
         ));
     }
     check_interrupted()?;
-    let mut result = parse_converter_output(status.success(), status.code(), &out, &err)?;
-    // The converter only sees the private snapshot. Public metadata continues
-    // to describe the user's selected file, with its actual bounded byte count.
-    result["path"] = json!(path.to_str().ok_or_else(|| {
-        AppError::invalid("パスは有効なUTF-8で指定してください。")
-    })?);
-    result["name"] = json!(path.file_name().and_then(OsStr::to_str).unwrap_or(""));
-    result["size_bytes"] = json!(bytes.len());
+    Ok((status, out, err))
+}
+
+fn selected_python() -> std::ffi::OsString {
+    std::env::var_os("JGRANTS_PYTHON").unwrap_or_else(|| {
+        if cfg!(windows) {
+            "python".into()
+        } else {
+            "python3".into()
+        }
+    })
+}
+
+fn diagnostic_output_error() -> AppError {
+    AppError::new(
+        "CONVERTER_DIAGNOSTIC_ERROR",
+        "文書変換環境の診断結果を確認できませんでした。対応するPython補助パッケージを導入してください。",
+        5,
+    )
+}
+
+fn parse_diagnostic_output(stdout: &[u8]) -> Result<Value> {
+    let result: Value = serde_json::from_slice(stdout).map_err(|_| diagnostic_output_error())?;
+    if result.get("converter_protocol").and_then(Value::as_str) != Some(CONVERTER_PROTOCOL) {
+        return Err(AppError::new(
+            "CONVERTER_PROTOCOL_MISMATCH",
+            "Python補助パッケージの文書変換プロトコルが非対応です。CLIと対応する版を導入してください。",
+            5,
+        ));
+    }
+    let version = |key| -> Result<&str> {
+        let value = result
+            .get(key)
+            .and_then(Value::as_str)
+            .ok_or_else(diagnostic_output_error)?;
+        if value.is_empty()
+            || value.len() > 64
+            || !value
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || b".+-_".contains(&byte))
+        {
+            return Err(diagnostic_output_error());
+        }
+        Ok(value)
+    };
+    let helper_version = version("helper_version")?;
+    let python_version = version("python_version")?;
+    let mut parts = python_version.split('.');
+    let major = parts
+        .next()
+        .and_then(|part| part.parse::<u32>().ok())
+        .ok_or_else(diagnostic_output_error)?;
+    let minor = parts
+        .next()
+        .and_then(|part| part.parse::<u32>().ok())
+        .ok_or_else(diagnostic_output_error)?;
+    if (major, minor) < (3, 11) {
+        return Err(AppError::new(
+            "UNSUPPORTED_PYTHON",
+            "文書変換にはPython 3.11以上が必要です。",
+            5,
+        ));
+    }
+    let mut capabilities = serde_json::Map::new();
+    for capability in ["pdf", "office"] {
+        let check = result
+            .get("capabilities")
+            .and_then(|value| value.get(capability))
+            .ok_or_else(diagnostic_output_error)?;
+        let available = check
+            .get("available")
+            .and_then(Value::as_bool)
+            .ok_or_else(diagnostic_output_error)?;
+        let missing = check
+            .get("missing")
+            .and_then(Value::as_array)
+            .ok_or_else(diagnostic_output_error)?;
+        if available != missing.is_empty() || missing.len() > 7 {
+            return Err(diagnostic_output_error());
+        }
+        let allowed: &[&str] = if capability == "pdf" {
+            &["pdfplumber"]
+        } else {
+            &[
+                "markitdown",
+                "mammoth",
+                "pandas",
+                "openpyxl",
+                "xlrd",
+                "pptx",
+            ]
+        };
+        if missing.iter().any(|value| {
+            !value
+                .as_str()
+                .is_some_and(|module| allowed.contains(&module))
+        }) {
+            return Err(diagnostic_output_error());
+        }
+        capabilities.insert(
+            capability.into(),
+            json!({"available": available, "missing": missing}),
+        );
+    }
+    // Copy only known, validated fields. Never forward arbitrary output or
+    // exception strings that might include paths, URLs, credentials, or code.
+    Ok(json!({
+        "converter_protocol": CONVERTER_PROTOCOL,
+        "helper_version": helper_version,
+        "python_version": python_version,
+        "capabilities": capabilities,
+    }))
+}
+
+fn diagnose_with(python: &OsStr, timeout: Duration) -> Result<Value> {
+    let mut guard = ConverterGuard::new()?;
+    let mut command = Command::new(python);
+    command.args([
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "jgrants_mcp_server.converter",
+        "doctor",
+    ]);
+    let output = run_converter(command, timeout, DIAGNOSTIC_OUTPUT_LIMIT, &mut guard);
+    drop(guard);
+    check_interrupted()?;
+    let (status, stdout, stderr) = output?;
+    if !status.success() {
+        let error = String::from_utf8_lossy(&stderr);
+        if error.contains("No module named") || error.contains("ModuleNotFoundError") {
+            return Err(converter_dependency_error());
+        }
+        return Err(diagnostic_output_error());
+    }
+    parse_diagnostic_output(&stdout)
+}
+
+fn doctor_with(format: &str, python: &OsStr, timeout: Duration) -> Result<Value> {
+    let mut result = json!({
+        "schema_version": crate::service::SCHEMA_VERSION,
+        "command": "doctor",
+        "format": format,
+        "cli_version": env!("CARGO_PKG_VERSION"),
+        "built_in_commands": ["search", "detail", "files", "read (UTF-8 text)"],
+        "network_checked": false,
+        "converter": {"status": "not_checked"},
+        "ready": true,
+    });
+    if format == "text" {
+        return Ok(result);
+    }
+    match diagnose_with(python, timeout) {
+        Ok(mut report) => {
+            let pdf = report["capabilities"]["pdf"]["available"]
+                .as_bool()
+                .unwrap();
+            let office = report["capabilities"]["office"]["available"]
+                .as_bool()
+                .unwrap();
+            let ready = match format {
+                "pdf" => pdf,
+                "office" => office,
+                _ => pdf && office,
+            };
+            report["status"] = json!(if pdf && office { "ready" } else { "incomplete" });
+            result["converter"] = report;
+            result["ready"] = json!(ready);
+            if !ready {
+                result["recovery"] = converter_recovery(format);
+            }
+        }
+        Err(error) if error.code == "INTERRUPTED" => return Err(error),
+        Err(error) => {
+            result["ready"] = json!(false);
+            result["converter"] = json!({
+                "status": "unavailable",
+                "error": {"code": error.code, "message": error.message},
+            });
+            result["recovery"] = converter_recovery(format);
+        }
+    }
+    Ok(result)
+}
+
+/// Offline diagnostic. A completed diagnostic succeeds even when optional
+/// conversion is unavailable; callers inspect `ready` and `recovery`.
+pub fn doctor(format: &str) -> Result<Value> {
+    let mut result = doctor_with(format, &selected_python(), DIAGNOSTIC_TIMEOUT)?;
+    result["python_selection"] = if std::env::var_os("JGRANTS_PYTHON").is_some() {
+        json!({"source": "JGRANTS_PYTHON"})
+    } else {
+        json!({"source": "PATH", "program": if cfg!(windows) { "python" } else { "python3" }})
+    };
     Ok(result)
 }
 
@@ -1027,14 +1299,7 @@ pub fn read_document(path: &Path) -> Result<Value> {
     ]
     .contains(&suffix.as_str())
     {
-        let python = std::env::var_os("JGRANTS_PYTHON").unwrap_or_else(|| {
-            if cfg!(windows) {
-                "python".into()
-            } else {
-                "python3".into()
-            }
-        });
-        return python_read_with(&path, &python, CONVERTER_TIMEOUT);
+        return python_read_with(&path, &selected_python(), CONVERTER_TIMEOUT);
     }
     Err(AppError::new(
         "UNSUPPORTED_FORMAT",
@@ -1571,7 +1836,7 @@ mod tests {
         fs::create_dir_all(&installed).unwrap();
         fs::write(installed.join("__init__.py"), "").unwrap();
         fs::write(
-            installed.join("cli.py"),
+            installed.join("converter.py"),
             r#"import json
 import sys
 assert sys.argv[1] == "read"
@@ -1601,7 +1866,7 @@ raise RuntimeError("untrusted package was imported")
 "#,
             )
             .unwrap();
-            fs::write(shadow.join("cli.py"), "").unwrap();
+            fs::write(shadow.join("converter.py"), "").unwrap();
         }
         fs::write(
             injected.join("sitecustomize.py"),
@@ -1616,7 +1881,7 @@ Path(__file__).with_name("shadow-startup-ran").write_text("ran", encoding="utf-8
         // Prove the fixture would execute attacker-controlled modules with the
         // old invocation. The only payload writes markers inside this tempdir.
         let unisolated = Command::new(&interpreter)
-            .args(["-X", "utf8", "-m", "jgrants_mcp_server.cli", "read"])
+            .args(["-X", "utf8", "-m", "jgrants_mcp_server.converter", "read"])
             .arg(&document)
             .current_dir(&project)
             .env("PYTHONPATH", &injected)
@@ -1675,7 +1940,135 @@ Path(__file__).with_name("shadow-startup-ran").write_text("ran", encoding="utf-8
         .unwrap_err();
         assert_eq!(error.code, "MISSING_DEPENDENCY");
         assert_eq!(error.exit_code, 5);
+        let recovery = error.recovery.unwrap();
+        assert_eq!(
+            recovery["diagnostic_command"],
+            json!(["jgrants", "doctor", "--format", "pdf", "--json"])
+        );
+        assert!(recovery["install_steps"][1]["argv"][4]
+            .as_str()
+            .unwrap()
+            .starts_with("jgrants-cli[pdf] @ https://github.com/dj-thank/jgrants-cli/"));
         assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
+    }
+
+    fn diagnostic_fixture() -> Value {
+        json!({
+            "schema_version": "1.0", "converter_protocol": "1.0",
+            "helper_version": "0.4.0", "python_version": "3.12.16",
+            "capabilities": {
+                "pdf": {"available": true, "missing": []},
+                "office": {"available": false, "missing": ["markitdown", "mammoth"]},
+            },
+        })
+    }
+
+    #[test]
+    fn doctor_reports_missing_python_and_text_can_skip_it() {
+        let _lock = lock_converter_tests();
+        let temp = physical_tempdir();
+        let python = temp.path().join("no-python-program");
+        let text = doctor_with("text", python.as_os_str(), Duration::from_secs(1)).unwrap();
+        assert_eq!(text["ready"], true);
+        assert_eq!(text["converter"]["status"], "not_checked");
+        let pdf = doctor_with("pdf", python.as_os_str(), Duration::from_secs(1)).unwrap();
+        assert_eq!(pdf["ready"], false);
+        assert_eq!(pdf["network_checked"], false);
+        assert_eq!(pdf["converter"]["error"]["code"], "MISSING_DEPENDENCY");
+        assert_eq!(pdf["recovery"]["environment_variable"], "JGRANTS_PYTHON");
+        assert!(!pdf.to_string().contains("no-python-program"));
+        assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn doctor_validates_protocol_python_version_and_capabilities() {
+        let fixture = diagnostic_fixture();
+        let parsed = parse_diagnostic_output(&serde_json::to_vec(&fixture).unwrap()).unwrap();
+        assert_eq!(parsed["capabilities"]["pdf"]["available"], true);
+        assert_eq!(
+            parsed["capabilities"]["office"]["missing"],
+            json!(["markitdown", "mammoth"])
+        );
+        for protocol in [json!("2.0"), Value::Null, json!(1)] {
+            let mut value = fixture.clone();
+            value["converter_protocol"] = protocol;
+            assert_eq!(
+                parse_diagnostic_output(&serde_json::to_vec(&value).unwrap())
+                    .unwrap_err()
+                    .code,
+                "CONVERTER_PROTOCOL_MISMATCH"
+            );
+        }
+        let mut value = fixture.clone();
+        value["python_version"] = json!("3.10.9");
+        assert_eq!(
+            parse_diagnostic_output(&serde_json::to_vec(&value).unwrap())
+                .unwrap_err()
+                .code,
+            "UNSUPPORTED_PYTHON"
+        );
+        for broken in [
+            json!({"available": "true", "missing": []}),
+            json!({"available": true, "missing": ["pdfplumber"]}),
+            json!({"available": false, "missing": ["secret:https://credential@example.invalid"]}),
+        ] {
+            let mut value = fixture.clone();
+            value["capabilities"]["pdf"] = broken;
+            assert_eq!(
+                parse_diagnostic_output(&serde_json::to_vec(&value).unwrap())
+                    .unwrap_err()
+                    .code,
+                "CONVERTER_DIAGNOSTIC_ERROR"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn doctor_reports_only_requested_format_readiness_and_bounds_probe() {
+        let _lock = lock_converter_tests();
+        let temp = physical_tempdir();
+        let mut fixture = diagnostic_fixture();
+        fixture["private_configuration"] = json!("must-not-be-forwarded");
+        let source = format!("print({:?})", fixture.to_string());
+        let Some(interpreter) = fixture_converter(temp.path(), &source) else {
+            return;
+        };
+        let pdf = doctor_with("pdf", interpreter.as_os_str(), Duration::from_secs(3)).unwrap();
+        assert_eq!(pdf["ready"], true);
+        assert_eq!(pdf["converter"]["status"], "incomplete");
+        assert!(pdf.get("recovery").is_none());
+        assert!(!pdf.to_string().contains("must-not-be-forwarded"));
+        let all = doctor_with("all", interpreter.as_os_str(), Duration::from_secs(3)).unwrap();
+        assert_eq!(all["ready"], false);
+        assert!(all["recovery"]["install_steps"][1]["argv"][4]
+            .as_str()
+            .unwrap()
+            .contains("[documents]"));
+
+        // The same child guard used for conversion enforces the diagnostic
+        // deadline and discards raw stderr instead of exposing environment data.
+        let Some(interpreter) = fixture_converter(
+            temp.path(),
+            "import sys, time\nprint('must-not-leak', file=sys.stderr, flush=True)\ntime.sleep(10)",
+        ) else {
+            return;
+        };
+        let started = Instant::now();
+        let timed = doctor_with("pdf", interpreter.as_os_str(), Duration::from_millis(50)).unwrap();
+        assert!(started.elapsed() < Duration::from_secs(3));
+        assert_eq!(timed["converter"]["error"]["code"], "DOCUMENT_TIMEOUT");
+        assert!(!timed.to_string().contains("must-not-leak"));
+        assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
+
+        let Some(interpreter) = fixture_converter(temp.path(), "print('x' * (65 * 1024))") else {
+            return;
+        };
+        let large = doctor_with("pdf", interpreter.as_os_str(), Duration::from_secs(3)).unwrap();
+        assert_eq!(
+            large["converter"]["error"]["code"],
+            "DOCUMENT_OUTPUT_TOO_LARGE"
+        );
     }
 
     #[test]

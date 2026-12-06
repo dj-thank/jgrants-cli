@@ -3,7 +3,9 @@
 調査日: **2026年12月7日（日本時間）**。
 
 この文書の構成比較はPython版0.2の調査を基にしている。その後、CLI本体をRust版0.3へ移植した。
-現在の導入手順はREADME、RustとPythonの実測比較・互換性の検証は [PERFORMANCE.md](PERFORMANCE.md) に記録する。
+0.4.0ではAPI実装をRustに集約し、Pythonを文書変換とMCP互換に限定した。
+現在の導入手順はREADME、保守の境界は [ARCHITECTURE.md](ARCHITECTURE.md)、
+独立実装だった時期の実測比較は [PERFORMANCE.md](PERFORMANCE.md) に記録する。
 
 比較対象はデジタル庁の [digital-go-jp/jgrants-mcp-server](https://github.com/digital-go-jp/jgrants-mcp-server)、コミット **`a3bd8d62076f83d897bd2d6ad8990d568637fc66`**。現行ブランチの実装・使い方は [README](../README.md)、APIの仕様と実通信の証拠は [API.md](API.md) を参照する。
 

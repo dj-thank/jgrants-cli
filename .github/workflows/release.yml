@@ -1,0 +1,123 @@
+name: Release CLI
+
+on:
+  push:
+    branches: ["release/v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'dj-thank/jgrants-cli'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Require an explicit matching release branch
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python scripts/check_versions.py --print-version)"
+          tag="v${version}"
+          test "$GITHUB_REF" = "refs/heads/release/${tag}"
+          test -f "docs/releases/${tag}.md"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
+  rust:
+    needs: validate
+    uses: ./.github/workflows/rust.yml
+
+  python:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: [validate, rust, python]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jgrants-*
+          merge-multiple: true
+          path: dist/release
+      - name: Verify every archive and generate distribution metadata
+        run: python scripts/release_bundle.py --artifacts dist/release --commit "${{ github.sha }}"
+      - name: Publish the tested source commit and its assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.validate.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Refusing to overwrite an existing release: $RELEASE_TAG" >&2
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" > dist/tag.json 2>/dev/null; then
+            python -c 'import json,os; tag=json.load(open("dist/tag.json")); assert tag["object"]["type"] == "commit" and tag["object"]["sha"] == os.environ["GITHUB_SHA"], "Existing tag does not point to this tested commit"'
+          fi
+          gh release create "$RELEASE_TAG" dist/release/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Jグランツ CLI $RELEASE_TAG" \
+            --notes-file "docs/releases/${RELEASE_TAG}.md" --latest
+
+  homebrew-install:
+    needs: [validate, publish]
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ needs.validate.outputs.tag }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - name: Install the published archive with its generated Homebrew formula
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern jgrants.rb --dir "$RUNNER_TEMP/jgrants-formula"
+          brew tap-new --no-git local/jgrants-release
+          tap_path="$(brew --repository local/jgrants-release)"
+          cp "$RUNNER_TEMP/jgrants-formula/jgrants.rb" "$tap_path/Formula/jgrants.rb"
+          brew install local/jgrants-release/jgrants
+          brew test local/jgrants-release/jgrants
+          jgrants --version
+
+  binstall-install:
+    needs: [validate, publish]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
+        with:
+          version: "1.29.0"
+      - name: Install from the public release without compiling
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.validate.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          set -euo pipefail
+          cargo binstall --git "https://github.com/$GITHUB_REPOSITORY" --tag "$RELEASE_TAG" \
+            --strategies crate-meta-data --no-discover-github-token --disable-telemetry \
+            --no-confirm --install-path "$RUNNER_TEMP/jgrants-binstall" jgrants-cli
+          test "$("$RUNNER_TEMP/jgrants-binstall/jgrants" --version)" = "jgrants $RELEASE_VERSION (Rust)"
+          printf 'JGrants 日本語 read test\n' > "$RUNNER_TEMP/jgrants-read.txt"
+          "$RUNNER_TEMP/jgrants-binstall/jgrants" read "$RUNNER_TEMP/jgrants-read.txt" --text

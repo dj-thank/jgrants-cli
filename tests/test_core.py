@@ -1,6 +1,6 @@
 """Opt-in live MCP integration test retained from the upstream project.
 
-Set MCP_SERVER_URL to enable it. The default unit suite uses MockTransport and
+Set MCP_SERVER_URL to enable it. The default unit suite uses a mocked Rust bridge and
 an in-process MCP server instead, and never requires a listening server.
 """
 

@@ -2,7 +2,9 @@ name: Rust CLI
 
 on:
   push:
+    branches-ignore: ["release/v*"]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -12,13 +14,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            executable: jgrants
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            executable: jgrants
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            executable: jgrants.exe
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.100.1
+          targets: ${{ matrix.target }}
           components: rustfmt, clippy
       - uses: actions/cache@v4
         with:
@@ -26,27 +38,36 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: rust-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
-      - run: cargo fmt --all -- --check
-      - run: cargo test --locked
-      - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo build --release --locked
-      - name: Run native CLI
-        shell: bash
-        run: ./target/release/jgrants${{ runner.os == 'Windows' && '.exe' || '' }} --version
+          key: rust-${{ matrix.target }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check Python and Rust output contracts
+      - name: Check coordinated versions and native target
         env:
-          JGRANTS_RUST_BIN: target/release/jgrants${{ runner.os == 'Windows' && '.exe' || '' }}
+          EXPECTED_TARGET: ${{ matrix.target }}
+        run: |
+          python scripts/check_versions.py
+          python -c "import os,subprocess; info=subprocess.check_output(['rustc','-vV'],text=True); assert ('host: '+os.environ['EXPECTED_TARGET']) in info, info"
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Run native CLI
+        shell: bash
+        run: ./target/${{ matrix.target }}/release/${{ matrix.executable }} --version
+      - name: Check Rust command and Python bridge contracts
+        env:
+          JGRANTS_RUST_BIN: target/${{ matrix.target }}/release/${{ matrix.executable }}
+          JGRANTS_BIN: ${{ github.workspace }}/target/${{ matrix.target }}/release/${{ matrix.executable }}
         run: |
           python -m pip install '.[dev]'
           python -m pytest tests_rust -q
       - name: Package CLI with license and checksums
-        run: python scripts/package_artifact.py --binary target/release/jgrants${{ runner.os == 'Windows' && '.exe' || '' }} --platform ${{ runner.os }} --arch ${{ runner.arch }} --output dist/artifacts
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: python scripts/package_artifact.py --binary target/${{ matrix.target }}/release/${{ matrix.executable }} --target ${{ matrix.target }} --commit "${{ github.sha }}" --output dist/artifacts
       - uses: actions/upload-artifact@v4
         with:
-          name: jgrants-${{ runner.os }}-${{ runner.arch }}
+          name: jgrants-${{ matrix.target }}
           path: dist/artifacts/*
           if-no-files-found: error

@@ -29,7 +29,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 def test_windows_closed_pipe_classification_preserves_other_write_failures(
     monkeypatch, tmp_path, platform, error_number, use_pipe, expected,
 ):
-    from jgrants_mcp_server import cli
+    from jgrants_mcp_server import _stdio as cli
 
     read_fd, write_fd = os.pipe()
     try:
@@ -105,8 +105,13 @@ def run_cli(tmp_path):
         env["JGRANTS_API_BASE_URL"] = base_url or "http://127.0.0.1:1/exp"
         if environment:
             env.update(environment)
+        rust = env.get("JGRANTS_BIN") or env.get("JGRANTS_RUST_BIN")
+        if rust:
+            env["JGRANTS_BIN"] = str(Path(rust).resolve())
+        elif any(command in arguments for command in ("search", "detail", "files")):
+            pytest.skip("Rust integration requires JGRANTS_BIN")
         return subprocess.run(
-            [sys.executable, "-m", "jgrants_mcp_server.cli", "--timeout", "2", "--retries", "0", *arguments],
+            [sys.executable, "-m", "jgrants_mcp_server.cli", *([] if arguments == ("--help",) else ["--timeout", "2", "--retries", "0"]), *arguments],
             cwd=tmp_path, env=env, capture_output=True, text=True, timeout=10,
         )
 
@@ -256,15 +261,3 @@ def test_help_does_not_require_network_or_optional_packages(run_cli):
     assert "search" in result.stdout
     assert "detail" in result.stdout
     assert result.stderr == ""
-
-
-def test_missing_proxy_dependency_reports_json_without_ignoring_proxy(run_cli):
-    result = run_cli("search", "--keyword", "研究開発", environment={
-        "ALL_PROXY": "socks5://127.0.0.1:1",
-        "TEST_BLOCK_SOCKS": "1",
-    })
-    assert result.returncode == 5
-    assert result.stdout == ""
-    error = json.loads(result.stderr)["error"]
-    assert error["code"] == "MISSING_DEPENDENCY"
-    assert "Traceback" not in result.stderr

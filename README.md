@@ -7,6 +7,11 @@ MCPサーバー・待受ポート・APIキーは不要です。
 - **CLI for Agents:** JSON出力、明確な終了コード、`--help`を備え、必要な処理を1回実行して終了します。
 - **Agent Skills:** 検索を広げる手順、募集回・公募要領の確認、出典と未確認事項の示し方を教えます。
 
+**0.4.0から、API通信・検索条件・結果整形・添付保存の実装をRustへ集約しました。**
+PythonはPDF/Office変換、MCP互換アダプターと旧コマンドからRustへの橋渡しを担当します。
+CLIとPython補助パッケージは同じ版でリリースし、版の不一致をCIで検査します。
+役割と移行手順は [保守の境界](docs/ARCHITECTURE.md) を参照してください。
+
 [digital-go-jp/jgrants-mcp-server](https://github.com/digital-go-jp/jgrants-mcp-server) を元にしたコミュニティ版です。
 デジタル庁の公式CLIではありません。元のMITライセンスと著作権表示を保持しています。
 APIから取得する情報・添付資料には別途公式の利用条件が適用されます。
@@ -20,17 +25,36 @@ APIから取得する情報・添付資料には別途公式の利用条件が�
 | `jgrants files ID` | 資料を保存し、サイズとSHA-256を返す | Python不要 |
 | `jgrants read PATH` | UTF-8テキストを読む | Python不要 |
 | `jgrants read PATH`（PDF・Office） | 既存の文書変換機能を必要時だけ呼び出す | 任意のPython変換環境 |
+| `jgrants doctor --format pdf` | 文書変換環境と復旧手順をJSONで確認 | 外部APIへ通信しない |
 
 Rust CLI本体は単一の実行ファイルです。標準のTLS証明書・ネットワーク設定を使い、HTTPS通信が必要です。
 Rustへの移植は、起動・ローカル処理・メモリ・配布を改善するためのものです。
 外部API自体の応答速度は変えられません。比較条件と実測結果は [性能検証](docs/PERFORMANCE.md) を参照してください。
 
-0.3.1とPython互換版0.2.1を同じLinux環境で各30回測った中央値は、`--help`が108.35 msから2.17 ms、
+旧Rust 0.3.1と旧Python実装0.2.1を同じLinux環境で各30回測った中央値は、`--help`が108.35 msから2.17 ms、
 ローカルの合成APIで1,000件を取得・JSON出力する処理が182.38 msから21.40 msでした。
 別に各5回測った検索時のピークRSS中央値は26,288 KiBから7,220 KiBでした。
 OSのキャッシュが温まった新規プロセスでの比較であり、本番APIの速度やMCPとの速度差を示すものではありません。
+0.4.0のPython互換入口は同じRustを呼ぶため、上記は現行の二つのAPI実装を比較した値ではありません。
 
 ## 導入
+
+### Rust環境なしで導入する
+
+[GitHub Releases](https://github.com/dj-thank/jgrants-cli/releases/latest)から、OS・CPUに合うアーカイブを取得します。
+Linux x64、Apple SiliconのmacOS、Windows x64が対象です。検索等の基本機能にはPythonも不要です。
+アーカイブには実行ファイル、`LICENSE`、`INSTALL.txt`、`SHA256SUMS`を同梱し、配布ファイル自体の
+SHA-256も公開します。検証・配置方法、対応OS、`cargo-binstall`は [配布・導入ガイド](docs/DISTRIBUTION.md) を参照してください。
+
+Homebrewを利用する場合は、このリポジトリをtapとして登録します。
+
+```bash
+brew tap dj-thank/jgrants https://github.com/dj-thank/jgrants-cli
+brew install dj-thank/jgrants/jgrants
+jgrants --version
+```
+
+Homebrew本体が導入済みである必要があります。公式Homebrew/coreへの登録ではなく、このプロジェクトのtapです。
 
 ### ソースからRust版を入れる
 
@@ -45,25 +69,26 @@ jgrants --version
 jgrants --help
 ```
 
-`jgrants --version`が`jgrants 0.3.1 (Rust)`を返すことを確認してください。
-以前のPython版も導入済みの場合は、PATHで先に見つかる方が使われます。
+`jgrants --version`が`jgrants 0.4.0 (Rust)`を返すことを確認してください。
+0.4.0のPython補助パッケージは`jgrants-support`を使い、Rustの`jgrants`を上書きしません。
+0.2系のPython版が別の環境に残っている場合は、PATHで先に見つかる方が使われるため、
+実行先を確認してから [移行手順](docs/PYTHON.md) に従ってください。
 Rustの標準インストール先は`~/.cargo/bin`（Windowsでは`%USERPROFILE%\.cargo\bin`）です。
 
-### ビルド済みの実行ファイル
-
-[GitHub Actions](https://github.com/dj-thank/jgrants-cli/actions)の**Rust CLI**ワークフローは、
-Linux・macOS・Windows向けの実行ファイルをビルド成果物として保存します。
-成功した実行から、自分のOS・CPUに合う`jgrants-OS-ARCH`を選んでダウンロードします。
-Actionsの成果物を展開すると、Linux・macOSでは`.tar.gz`、Windowsでは`.zip`と、
-対応する`.sha256`が入っています。そのアーカイブも展開し、同梱の`INSTALL.txt`に従って
-チェックサムと版を確認してから、実行ファイルをPATHに置きます。
-`LICENSE`とファイルごとの`SHA256SUMS`も同梱し、Unixの実行権限はtarアーカイブに保持します。
-成果物を取得する際はGitHubへのログインが必要な場合があります。実行時にRustやPythonのインストールは不要です。
-macOS等のOS側の実行許可・署名確認は利用環境に従ってください。
-
-crates.io・PyPIへの公開はしていません。既存のPython版を使う場合は [Python互換CLIの手順](docs/PYTHON.md) を参照してください。
+crates.io・PyPIへの公開はしていません。Python補助機能は [Pythonの役割と導入手順](docs/PYTHON.md) を参照してください。
 
 ### PDF・Officeの追加変換環境（必要な場合だけ）
+
+最初に診断すると、不足しているPython環境・補助パッケージ・変換ライブラリと導入手順を確認できます。
+
+```bash
+jgrants doctor --format pdf --json
+```
+
+`doctor`は外部APIへ通信せず、依存を自動インストールしません。PDF変換が未導入でも検索・詳細・添付保存・
+UTF-8読取は使えます。Office資料なら`--format office`を指定します。
+診断の終了コード0は診断の完了を意味します。環境の準備状態はJSONの`ready`で判断してください。
+`read`の依存不足エラーにも診断コマンドと復旧情報を付けています。
 
 検索や添付保存だけなら、この設定は不要です。上の手順でリポジトリをcloneし、そのルートで実行してください。
 Python 3.11以上の別環境へ変換機能を入れます。
@@ -72,6 +97,7 @@ Python 3.11以上の別環境へ変換機能を入れます。
 python3 -m venv .venv-docs
 .venv-docs/bin/python -m pip install '.[documents]'
 export JGRANTS_PYTHON="$PWD/.venv-docs/bin/python"
+jgrants doctor --format pdf --json
 jgrants read ./jgrants-files/補助金ID/公募要領.pdf --text
 ```
 
@@ -145,7 +171,7 @@ jgrants read --text -- "<files[].pathで返された保存先>"
 
 保存上限は1ファイル25 MiB・1回100 MiB・1レコード1,024添付です。
 添付件数の上限は詳細のメタデータ生成時にも適用し、超過は`TOO_MANY_ATTACHMENTS`（終了コード4）で返します。
-APIのJSON応答上限は展開後64 MiBです。Python互換版は圧縮された受信データにも64 MiBの上限を適用します。
+APIのJSON応答上限は展開後64 MiBです。Python互換入口とMCPも同じRustの通信・保存処理を利用します。
 添付データを実行したり、ZIPを自動展開したりしません。
 `read` の既定出力はJSON、`--text` を付けた場合だけ本文をそのまま出します。
 
@@ -185,7 +211,7 @@ Muse・Dotsの個別環境への自動登録や、ローカルSkillのクラウ�
 成功結果は **stdoutにUTF-8のJSON**、失敗は **stderrにUTF-8のJSON** を出し、非ゼロで終了します。
 `--help` と `--version` は人が読むテキストです。JSON結果には `schema_version: "1.0"` を付けます。
 API取得コマンドには出典・取得日時を、検索結果には検索条件も付けます。`read --text` は本文だけを出力します。
-Rust版とPython互換版は同じコマンドとJSON schema 1.0を使います。
+Python互換入口のAPI操作もRustのJSON schema 1.0を返します。
 UTF-8で忠実に表現できない引数やパスは`INVALID_ARGUMENT`として拒否します。
 `head`など後段がパイプを閉じた場合は正常終了し、容量不足など出力先の障害は`OUTPUT_ERROR`（4）です。
 stderr自体が使えない場合はエラーをstdoutへ混ぜず、終了コードで失敗を通知します。
@@ -205,9 +231,9 @@ HTTP 404そのものはHTTPエラー（3）です。HTTP 200で詳細が空の�
 jgrants --timeout 20 --retries 1 search --keyword "研究開発" --json
 ```
 
-`--timeout`の既定は30秒です。Rust版では1回の試行で接続から本文の受信完了までを含む期限、
-Python互換版では接続・各読み取り等の待ち時間上限です。Python版のゆっくり届く応答全体や、
-どちらの実装でも再試行と待機を含むコマンド全体が、この秒数以内に終わるとは限りません。
+`--timeout`の既定は30秒で、1回の試行の接続から本文の受信完了までを含みます。
+Python互換入口とMCPも同じ通信実装を呼びます。再試行と待機を含むコマンド全体が、
+この秒数以内に終わるとは限りません。
 
 一時的な通信障害とHTTP 429/502/503/504のみ再試行します。既定2回の追加試行、最初の通信を含め最大3回です。
 Retry-Afterが5秒を超える場合は指定より早く再送せず、再試行可能なエラーを返します。
@@ -223,7 +249,9 @@ Retry-Afterが5秒を超える場合は指定より早く再送せず、再試�
 ## 任意のMCP互換入口
 
 MCPを利用する既存クライアント向けに5ツール・プロンプト・リソースを残しています。
-MCPアダプターはPython版に残しています。Rust CLIはMCPアダプターを起動・経由しません。
+MCPアダプターはPythonが担当し、検索・詳細・添付保存はRust CLIへ委譲します。
+Rust CLIをPATHへ配置するか、`JGRANTS_BIN`に実行ファイルのパスを設定してください。
+Rust CLIはMCPアダプターを起動・経由しません。
 
 ```bash
 python -m pip install -e '.[mcp]'
@@ -239,6 +267,7 @@ python -m jgrants_mcp_server.core --transport http --host 127.0.0.1 --port 8000
 ```
 
 MCPの `get_subsidy_detail` は旧クライアント向けに詳細v1・自動資料保存の動作を維持します。
+内部で`files --include-detail`を使い、1回のAPI取得から詳細と添付を返します。
 この互換入口は従来どおり同名資料を再取得時に置換します。CLIの保存は明示指定なしに置換しません。
 MCPの受付状態には正確性のため「受付開始前」「不明」が加わります。
 統計は既定検索語「事業」・受付中の検索結果の集計であり、全補助金の統計ではありません。
@@ -253,18 +282,18 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo build --release --locked
 ```
 
-Python版との互換性はローカルの合成APIで確認します。以下はLinux・macOS向けです。
+Rustの振る舞いとPython互換入口の委譲をローカルの合成APIで確認します。以下はLinux・macOS向けです。
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
 JGRANTS_RUST_BIN=target/release/jgrants .venv/bin/python -m pytest tests_rust -q
-.venv/bin/python scripts/benchmark_cli.py --samples 30 --include-read --output benchmark-results.json
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/check_versions.py
 ```
 
-通常の自動テストとベンチマークは政府APIへ通信しません。
-ベンチマークはreleaseビルドと基本依存だけのPython版を使い、起動時間、ローカルAPIの取得・整形、
-人工的なAPI待ち時間、UTF-8読取、別試行のメモリ使用量を記録します。
+通常の自動テストは政府APIへ通信しません。旧Python独立実装とのベンチマークは
+[当時のコミットからの再現手順](docs/PERFORMANCE.md#再現方法)を参照してください。
 
 保存はUnixでディレクトリFDを固定し、symlinkと同名ファイルの競合を検査します。
 Windowsにもsymlink/reparse point検査と原子的な保存がありますが、祖先ディレクトリの同時差し替えへの耐性はUnixと同じではありません。
@@ -275,6 +304,8 @@ Windowsにもsymlink/reparse point検査と原子的な保存がありますが�
 ## 調査と設計
 
 - [設計と公式ドキュメントの調査](docs/RESEARCH.md)
+- [0.4.0の保守の境界と移行](docs/ARCHITECTURE.md)
+- [Release・Homebrew・cargo-binstall](docs/DISTRIBUTION.md)
 - [API v1/v2・利用条件・実通信の確認](docs/API.md)
 - [Agent Skill](skills/jgrants/SKILL.md)
 - [Python版の検証結果と限界](docs/VALIDATION.md)

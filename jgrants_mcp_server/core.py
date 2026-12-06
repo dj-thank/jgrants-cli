@@ -1,4 +1,4 @@
-"""Optional MCP adapter over the same client and file handling as the CLI.
+"""Optional MCP adapter over the canonical Rust CLI.
 
 The original tool names and module entry point remain available. Importing this
 module does not start a server, make a request, or create a storage directory.
@@ -17,13 +17,14 @@ import os
 import re
 import stat
 import sys
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from .client import API_ROOT, JGrantsClient, JGrantsError
-from .files import read_document, save_attachments
-from .service import annotate_periods, fetch_subsidy, provenance, search_result, utc_now
+from . import __version__, bridge
+from .errors import JGrantsError
+from .files import _read_local_bytes, read_document
 
 try:
     from fastmcp import FastMCP
@@ -31,7 +32,6 @@ except ImportError:
     FastMCP = None
 
 
-API_BASE_URL = f"{API_ROOT}/v1/public"
 FILES_DIR = Path(os.environ.get("JGRANTS_FILES_DIR", "tmp"))
 MAX_SAVED_FILE_BYTES = 25 * 1024 * 1024
 JST = timezone(timedelta(hours=9), "JST")
@@ -40,13 +40,27 @@ _STATUS_LABELS = {
 }
 
 
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 async def _run(operation: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+    cancelled = threading.Event()
+    token = bridge.CANCELLATION.set(cancelled)
     try:
         return await asyncio.to_thread(operation)
+    except asyncio.CancelledError:
+        cancelled.set()
+        raise
     except JGrantsError as error:
         # Preserve the original string-valued error for existing MCP clients,
         # while sharing the structured error contract with the CLI.
         return {"error": error.message, "error_details": error.as_dict()}
+    except (KeyError, TypeError, ValueError):
+        error = JGrantsError("INVALID_CLI_RESPONSE", "Rust CLIの応答形式を確認してください。")
+        return {"error": error.message, "error_details": error.as_dict()}
+    finally:
+        bridge.CANCELLATION.reset(token)
 
 
 async def search_subsidies(
@@ -67,13 +81,19 @@ async def search_subsidies(
     対象資格は公募要領で確認する。取得情報の出典はJグランツと表示する。
     """
     def operation() -> dict[str, Any]:
-        with JGrantsClient() as client:
-            return search_result(
-                client, keyword, use_purpose=use_purpose, industry=industry,
-                target_number_of_employees=target_number_of_employees,
-                target_area_search=target_area_search, sort=sort, order=order,
-                acceptance=acceptance, institution_name=institution_name,
-            )
+        options = {
+            "keyword": keyword, "purpose": use_purpose, "industry": industry,
+            "employees": target_number_of_employees, "area": target_area_search,
+            "sort": sort, "order": order, "acceptance": acceptance,
+            "institution": institution_name,
+        }
+        arguments = ["search"]
+        for name, value in options.items():
+            if value is not None:
+                if isinstance(value, bool) or not isinstance(value, (str, int)):
+                    raise JGrantsError("INVALID_ARGUMENT", "検索条件の型が不正です。", exit_code=2)
+                arguments.append(f"--{name}={value}")
+        return bridge.invoke(arguments)
 
     return await _run(operation)
 
@@ -81,53 +101,52 @@ async def search_subsidies(
 async def ping() -> dict[str, Any]:
     """MCPアダプター自体の応答を確認する。外部APIにはアクセスしない。"""
     return {
-        "status": "ok", "server": "jGrants MCP Server", "version": "0.2.0",
+        "status": "ok", "server": "jGrants MCP Server", "version": __version__,
         "timestamp": utc_now().isoformat(),
     }
 
 
 def _legacy_detail(subsidy_id: str) -> dict[str, Any]:
-    with JGrantsClient() as client:
-        subsidy = fetch_subsidy(client, subsidy_id, version=1)
-        now = utc_now()
-        annotated = annotate_periods(subsidy, now)
-        directory = FILES_DIR.expanduser().absolute() / subsidy_id
-        # The legacy MCP tool has always saved attachments automatically and
-        # replaced its previous download. The CLI retains its explicit opt-in.
-        saved = save_attachments(subsidy, directory, overwrite=True)
-        files: dict[str, list[dict[str, Any]]] = {}
-        for item in saved:
-            files.setdefault(item["kind"], []).append({
-                "name": item["name"], "original_name": item["original_name"],
-                "size": item["size_bytes"], "size_bytes": item["size_bytes"],
-                "path": item["path"], "url": Path(item["path"]).as_uri(),
-                "sha256": item["sha256"],
-                "mcp_access": {
-                    "tool": "get_file_content",
-                    "params": {"subsidy_id": subsidy_id, "filename": item["name"]},
-                    "description": "get_file_contentで保存した資料を確認できます。",
-                },
-            })
-        state = annotated["computed_acceptance_status"]
-        return {
-            "id": subsidy["id"], "title": subsidy.get("title", ""),
-            "description": subsidy.get("detail", subsidy.get("description", "")),
-            "subsidy_max_limit": subsidy.get("subsidy_max_limit"),
-            "subsidy_rate": subsidy.get("subsidy_rate"),
-            "acceptance_start": subsidy.get("acceptance_start_datetime"),
-            "acceptance_end": subsidy.get("acceptance_end_datetime"),
-            "target": {
-                "area": subsidy.get("target_area_search"),
-                "industry": subsidy.get("industry", subsidy.get("target_industry")),
-                "employees": subsidy.get("target_number_of_employees"),
-                "purpose": subsidy.get("use_purpose"),
+    # One Rust call and one public-API request: the returned sanitized detail
+    # describes the same response whose attachments were saved.
+    result = bridge.invoke([
+        "files", subsidy_id, "--api-version", "1", "--include-detail",
+        "--overwrite", f"--output={FILES_DIR.expanduser().absolute()}",
+    ])
+    subsidy = result["subsidy"]
+    files: dict[str, list[dict[str, Any]]] = {}
+    for item in result["files"]:
+        files.setdefault(item["kind"], []).append({
+            "name": item["name"], "original_name": item["original_name"],
+            "size": item["size_bytes"], "size_bytes": item["size_bytes"],
+            "path": item["path"], "url": Path(item["path"]).as_uri(),
+            "sha256": item["sha256"],
+            "mcp_access": {
+                "tool": "get_file_content",
+                "params": {"subsidy_id": subsidy_id, "filename": item["name"]},
+                "description": "get_file_contentで保存した資料を確認できます。",
             },
-            "application_url": subsidy.get("front_subsidy_detail_page_url"),
-            "last_updated": subsidy.get("update_datetime"),
-            "status": _STATUS_LABELS[state], "computed_acceptance_status": state,
-            "files": files, "save_directory": str(directory), "api_version": 1,
-            "source": provenance(client, f"v1/public/subsidies/id/{subsidy_id}", now),
-        }
+        })
+    state = subsidy["computed_acceptance_status"]
+    return {
+        "id": subsidy["id"], "title": subsidy.get("title", ""),
+        "description": subsidy.get("detail", subsidy.get("description", "")),
+        "subsidy_max_limit": subsidy.get("subsidy_max_limit"),
+        "subsidy_rate": subsidy.get("subsidy_rate"),
+        "acceptance_start": subsidy.get("acceptance_start_datetime"),
+        "acceptance_end": subsidy.get("acceptance_end_datetime"),
+        "target": {
+            "area": subsidy.get("target_area_search"),
+            "industry": subsidy.get("industry", subsidy.get("target_industry")),
+            "employees": subsidy.get("target_number_of_employees"),
+            "purpose": subsidy.get("use_purpose"),
+        },
+        "application_url": subsidy.get("front_subsidy_detail_page_url"),
+        "last_updated": subsidy.get("update_datetime"),
+        "status": _STATUS_LABELS[state], "computed_acceptance_status": state,
+        "files": files, "save_directory": result["save_directory"], "api_version": 1,
+        "source": result["source"],
+    }
 
 
 async def get_subsidy_detail(subsidy_id: str) -> dict[str, Any]:
@@ -153,8 +172,7 @@ def _parse_date(value: Any) -> datetime | None:
 def _statistics(output_format: str) -> dict[str, Any]:
     if output_format not in {"json", "csv"}:
         raise JGrantsError("INVALID_ARGUMENT", "output_formatはjsonまたはcsvを指定してください。", exit_code=2)
-    with JGrantsClient() as client:
-        result = search_result(client, "事業", acceptance=1)
+    result = bridge.invoke(["search", "--keyword=事業", "--acceptance=1"])
     now = utc_now()
     now_jst = now.astimezone(JST)
     statistics: dict[str, Any] = {
@@ -316,9 +334,7 @@ def _file_content(subsidy_id: str, filename: str, return_format: str) -> dict[st
             result["warnings"] = document["warnings"]
         return result
     try:
-        descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
-        with os.fdopen(descriptor, "rb") as stream:
-            content = stream.read(MAX_SAVED_FILE_BYTES + 1)
+        content = _read_local_bytes(path)
     except OSError:
         raise JGrantsError("FILE_READ_ERROR", "資料を読み取れません。保存先と権限を確認してください。", exit_code=4) from None
     if len(content) > MAX_SAVED_FILE_BYTES:

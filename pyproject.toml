@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jgrants-cli"
-version = "0.2.1"
-description = "CLI for Agents + Agent Skills: Jグランツ公開APIをMCPサーバーなしで利用"
+version = "0.4.0"
+description = "Optional document converter and MCP compatibility adapter for the Rust jgrants CLI"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["httpx[socks]>=0.28.1,<1"]
+dependencies = []
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -26,7 +26,7 @@ documents = ["pdfplumber>=0.11.7,<1", "markitdown[docx,xlsx,xls,pptx]>=0.1.3,<1"
 dev = ["pytest>=8,<10", "build>=1,<2", "ruff>=0.9", "pyyaml>=6"]
 
 [project.scripts]
-jgrants = "jgrants_mcp_server.cli:main"
+jgrants-support = "jgrants_mcp_server.cli:main"
 jgrants-mcp = "jgrants_mcp_server.core:main"
 
 [project.urls]
