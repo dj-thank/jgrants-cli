@@ -34,7 +34,7 @@ JSON schemaは1.0を維持しています。追加した`TOO_MANY_ATTACHMENTS`�
 | 検証 | 結果 |
 | --- | --- |
 | Rust単体テスト | 49件成功 |
-| Pythonテスト | 258件成功・2件skip。MCP追加依存と外部MCPサーバーを要求する対象は未実行 |
+| Pythonテスト | 263件成功・2件skip。MCP追加依存と外部MCPサーバーを要求する対象は未実行 |
 | Python/Rustの実プロセス入出力契約 | 124件成功 |
 | Rust fmt / Clippy（警告をエラー扱い） / release build | 成功 |
 | Python Ruff | 成功 |
@@ -55,6 +55,9 @@ GitHub ActionsはRustをLinux・macOS・Windowsでビルドし、同じ3 OSでPy
 Windowsでは`Instant`が表現できる範囲が広く、Linuxで桁あふれになるタイムアウト値も表現できました。
 実装の期限検査は維持し、試験が各OSの表現範囲を前提に確認するよう直しました。
 合成UTF-8文書は改行をLFで明示し、Windowsの自動改行変換で入力自体が変わらないようにしています。
+さらにWindowsの実プロセステストで、Pythonの閉じたパイプが`BrokenPipeError`でなく`EINVAL`になることを確認しました。
+Windowsの`EINVAL`かつ出力先がパイプの場合だけ正常な切断として扱い、通常ファイルの`EINVAL`や容量不足は失敗を維持します。
+stderrを先にUTF-8へ設定することで、stdout自体がなくてもエラーの文字コードを揃えています。
 
 ## Skillの独立試行
 

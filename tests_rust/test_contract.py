@@ -586,7 +586,7 @@ def test_closed_standard_descriptors_do_not_leak_errors_to_stdout(
     )
     process = subprocess.run(
         [sys.executable, "-c", wrapper, str(descriptor), *command_for(implementation), *arguments],
-        cwd=tmp_path, env=subprocess_environment(), capture_output=True,
+        cwd=tmp_path, env=subprocess_environment(overrides={"PYTHONIOENCODING": "cp932"}), capture_output=True,
         text=True, encoding="utf-8", timeout=15,
     )
     assert process.stdout == ""

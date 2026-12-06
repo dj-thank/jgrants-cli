@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import errno
 import json
 import os
 import subprocess
@@ -16,6 +17,30 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 REPOSITORY = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("platform,error_number,use_pipe,expected", [
+    ("nt", errno.EINVAL, True, True),
+    ("nt", errno.EINVAL, False, False),
+    ("nt", errno.ENOSPC, True, False),
+    ("posix", errno.EINVAL, True, False),
+    ("posix", errno.EPIPE, True, True),
+])
+def test_windows_closed_pipe_classification_preserves_other_write_failures(
+    monkeypatch, tmp_path, platform, error_number, use_pipe, expected,
+):
+    from jgrants_mcp_server import cli
+
+    read_fd, write_fd = os.pipe()
+    try:
+        with (tmp_path / "output.txt").open("wb") as regular:
+            descriptor = write_fd if use_pipe else regular.fileno()
+            stream = SimpleNamespace(fileno=lambda: descriptor)
+            monkeypatch.setattr(cli, "os", SimpleNamespace(name=platform, fstat=os.fstat))
+            assert cli._is_closed_pipe(OSError(error_number, "synthetic failure"), stream) is expected
+    finally:
+        os.close(read_fd)
+        os.close(write_fd)
 
 
 @pytest.fixture
