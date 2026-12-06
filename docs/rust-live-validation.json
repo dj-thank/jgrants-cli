@@ -1,0 +1,84 @@
+{
+  "executed_at_utc": "2026-12-06T17:22:35.362595+00:00",
+  "rust_binary_sha256": "03304e56351dfc774d7c37ae35a8dce66fc857ff2a48af2e90036fcb3a0ca627",
+  "official_api_get_count": 3,
+  "results": [
+    {
+      "command": "search",
+      "exit_code": 0,
+      "returned_count": 2,
+      "total_count": 4,
+      "configured_python_missing": true
+    },
+    {
+      "command": "detail",
+      "exit_code": 0,
+      "api_version": 2,
+      "workflow_count": 1,
+      "attachment_count": 3,
+      "stdout_bytes": 4440,
+      "configured_python_missing": true
+    },
+    {
+      "command": "files",
+      "exit_code": 0,
+      "file_count": 3,
+      "files": [
+        {
+          "name": "公募要領.doc",
+          "size_bytes": 109568,
+          "sha256": "6ef387f56d59176809a0ae65c0d3e501b4571db6547fc66242dfc182f057428d",
+          "matches_previous_python_download": true
+        },
+        {
+          "name": "交付要綱.docx",
+          "size_bytes": 49014,
+          "sha256": "098bdb09f033d239bdba36a3f1595aa73e21423f2e3373eecae844e205be5246",
+          "matches_previous_python_download": true
+        },
+        {
+          "name": "申請様式（公募要領より抜粋）.doc",
+          "size_bytes": 59392,
+          "sha256": "ad328da5f44a6ded2aa56be9c92f502f808dffab3c40c94a28084bbcd27a303a",
+          "matches_previous_python_download": true
+        }
+      ],
+      "configured_python_missing": true
+    },
+    {
+      "command": "read UTF-8",
+      "exit_code": 0,
+      "configured_python_missing": true
+    },
+    {
+      "command": "read docx",
+      "exit_code": 0,
+      "characters": 19413,
+      "same_text_as_python": true,
+      "uses_optional_python": true
+    },
+    {
+      "command": "read pdf",
+      "exit_code": 0,
+      "characters": 28,
+      "same_text_as_python": true,
+      "uses_optional_python": true
+    }
+  ],
+  "executed_at_jst": "2026-12-07T02:22:35.362595+09:00",
+  "official_api_base_url": "https://api.jgrants-portal.go.jp/exp",
+  "detail_subsidy_id": "a0W2x000001OEupEAG",
+  "search_conditions": {
+    "keyword": "開発",
+    "target_area_search": "東京都",
+    "acceptance": 1,
+    "local_output_limit": 2
+  },
+  "validation_notes": [
+    "search/detail/files/read UTF-8 were run with JGRANTS_PYTHON pointing to a nonexistent path; the host itself does contain Python.",
+    "Three sequential official API GETs with retries=0; this is a functionality check, not a latency benchmark.",
+    "DOCX is an official attachment downloaded earlier; PDF is a synthetic local extraction fixture.",
+    "PDF/Office conversion uses the separately installed Python package in isolated mode.",
+    "Only validation metadata is committed; downloaded attachments and their Base64 data are excluded."
+  ]
+}

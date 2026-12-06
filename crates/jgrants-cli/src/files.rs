@@ -1,0 +1,1351 @@
+//! Attachment storage and local document reading without an MCP process.
+//!
+//! Unix writes use anchored directory descriptors and no-follow operations.
+//! The non-Unix implementation rejects symlinks (and Windows reparse points)
+//! and publishes atomically, but cannot pin every ancestor against concurrent
+//! directory replacement with the portable filesystem API.
+
+use std::borrow::Cow;
+use std::collections::HashSet;
+use std::ffi::OsStr;
+use std::fs::{self, File};
+use std::io::{Read, Seek, SeekFrom};
+use std::path::{Component, Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use unicode_casefold::UnicodeCaseFold;
+use unicode_general_category::{get_general_category, GeneralCategory};
+use unicode_normalization::UnicodeNormalization;
+
+use crate::error::{AppError, Result};
+
+const KINDS: [&str; 3] = [
+    "application_guidelines",
+    "outline_of_grant",
+    "application_form",
+];
+const DATA_KEYS: [&str; 4] = ["data", "file_data", "base64", "content_base64"];
+const MAX_FILE_BYTES: usize = 25 * 1024 * 1024;
+const MAX_TOTAL_BYTES: usize = 100 * 1024 * 1024;
+const CONVERTER_STDOUT_LIMIT: u64 = 32 * 1024 * 1024;
+const CONVERTER_STDERR_LIMIT: u64 = 256 * 1024;
+const CONVERTER_TIMEOUT: Duration = Duration::from_secs(60);
+
+#[derive(Debug)]
+struct Attachment<'a> {
+    kind: &'static str,
+    index: usize,
+    name: Cow<'a, str>,
+    data: Option<&'a Value>,
+}
+
+fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(value) => *value,
+        Value::Number(value) => value.as_f64().is_some_and(|number| number != 0.0),
+        Value::String(value) => !value.is_empty(),
+        Value::Array(value) => !value.is_empty(),
+        Value::Object(value) => !value.is_empty(),
+    }
+}
+
+fn attachment<'a>(kind: &'static str, index: usize, value: &'a Value) -> Result<Attachment<'a>> {
+    let object = value.as_object().ok_or_else(|| {
+        AppError::new(
+            "INVALID_ATTACHMENT",
+            format!("{kind} の添付情報が不正です。"),
+            3,
+        )
+    })?;
+    let name = object
+        .get("name")
+        .filter(|item| truthy(item))
+        .or_else(|| object.get("file_name").filter(|item| truthy(item)));
+    let name = match name {
+        None => Cow::Owned(format!("{kind}_{index}.bin")),
+        Some(Value::String(name)) => Cow::Borrowed(name.as_str()),
+        _ => {
+            return Err(AppError::new(
+                "INVALID_ATTACHMENT",
+                format!("{kind} のファイル名が文字列ではありません。"),
+                3,
+            ))
+        }
+    };
+    let data = object
+        .get("data")
+        .filter(|value| !value.is_null())
+        .or_else(|| object.get("file_data"));
+    Ok(Attachment {
+        kind,
+        index,
+        name,
+        data,
+    })
+}
+
+fn attachments(detail: &Value) -> Result<Vec<Attachment<'_>>> {
+    let object = detail.as_object().ok_or_else(|| {
+        AppError::new(
+            "INVALID_RESPONSE",
+            "補助金詳細がオブジェクトではありません。",
+            3,
+        )
+    })?;
+    let mut result = Vec::new();
+    for kind in KINDS {
+        match object.get(kind) {
+            None | Some(Value::Null) => {}
+            Some(value @ Value::Object(_)) => result.push(attachment(kind, 1, value)?),
+            Some(Value::Array(items)) => {
+                for (index, value) in items.iter().enumerate() {
+                    result.push(attachment(kind, index + 1, value)?);
+                }
+            }
+            _ => {
+                return Err(AppError::new(
+                    "INVALID_ATTACHMENT",
+                    format!("{kind} の形式が不正です。"),
+                    3,
+                ))
+            }
+        }
+    }
+    Ok(result)
+}
+
+/// Describe object/list/null attachments without cloning any Base64 contents.
+pub fn attachment_metadata(detail: &Value) -> Result<Value> {
+    let result: Vec<Value> = attachments(detail)?.iter().map(|item| {
+        json!({
+            "kind": item.kind, "index": item.index, "name": item.name,
+            "available": item.data.and_then(Value::as_str).is_some_and(|data| !data.trim().is_empty()),
+        })
+    }).collect();
+    Ok(Value::Array(result))
+}
+
+fn strip_payload(value: &Value) -> Value {
+    match value {
+        Value::Object(object) => Value::Object(
+            object
+                .iter()
+                .filter(|(key, _)| !DATA_KEYS.contains(&key.as_str()))
+                .map(|(key, value)| (key.clone(), strip_payload(value)))
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.iter().map(strip_payload).collect()),
+        other => other.clone(),
+    }
+}
+
+/// Rebuild metadata, skipping payload values before cloning them.
+///
+/// Call `attachment_metadata` first when input validation is needed: this
+/// function is intentionally infallible to match the service-layer interface.
+pub fn strip_attachment_data(detail: &Value) -> Value {
+    match detail {
+        Value::Object(object) => Value::Object(
+            object
+                .iter()
+                .map(|(key, value)| {
+                    let copied = if KINDS.contains(&key.as_str()) {
+                        match value {
+                            Value::Object(_) | Value::Array(_) | Value::Null => {
+                                strip_payload(value)
+                            }
+                            // Never expose a malformed scalar that might itself be a payload.
+                            _ => Value::Null,
+                        }
+                    } else {
+                        value.clone()
+                    };
+                    (key.clone(), copied)
+                })
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+fn split_suffix(name: &str) -> (&str, &str) {
+    match name.rfind('.') {
+        Some(index) if index > 0 && index + 1 < name.len() => (&name[..index], &name[index..]),
+        _ => (name, ""),
+    }
+}
+
+fn truncate_bytes(value: &str, limit: usize) -> &str {
+    let mut end = value.len().min(limit);
+    while !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    &value[..end]
+}
+
+fn safe_filename(name: &str, fallback: &str) -> String {
+    let normalized: String = name
+        .nfc()
+        .map(|character| {
+            let other = matches!(
+                get_general_category(character),
+                GeneralCategory::Control
+                    | GeneralCategory::Format
+                    | GeneralCategory::Surrogate
+                    | GeneralCategory::PrivateUse
+                    | GeneralCategory::Unassigned
+            );
+            if other || "<>:\"/\\|?*".contains(character) {
+                '_'
+            } else {
+                character
+            }
+        })
+        .collect();
+    let mut name = normalized.trim_matches([' ', '.']).to_owned();
+    if name.is_empty() {
+        name = fallback.to_owned();
+    }
+    let base = name.split('.').next().unwrap_or("").to_ascii_uppercase();
+    let reserved = matches!(base.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || (base.len() == 4
+            && (base.starts_with("COM") || base.starts_with("LPT"))
+            && matches!(base.as_bytes()[3], b'1'..=b'9'));
+    if reserved {
+        name.insert(0, '_');
+    }
+    let (mut stem, mut suffix) = split_suffix(&name);
+    if suffix.len() > 32 {
+        stem = &name;
+        suffix = "";
+    }
+    let stem = truncate_bytes(stem, 220 - suffix.len());
+    format!(
+        "{}{suffix}",
+        if stem.is_empty() { "attachment" } else { stem }
+    )
+}
+
+fn decode_attachment(item: &Attachment<'_>, limit: usize) -> Result<Vec<u8>> {
+    let data = item
+        .data
+        .and_then(Value::as_str)
+        .filter(|data| !data.trim().is_empty())
+        .ok_or_else(|| {
+            AppError::new(
+                "MISSING_ATTACHMENT_DATA",
+                "添付資料に保存可能なデータがありません。",
+                3,
+            )
+        })?;
+    let encoded_limit = 4 * limit.div_ceil(3);
+    if data.len() > encoded_limit * 2 + 4096 {
+        return Err(AppError::new(
+            "ATTACHMENT_TOO_LARGE",
+            "添付資料が保存サイズの上限を超えています。",
+            4,
+        ));
+    }
+    let encoded: Vec<u8> = data
+        .bytes()
+        .filter(|byte| !byte.is_ascii_whitespace())
+        .collect();
+    if encoded.len() > encoded_limit {
+        return Err(AppError::new(
+            "ATTACHMENT_TOO_LARGE",
+            "添付資料が保存サイズの上限を超えています。",
+            4,
+        ));
+    }
+    let decoded = STANDARD.decode(encoded).map_err(|_| {
+        AppError::new(
+            "INVALID_ATTACHMENT_DATA",
+            "添付資料のBase64データが不正です。",
+            3,
+        )
+    })?;
+    if decoded.is_empty() {
+        return Err(AppError::new(
+            "MISSING_ATTACHMENT_DATA",
+            "添付資料のデータが空です。",
+            3,
+        ));
+    }
+    if decoded.len() > limit {
+        return Err(AppError::new(
+            "ATTACHMENT_TOO_LARGE",
+            "添付資料が保存サイズの上限を超えています。",
+            4,
+        ));
+    }
+    Ok(decoded)
+}
+
+#[derive(Debug)]
+struct Planned<'a> {
+    attachment: Attachment<'a>,
+    name: String,
+    bytes: Vec<u8>,
+}
+
+fn prepare(detail: &Value, file_limit: usize, total_limit: usize) -> Result<Vec<Planned<'_>>> {
+    let mut result = Vec::new();
+    let mut used = HashSet::new();
+    let mut total = 0_usize;
+    for item in attachments(detail)? {
+        let bytes = decode_attachment(&item, file_limit)?;
+        total = total.checked_add(bytes.len()).ok_or_else(|| {
+            AppError::new(
+                "ATTACHMENTS_TOO_LARGE",
+                "添付資料の合計が保存サイズの上限を超えています。",
+                4,
+            )
+        })?;
+        if total > total_limit {
+            return Err(AppError::new(
+                "ATTACHMENTS_TOO_LARGE",
+                "添付資料の合計が保存サイズの上限を超えています。",
+                4,
+            ));
+        }
+        let name = safe_filename(&item.name, &format!("{}_{}.bin", item.kind, item.index));
+        let mut candidate = name.clone();
+        let mut duplicate = 2;
+        while !used.insert(candidate.as_str().case_fold().collect::<String>()) {
+            let (stem, suffix) = split_suffix(&name);
+            candidate = format!("{stem}_{duplicate}{suffix}");
+            duplicate += 1;
+        }
+        result.push(Planned {
+            attachment: item,
+            name: candidate,
+            bytes,
+        });
+    }
+    Ok(result)
+}
+
+pub(crate) fn absolute_path(path: &Path) -> Result<PathBuf> {
+    let expanded = match path.strip_prefix("~") {
+        Ok(rest) => {
+            let variable = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+            let home = std::env::var_os(variable).ok_or_else(|| {
+                AppError::invalid(
+                    "ホームディレクトリを解決できません。絶対パスを指定してください。",
+                )
+            })?;
+            PathBuf::from(home).join(rest)
+        }
+        Err(_) => path.to_path_buf(),
+    };
+    let absolute = if expanded.is_absolute() {
+        expanded
+    } else {
+        std::env::current_dir()
+            .map_err(|_| file_read_error())?
+            .join(expanded)
+    };
+    let mut normalized = PathBuf::new();
+    for component in absolute.components() {
+        match component {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                normalized.pop();
+            }
+            other => normalized.push(other.as_os_str()),
+        }
+    }
+    Ok(normalized)
+}
+
+fn file_write_error() -> AppError {
+    AppError::new(
+        "FILE_WRITE_ERROR",
+        "添付資料を保存できません。保存先と権限を確認してください。",
+        4,
+    )
+}
+
+fn file_read_error() -> AppError {
+    AppError::new(
+        "FILE_READ_ERROR",
+        "ファイルを読み取れません。保存先と権限を確認してください。",
+        4,
+    )
+}
+
+fn unsafe_output_path() -> AppError {
+    AppError::new(
+        "UNSAFE_OUTPUT_PATH",
+        "保存先にリンクまたは通常ファイル以外の項目があります。",
+        4,
+    )
+}
+
+fn file_exists() -> AppError {
+    AppError::new(
+        "FILE_EXISTS",
+        "同名の保存済みファイルがあります。上書きする場合は --overwrite を指定してください。",
+        4,
+    )
+}
+
+#[cfg(unix)]
+mod storage {
+    use super::*;
+    use rustix::fd::OwnedFd;
+    use rustix::fs::{self as rfs, AtFlags, FileType, Mode, OFlags};
+    use rustix::io::Errno;
+    use std::io::Write;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    pub struct Directory {
+        pub path: PathBuf,
+        fd: OwnedFd,
+    }
+
+    impl Directory {
+        pub fn open(path: &Path) -> Result<Self> {
+            let path = absolute_path(path)?;
+            let flags = OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+            let mut fd = rfs::open("/", flags, Mode::empty()).map_err(|_| file_write_error())?;
+            for component in path.components() {
+                let Component::Normal(part) = component else {
+                    continue;
+                };
+                fd = match rfs::openat(&fd, part, flags, Mode::empty()) {
+                    Ok(next) => next,
+                    Err(Errno::NOENT) => {
+                        match rfs::mkdirat(&fd, part, Mode::RUSR | Mode::WUSR | Mode::XUSR) {
+                            Ok(()) | Err(Errno::EXIST) => {}
+                            Err(_) => return Err(file_write_error()),
+                        }
+                        rfs::openat(&fd, part, flags, Mode::empty())
+                            .map_err(|_| unsafe_output_path())?
+                    }
+                    Err(Errno::LOOP | Errno::NOTDIR) => return Err(unsafe_output_path()),
+                    Err(_) => return Err(file_write_error()),
+                };
+            }
+            Ok(Self { path, fd })
+        }
+
+        pub fn check_target(&self, name: &str, overwrite: bool) -> Result<()> {
+            match rfs::statat(&self.fd, name, AtFlags::SYMLINK_NOFOLLOW) {
+                Err(Errno::NOENT) => Ok(()),
+                Err(_) => Err(file_write_error()),
+                Ok(metadata) => {
+                    if FileType::from_raw_mode(metadata.st_mode) != FileType::RegularFile {
+                        Err(unsafe_output_path())
+                    } else if !overwrite {
+                        Err(file_exists())
+                    } else {
+                        Ok(())
+                    }
+                }
+            }
+        }
+
+        pub fn publish(&self, name: &str, bytes: &[u8], overwrite: bool) -> Result<()> {
+            static SEQUENCE: AtomicU64 = AtomicU64::new(0);
+            let (temporary, fd) = (0..32)
+                .find_map(|_| {
+                    let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
+                    let name = format!(".jgrants-{}-{sequence}.tmp", std::process::id());
+                    let flags = OFlags::WRONLY
+                        | OFlags::CREATE
+                        | OFlags::EXCL
+                        | OFlags::NOFOLLOW
+                        | OFlags::CLOEXEC;
+                    match rfs::openat(&self.fd, name.as_str(), flags, Mode::RUSR | Mode::WUSR) {
+                        Ok(fd) => Some(Ok((name, fd))),
+                        Err(Errno::EXIST) => None,
+                        Err(_) => Some(Err(file_write_error())),
+                    }
+                })
+                .ok_or_else(file_write_error)??;
+            let operation = (|| {
+                let mut file = File::from(fd);
+                file.write_all(bytes).map_err(|_| file_write_error())?;
+                file.sync_all().map_err(|_| file_write_error())?;
+                // Re-check stable symlinks before replacement. renameat itself
+                // replaces a raced-in symlink; it never follows its target.
+                if overwrite {
+                    self.check_target(name, true)?;
+                    rfs::renameat(&self.fd, temporary.as_str(), &self.fd, name)
+                        .map_err(|_| file_write_error())?;
+                } else {
+                    rfs::linkat(
+                        &self.fd,
+                        temporary.as_str(),
+                        &self.fd,
+                        name,
+                        AtFlags::empty(),
+                    )
+                    .map_err(|error| {
+                        if error == Errno::EXIST {
+                            file_exists()
+                        } else {
+                            file_write_error()
+                        }
+                    })?;
+                }
+                Ok(())
+            })();
+            let cleanup = rfs::unlinkat(&self.fd, temporary.as_str(), AtFlags::empty());
+            operation?;
+            match cleanup {
+                Ok(()) | Err(Errno::NOENT) => Ok(()),
+                Err(_) => Err(file_write_error()),
+            }
+        }
+    }
+
+    pub fn open_read(path: &Path) -> Result<File> {
+        let flags = OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK;
+        let file = rfs::open(path, flags, Mode::empty()).map_err(|_| file_read_error())?;
+        Ok(File::from(file))
+    }
+}
+
+#[cfg(not(unix))]
+mod storage {
+    use super::*;
+    use std::io::Write;
+
+    pub struct Directory {
+        pub path: PathBuf,
+    }
+
+    fn is_link(metadata: &fs::Metadata) -> bool {
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::MetadataExt;
+            metadata.file_type().is_symlink() || metadata.file_attributes() & 0x400 != 0
+        }
+        #[cfg(not(windows))]
+        metadata.file_type().is_symlink()
+    }
+
+    impl Directory {
+        pub fn open(path: &Path) -> Result<Self> {
+            let path = absolute_path(path)?;
+            let mut current = PathBuf::new();
+            for component in path.components() {
+                current.push(component.as_os_str());
+                // A drive prefix such as C: is not the intended root until
+                // its following RootDir component has also been appended.
+                if matches!(component, Component::Prefix(_)) {
+                    continue;
+                }
+                match fs::symlink_metadata(&current) {
+                    Ok(metadata) if is_link(&metadata) || !metadata.is_dir() => {
+                        return Err(unsafe_output_path())
+                    }
+                    Ok(_) => {}
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                        fs::create_dir(&current).map_err(|_| file_write_error())?;
+                        let metadata =
+                            fs::symlink_metadata(&current).map_err(|_| file_write_error())?;
+                        if is_link(&metadata) || !metadata.is_dir() {
+                            return Err(unsafe_output_path());
+                        }
+                    }
+                    Err(_) => return Err(file_write_error()),
+                }
+            }
+            Ok(Self { path })
+        }
+
+        pub fn check_target(&self, name: &str, overwrite: bool) -> Result<()> {
+            match fs::symlink_metadata(self.path.join(name)) {
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+                Err(_) => Err(file_write_error()),
+                Ok(metadata) if is_link(&metadata) || !metadata.is_file() => {
+                    Err(unsafe_output_path())
+                }
+                Ok(_) if !overwrite => Err(file_exists()),
+                Ok(_) => Ok(()),
+            }
+        }
+
+        pub fn publish(&self, name: &str, bytes: &[u8], overwrite: bool) -> Result<()> {
+            let mut temporary =
+                tempfile::NamedTempFile::new_in(&self.path).map_err(|_| file_write_error())?;
+            temporary.write_all(bytes).map_err(|_| file_write_error())?;
+            temporary
+                .as_file()
+                .sync_all()
+                .map_err(|_| file_write_error())?;
+            let target = self.path.join(name);
+            if overwrite {
+                self.check_target(name, true)?;
+                temporary.persist(target).map_err(|_| file_write_error())?;
+            } else {
+                temporary.persist_noclobber(target).map_err(|error| {
+                    if error.error.kind() == std::io::ErrorKind::AlreadyExists {
+                        file_exists()
+                    } else {
+                        file_write_error()
+                    }
+                })?;
+            }
+            Ok(())
+        }
+    }
+
+    pub fn open_read(path: &Path) -> Result<File> {
+        let metadata = fs::symlink_metadata(path).map_err(|_| file_read_error())?;
+        if is_link(&metadata) || !metadata.is_file() {
+            return Err(file_read_error());
+        }
+        File::open(path).map_err(|_| file_read_error())
+    }
+}
+
+/// Validate every payload and target before saving any attachment.
+pub fn save_attachments(detail: &Value, output: &Path, overwrite: bool) -> Result<Vec<Value>> {
+    let plan = prepare(detail, MAX_FILE_BYTES, MAX_TOTAL_BYTES)?;
+    if plan.is_empty() {
+        return Ok(Vec::new());
+    }
+    let directory = storage::Directory::open(output)?;
+    for item in &plan {
+        directory.check_target(&item.name, overwrite)?;
+    }
+    let mut saved = Vec::with_capacity(plan.len());
+    for item in plan {
+        directory.publish(&item.name, &item.bytes, overwrite)?;
+        saved.push(json!({
+            "kind": item.attachment.kind, "index": item.attachment.index,
+            "name": item.name, "original_name": item.attachment.name,
+            "path": directory.path.join(&item.name).to_string_lossy(),
+            "size_bytes": item.bytes.len(), "sha256": format!("{:x}", Sha256::digest(&item.bytes)),
+        }));
+    }
+    Ok(saved)
+}
+
+fn converter_dependency_error() -> AppError {
+    AppError::new("MISSING_DEPENDENCY", "PDF/Officeの読み取りには任意のPython版jgrants-cliとpdf/documents追加依存が必要です。導入済みPythonの実行ファイルはJGRANTS_PYTHONで指定できます。自動インストールは行いません。", 5)
+}
+
+fn converter_output_error() -> AppError {
+    AppError::new("DOCUMENT_READ_ERROR", "Python文書コンバーターから有効な結果を取得できませんでした。導入したjgrants-cliを確認してください。", 4)
+}
+
+fn parse_converter_output(
+    success: bool,
+    exit_code: Option<i32>,
+    stdout: &[u8],
+    stderr: &[u8],
+) -> Result<Value> {
+    if success {
+        let mut result: Value =
+            serde_json::from_slice(stdout).map_err(|_| converter_output_error())?;
+        let object = result.as_object_mut().ok_or_else(converter_output_error)?;
+        if !object.get("content").is_some_and(Value::is_string)
+            || !object
+                .get("extraction_method")
+                .is_some_and(Value::is_string)
+        {
+            return Err(converter_output_error());
+        }
+        object.remove("schema_version");
+        return Ok(result);
+    }
+    if let Ok(value) = serde_json::from_slice::<Value>(stderr) {
+        if let Some(error) = value.get("error").and_then(Value::as_object) {
+            if let (Some(code), Some(message)) = (
+                error.get("code").and_then(Value::as_str),
+                error.get("message").and_then(Value::as_str),
+            ) {
+                let exit = exit_code
+                    .filter(|value| (2..=5).contains(value))
+                    .unwrap_or(4);
+                let mut error_result = AppError::new(code, message, exit);
+                error_result.retryable = error
+                    .get("retryable")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
+                error_result.status_code = error
+                    .get("status_code")
+                    .and_then(Value::as_u64)
+                    .and_then(|status| u16::try_from(status).ok());
+                return Err(error_result);
+            }
+        }
+    }
+    let message = String::from_utf8_lossy(stderr);
+    if message.contains("No module named") || message.contains("ModuleNotFoundError") {
+        return Err(converter_dependency_error());
+    }
+    Err(converter_output_error())
+}
+
+fn stop_converter(child: &mut std::process::Child) {
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+fn python_converter_command(path: &Path, python: &OsStr) -> Command {
+    let mut command = Command::new(python);
+    // Only the selected interpreter's installed package may supply the
+    // converter. Do not import a same-named package from the caller's project,
+    // PYTHONPATH, or user site directory. -I ignores PYTHON* environment
+    // variables, so request UTF-8 explicitly instead of relying on them.
+    command
+        .args(["-I", "-X", "utf8", "-m", "jgrants_mcp_server.cli", "read"])
+        .arg(path);
+    command
+}
+
+fn python_read_with(path: &Path, python: &OsStr, timeout: Duration) -> Result<Value> {
+    // Temporary files prevent pipe deadlocks and let the parent inspect output
+    // sizes while conversion is running. JSON parsing is bounded separately.
+    let mut stdout = tempfile::tempfile().map_err(|_| file_read_error())?;
+    let mut stderr = tempfile::tempfile().map_err(|_| file_read_error())?;
+    let mut child = python_converter_command(path, python)
+        .stdin(Stdio::null())
+        .stdout(stdout.try_clone().map_err(|_| file_read_error())?)
+        .stderr(stderr.try_clone().map_err(|_| file_read_error())?)
+        .spawn()
+        .map_err(|_| converter_dependency_error())?;
+    let started = Instant::now();
+    let status = loop {
+        let lengths = stdout
+            .metadata()
+            .and_then(|out| stderr.metadata().map(|err| (out.len(), err.len())));
+        match lengths {
+            Ok((out, err)) if out > CONVERTER_STDOUT_LIMIT || err > CONVERTER_STDERR_LIMIT => {
+                stop_converter(&mut child);
+                return Err(AppError::new(
+                    "DOCUMENT_OUTPUT_TOO_LARGE",
+                    "文書変換の出力が上限を超えています。資料を分割してください。",
+                    4,
+                ));
+            }
+            Err(_) => {
+                stop_converter(&mut child);
+                return Err(file_read_error());
+            }
+            _ => {}
+        }
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Err(_) => {
+                stop_converter(&mut child);
+                return Err(converter_output_error());
+            }
+            Ok(None) => {}
+        }
+        if started.elapsed() >= timeout {
+            stop_converter(&mut child);
+            return Err(AppError::new(
+                "DOCUMENT_TIMEOUT",
+                "文書変換が60秒の制限時間を超えました。資料を分割してください。",
+                4,
+            ));
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    stdout
+        .seek(SeekFrom::Start(0))
+        .map_err(|_| file_read_error())?;
+    stderr
+        .seek(SeekFrom::Start(0))
+        .map_err(|_| file_read_error())?;
+    let mut out = Vec::new();
+    let mut err = Vec::new();
+    stdout
+        .take(CONVERTER_STDOUT_LIMIT + 1)
+        .read_to_end(&mut out)
+        .map_err(|_| file_read_error())?;
+    stderr
+        .take(CONVERTER_STDERR_LIMIT + 1)
+        .read_to_end(&mut err)
+        .map_err(|_| file_read_error())?;
+    if out.len() as u64 > CONVERTER_STDOUT_LIMIT || err.len() as u64 > CONVERTER_STDERR_LIMIT {
+        return Err(AppError::new(
+            "DOCUMENT_OUTPUT_TOO_LARGE",
+            "文書変換の出力が上限を超えています。資料を分割してください。",
+            4,
+        ));
+    }
+    parse_converter_output(status.success(), status.code(), &out, &err)
+}
+
+/// Read UTF-8 locally; use an explicitly available Python converter for documents.
+pub fn read_document(path: &Path) -> Result<Value> {
+    let path = absolute_path(path)?;
+    let metadata = fs::symlink_metadata(&path).map_err(|_| {
+        AppError::new(
+            "INVALID_FILE",
+            "通常のローカルファイルを指定してください。",
+            4,
+        )
+    })?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err(AppError::new(
+            "INVALID_FILE",
+            "通常のローカルファイルを指定してください。",
+            4,
+        ));
+    }
+    if metadata.len() > MAX_FILE_BYTES as u64 {
+        return Err(AppError::new(
+            "FILE_TOO_LARGE",
+            "読み取るファイルが25 MiBの上限を超えています。",
+            4,
+        ));
+    }
+    let suffix = path
+        .extension()
+        .and_then(OsStr::to_str)
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    if ["zip", "tar", "gz", "bz2", "xz", "7z", "rar"].contains(&suffix.as_str()) {
+        return Err(AppError::new(
+            "UNSUPPORTED_FORMAT",
+            "アーカイブの自動展開には対応していません。必要な文書を個別に指定してください。",
+            4,
+        ));
+    }
+    if [
+        "txt", "text", "md", "json", "csv", "tsv", "log", "yaml", "yml",
+    ]
+    .contains(&suffix.as_str())
+    {
+        let file = storage::open_read(&path)?;
+        let metadata = file.metadata().map_err(|_| file_read_error())?;
+        if !metadata.is_file() {
+            return Err(AppError::new(
+                "INVALID_FILE",
+                "通常のローカルファイルを指定してください。",
+                4,
+            ));
+        }
+        let mut bytes = Vec::new();
+        file.take(MAX_FILE_BYTES as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|_| file_read_error())?;
+        if bytes.len() > MAX_FILE_BYTES {
+            return Err(AppError::new(
+                "FILE_TOO_LARGE",
+                "読み取るファイルが25 MiBの上限を超えています。",
+                4,
+            ));
+        }
+        let body = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&bytes);
+        let text = std::str::from_utf8(body).map_err(|_| {
+            AppError::new(
+                "UNSUPPORTED_ENCODING",
+                "テキストファイルはUTF-8で指定してください。",
+                4,
+            )
+        })?;
+        // Match Python's text reader, which uses universal newline handling.
+        let content = if text.contains('\r') {
+            Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n"))
+        } else {
+            Cow::Borrowed(text)
+        };
+        let mut result = json!({
+            "path": path.to_string_lossy(), "name": path.file_name().unwrap_or_default().to_string_lossy(),
+            "size_bytes": bytes.len(), "mime_type": mime_guess::from_path(&path).first_or_octet_stream().to_string(),
+            "content": content, "format": "text", "extraction_method": "utf-8",
+        });
+        if content.trim().is_empty() {
+            result["warnings"] =
+                json!(["テキストを抽出できませんでした。画像の文書では別途OCRが必要です。"]);
+        }
+        return Ok(result);
+    }
+    if [
+        "pdf", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "html", "htm", "xml", "rtf",
+    ]
+    .contains(&suffix.as_str())
+    {
+        let python = std::env::var_os("JGRANTS_PYTHON").unwrap_or_else(|| {
+            if cfg!(windows) {
+                "python".into()
+            } else {
+                "python3".into()
+            }
+        });
+        return python_read_with(&path, &python, CONVERTER_TIMEOUT);
+    }
+    Err(AppError::new(
+        "UNSUPPORTED_FORMAT",
+        "このファイル形式の読み取りには対応していません。",
+        4,
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn physical_tempdir() -> tempfile::TempDir {
+        // macOS commonly exposes its temp root through /var -> /private/var.
+        // Resolve fixture ancestors before creating the directory; production
+        // saves must continue to reject every symlink in their output path.
+        // Windows canonical paths may use a verbatim disk/UNC prefix, which
+        // the portable storage implementation preserves.
+        let root = fs::canonicalize(std::env::temp_dir()).unwrap();
+        tempfile::tempdir_in(root).unwrap()
+    }
+
+    fn attached(name: &str, data: &[u8]) -> Value {
+        json!({"name": name, "data": STANDARD.encode(data)})
+    }
+
+    #[test]
+    fn metadata_accepts_object_array_and_null_without_payloads() {
+        let detail = json!({"application_guidelines": attached("要領.pdf", b"sample"), "outline_of_grant": [attached("one.txt", b"1"), attached("two.txt", b"2")], "application_form": null});
+        let result = attachment_metadata(&detail).unwrap();
+        assert_eq!(result.as_array().unwrap().len(), 3);
+        assert_eq!(result[0]["index"], 1);
+        assert_eq!(result[2]["index"], 2);
+        assert_eq!(result[0]["available"], true);
+        assert!(!result.to_string().contains("c2FtcGxl"));
+        assert_eq!(attachment_metadata(&json!({})).unwrap(), json!([]));
+    }
+
+    #[test]
+    fn malformed_attachment_fields_are_errors() {
+        for value in [
+            json!("encoded"),
+            json!(1),
+            json!([null]),
+            json!(["encoded"]),
+        ] {
+            let error = attachment_metadata(&json!({"application_guidelines": value})).unwrap_err();
+            assert_eq!(error.code, "INVALID_ATTACHMENT");
+        }
+    }
+
+    #[test]
+    fn strips_payload_keys_without_mutating_workflows() {
+        let detail = json!({"workflow": [{"id": "round", "target_area_search": "東京都"}], "application_guidelines": attached("one.pdf", b"secret"), "application_form": [{"file_name":"form.txt", "file_data":"secret", "nested":{"base64":"secret"}}]});
+        let result = strip_attachment_data(&detail);
+        assert_eq!(result["workflow"], detail["workflow"]);
+        assert_eq!(result["application_guidelines"], json!({"name":"one.pdf"}));
+        assert_eq!(
+            result["application_form"],
+            json!([{"file_name":"form.txt", "nested":{}}])
+        );
+        assert!(detail["application_guidelines"].get("data").is_some());
+    }
+
+    #[test]
+    fn save_preserves_bytes_and_hash_and_does_not_create_server() {
+        let temp = physical_tempdir();
+        let output = temp.path().join("new").join("files");
+        let result = save_attachments(
+            &json!({"application_guidelines": attached("公募要領.txt", b"sample")}),
+            &output,
+            false,
+        )
+        .unwrap();
+        let path = PathBuf::from(result[0]["path"].as_str().unwrap());
+        assert_eq!(fs::read(path).unwrap(), b"sample");
+        assert_eq!(result[0]["name"], "公募要領.txt");
+        assert_eq!(result[0]["size_bytes"], 6);
+        assert_eq!(
+            result[0]["sha256"],
+            format!("{:x}", Sha256::digest(b"sample"))
+        );
+        assert_eq!(fs::read_dir(output).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn no_attachments_does_not_create_directory() {
+        let temp = physical_tempdir();
+        let output = temp.path().join("absent");
+        assert!(save_attachments(&json!({}), &output, false)
+            .unwrap()
+            .is_empty());
+        assert!(!output.exists());
+    }
+
+    #[test]
+    fn unsafe_and_reserved_names_become_portable_leaf_names() {
+        for name in [
+            "../../outside.pdf",
+            "..\\..\\outside.pdf",
+            "/tmp/outside.pdf",
+            "C:\\outside.pdf",
+            "NUL",
+            "CON.txt",
+            ".",
+            "\0\nfile.pdf",
+        ] {
+            let safe = safe_filename(name, "fallback.bin");
+            assert!(!safe
+                .chars()
+                .any(|character| "<>:\"/\\|?*\0\n".contains(character)));
+            assert!(![".", "..", "NUL", "CON.txt"].contains(&safe.as_str()));
+            assert_eq!(Path::new(&safe).components().count(), 1);
+        }
+    }
+
+    #[test]
+    fn names_are_normalized_bounded_and_casefolded() {
+        let long = format!("{}.pdf", "長".repeat(150));
+        let detail = json!({"application_guidelines": [attached(&long, b"1"), attached(&long, b"2"), attached("Straße.txt", b"3"), attached("STRASSE.txt", b"4"), attached("e\u{301}.txt", b"5"), attached("é.txt", b"6")]});
+        let plan = prepare(&detail, 100, 100).unwrap();
+        assert!(plan.iter().all(|item| item.name.len() < 255));
+        assert!(plan[1].name.ends_with("_2.pdf"));
+        assert_eq!(plan[3].name, "STRASSE_2.txt");
+        assert_eq!(plan[4].name, "é.txt");
+        assert_eq!(plan[5].name, "é_2.txt");
+    }
+
+    #[test]
+    fn all_payloads_are_validated_before_creating_output() {
+        let temp = physical_tempdir();
+        let output = temp.path().join("absent");
+        for invalid in [
+            json!("not-base64!"),
+            json!(""),
+            Value::Null,
+            json!(1),
+            json!("あいう"),
+        ] {
+            let detail = json!({"application_guidelines": [attached("good.txt", b"good"), {"name":"bad.txt", "data":invalid}]});
+            assert!(save_attachments(&detail, &output, false).is_err());
+            assert!(!output.exists());
+        }
+    }
+
+    #[test]
+    fn wrapped_base64_and_limits_are_checked() {
+        let detail =
+            json!({"application_guidelines":{"name":"wrapped.txt", "data":"Y W\nJ\rj\tZA=="}});
+        assert_eq!(prepare(&detail, 4, 4).unwrap()[0].bytes, b"abcd");
+        assert_eq!(
+            prepare(&detail, 3, 4).unwrap_err().code,
+            "ATTACHMENT_TOO_LARGE"
+        );
+        let detail = json!({"application_guidelines":[attached("a", b"12"), attached("b", b"34")]});
+        assert_eq!(
+            prepare(&detail, 2, 3).unwrap_err().code,
+            "ATTACHMENTS_TOO_LARGE"
+        );
+    }
+
+    #[test]
+    fn existing_files_require_explicit_overwrite() {
+        let temp = physical_tempdir();
+        fs::write(temp.path().join("doc.txt"), b"keep").unwrap();
+        let detail = json!({"application_guidelines":attached("doc.txt", b"new")});
+        assert_eq!(
+            save_attachments(&detail, temp.path(), false)
+                .unwrap_err()
+                .code,
+            "FILE_EXISTS"
+        );
+        assert_eq!(fs::read(temp.path().join("doc.txt")).unwrap(), b"keep");
+        save_attachments(&detail, temp.path(), true).unwrap();
+        assert_eq!(fs::read(temp.path().join("doc.txt")).unwrap(), b"new");
+    }
+
+    #[test]
+    fn later_existing_target_prevents_earlier_save() {
+        let temp = physical_tempdir();
+        fs::write(temp.path().join("existing.txt"), b"keep").unwrap();
+        let detail = json!({"application_guidelines":[attached("new.txt", b"new"), attached("existing.txt", b"changed")]});
+        assert_eq!(
+            save_attachments(&detail, temp.path(), false)
+                .unwrap_err()
+                .code,
+            "FILE_EXISTS"
+        );
+        assert!(!temp.path().join("new.txt").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlink_ancestors_and_targets_are_rejected() {
+        use std::os::unix::fs::symlink;
+        let temp = physical_tempdir();
+        let outside = temp.path().join("outside");
+        fs::create_dir(&outside).unwrap();
+        let alias = temp.path().join("alias");
+        symlink(&outside, &alias).unwrap();
+        let detail = json!({"application_guidelines":attached("doc.txt", b"new")});
+        assert!(save_attachments(&detail, &alias.join("files"), false).is_err());
+        assert!(fs::read_dir(&outside).unwrap().next().is_none());
+        fs::write(outside.join("keep.txt"), b"keep").unwrap();
+        symlink(outside.join("keep.txt"), temp.path().join("doc.txt")).unwrap();
+        for overwrite in [false, true] {
+            assert!(save_attachments(&detail, temp.path(), overwrite).is_err());
+        }
+        assert_eq!(fs::read(outside.join("keep.txt")).unwrap(), b"keep");
+    }
+
+    #[test]
+    fn no_clobber_publication_is_safe_after_preflight() {
+        let temp = physical_tempdir();
+        let directory = storage::Directory::open(temp.path()).unwrap();
+        directory.check_target("race.txt", false).unwrap();
+        fs::write(temp.path().join("race.txt"), b"raced").unwrap();
+        assert_eq!(
+            directory
+                .publish("race.txt", b"new", false)
+                .unwrap_err()
+                .code,
+            "FILE_EXISTS"
+        );
+        assert_eq!(fs::read(temp.path().join("race.txt")).unwrap(), b"raced");
+        assert_eq!(fs::read_dir(temp.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn overwrite_replaces_link_instead_of_modifying_shared_inode() {
+        let temp = physical_tempdir();
+        let original = temp.path().join("original.txt");
+        fs::write(&original, b"keep").unwrap();
+        fs::hard_link(&original, temp.path().join("doc.txt")).unwrap();
+        save_attachments(
+            &json!({"application_guidelines":attached("doc.txt", b"new")}),
+            temp.path(),
+            true,
+        )
+        .unwrap();
+        assert_eq!(fs::read(&original).unwrap(), b"keep");
+        assert_eq!(fs::read(temp.path().join("doc.txt")).unwrap(), b"new");
+    }
+
+    #[test]
+    fn utf8_bom_is_read_natively_and_invalid_encoding_is_an_error() {
+        let temp = physical_tempdir();
+        let path = temp.path().join("文書.txt");
+        fs::write(&path, "\u{feff}補助金の案内").unwrap();
+        let result = read_document(&path).unwrap();
+        assert_eq!(result["content"], "補助金の案内");
+        assert_eq!(result["extraction_method"], "utf-8");
+        fs::write(&path, b"first\r\nsecond\rthird").unwrap();
+        assert_eq!(
+            read_document(&path).unwrap()["content"],
+            "first\nsecond\nthird"
+        );
+        fs::write(&path, [0xff, 0xff]).unwrap();
+        assert_eq!(
+            read_document(&path).unwrap_err().code,
+            "UNSUPPORTED_ENCODING"
+        );
+    }
+
+    #[test]
+    fn archives_are_not_delegated_or_extracted() {
+        let temp = physical_tempdir();
+        let path = temp.path().join("archive.zip");
+        fs::write(&path, b"PK\x03\x04").unwrap();
+        assert_eq!(read_document(&path).unwrap_err().code, "UNSUPPORTED_FORMAT");
+    }
+
+    #[test]
+    fn converter_success_and_errors_have_bounded_structured_contract() {
+        let valid =
+            br#"{"schema_version":"1.0","content":"text","extraction_method":"pdfplumber"}"#;
+        let result = parse_converter_output(true, Some(0), valid, b"").unwrap();
+        assert_eq!(result["content"], "text");
+        assert!(result.get("schema_version").is_none());
+        let error =
+            br#"{"error":{"code":"MISSING_DEPENDENCY","message":"install pdf","retryable":false}}"#;
+        assert_eq!(
+            parse_converter_output(false, Some(5), b"", error)
+                .unwrap_err()
+                .exit_code,
+            5
+        );
+        assert_eq!(
+            parse_converter_output(false, Some(1), b"", b"No module named jgrants_mcp_server")
+                .unwrap_err()
+                .code,
+            "MISSING_DEPENDENCY"
+        );
+        assert_eq!(
+            parse_converter_output(true, Some(0), b"not JSON", b"")
+                .unwrap_err()
+                .code,
+            "DOCUMENT_READ_ERROR"
+        );
+    }
+
+    #[test]
+    fn converter_uses_installed_package_and_ignores_project_and_pythonpath() {
+        // Python is optional for the standalone Rust commands. When available,
+        // exercise the actual interpreter without installing any dependencies.
+        let candidates = if cfg!(windows) {
+            ["python", "python3"]
+        } else {
+            ["python3", "python"]
+        };
+        let python = candidates.iter().find_map(|candidate| {
+            let output = Command::new(candidate)
+                .args([
+                    "-I",
+                    "-X",
+                    "utf8",
+                    "-c",
+                    "import sys; print(sys.executable)",
+                ])
+                .output()
+                .ok()?;
+            if !output.status.success() {
+                return None;
+            }
+            let executable = std::str::from_utf8(&output.stdout).ok()?.trim();
+            (!executable.is_empty()).then(|| PathBuf::from(executable))
+        });
+        let Some(python) = python else {
+            eprintln!("skipping optional converter isolation test: Python is unavailable");
+            return;
+        };
+
+        let temp = physical_tempdir();
+        let environment = temp.path().join("venv");
+        let created = Command::new(python)
+            .args(["-I", "-X", "utf8", "-m", "venv", "--without-pip"])
+            .arg(&environment)
+            .output()
+            .unwrap();
+        assert!(
+            created.status.success(),
+            "venv fixture failed: {}",
+            String::from_utf8_lossy(&created.stderr)
+        );
+        let interpreter = environment.join(if cfg!(windows) {
+            "Scripts/python.exe"
+        } else {
+            "bin/python"
+        });
+        let location = Command::new(&interpreter)
+            .args([
+                "-I",
+                "-X",
+                "utf8",
+                "-c",
+                "import sysconfig; print(sysconfig.get_path('purelib'))",
+            ])
+            .output()
+            .unwrap();
+        assert!(location.status.success());
+        let site_packages = PathBuf::from(std::str::from_utf8(&location.stdout).unwrap().trim());
+        let installed = site_packages.join("jgrants_mcp_server");
+        fs::create_dir_all(&installed).unwrap();
+        fs::write(installed.join("__init__.py"), "").unwrap();
+        fs::write(
+            installed.join("cli.py"),
+            r#"import json
+import sys
+assert sys.argv[1] == "read"
+print(json.dumps({
+    "schema_version": "1.0",
+    "content": "補助金の文書",
+    "extraction_method": "isolated-fixture",
+    "path": sys.argv[2],
+    "isolated": sys.flags.isolated,
+    "utf8_mode": sys.flags.utf8_mode,
+    "user_site_disabled": sys.flags.no_user_site,
+}, ensure_ascii=False))
+"#,
+        )
+        .unwrap();
+
+        let project = temp.path().join("untrusted-project");
+        let injected = temp.path().join("untrusted-pythonpath");
+        for root in [&project, &injected] {
+            let shadow = root.join("jgrants_mcp_server");
+            fs::create_dir_all(&shadow).unwrap();
+            fs::write(
+                shadow.join("__init__.py"),
+                r#"from pathlib import Path
+Path(__file__).parent.parent.joinpath("shadow-package-ran").write_text("ran", encoding="utf-8")
+raise RuntimeError("untrusted package was imported")
+"#,
+            )
+            .unwrap();
+            fs::write(shadow.join("cli.py"), "").unwrap();
+        }
+        fs::write(
+            injected.join("sitecustomize.py"),
+            r#"from pathlib import Path
+Path(__file__).with_name("shadow-startup-ran").write_text("ran", encoding="utf-8")
+"#,
+        )
+        .unwrap();
+        let document = temp.path().join("文書.pdf");
+        fs::write(&document, b"fixture").unwrap();
+
+        // Prove the fixture would execute attacker-controlled modules with the
+        // old invocation. The only payload writes markers inside this tempdir.
+        let unisolated = Command::new(&interpreter)
+            .args(["-X", "utf8", "-m", "jgrants_mcp_server.cli", "read"])
+            .arg(&document)
+            .current_dir(&project)
+            .env("PYTHONPATH", &injected)
+            .env_remove("PYTHONHOME")
+            .env_remove("PYTHONSAFEPATH")
+            .output()
+            .unwrap();
+        assert!(!unisolated.status.success());
+        assert!(project.join("shadow-package-ran").exists());
+        assert!(injected.join("shadow-startup-ran").exists());
+        fs::remove_file(project.join("shadow-package-ran")).unwrap();
+        fs::remove_file(injected.join("shadow-startup-ran")).unwrap();
+
+        let isolated = python_converter_command(&document, interpreter.as_os_str())
+            .current_dir(&project)
+            .env("PYTHONPATH", &injected)
+            .env("PYTHONHOME", &injected)
+            .env("PYTHONUTF8", "0")
+            .env("PYTHONIOENCODING", "ascii")
+            .output()
+            .unwrap();
+        assert!(
+            isolated.status.success(),
+            "isolated converter failed: {}",
+            String::from_utf8_lossy(&isolated.stderr)
+        );
+        let result = parse_converter_output(
+            isolated.status.success(),
+            isolated.status.code(),
+            &isolated.stdout,
+            &isolated.stderr,
+        )
+        .unwrap();
+        assert_eq!(result["content"], "補助金の文書");
+        assert_eq!(result["extraction_method"], "isolated-fixture");
+        assert_eq!(result["path"], document.to_string_lossy().as_ref());
+        assert_eq!(result["isolated"], 1);
+        assert_eq!(result["utf8_mode"], 1);
+        assert_eq!(result["user_site_disabled"], 1);
+        assert!(result.get("schema_version").is_none());
+        assert!(!project.join("shadow-package-ran").exists());
+        assert!(!injected.join("shadow-package-ran").exists());
+        assert!(!injected.join("shadow-startup-ran").exists());
+    }
+
+    #[test]
+    fn missing_converter_program_is_an_actionable_dependency_error() {
+        let temp = physical_tempdir();
+        let error = python_read_with(
+            &temp.path().join("doc.pdf"),
+            temp.path().join("nonexistent-python").as_os_str(),
+            Duration::from_secs(1),
+        )
+        .unwrap_err();
+        assert_eq!(error.code, "MISSING_DEPENDENCY");
+        assert_eq!(error.exit_code, 5);
+    }
+}

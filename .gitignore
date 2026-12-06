@@ -13,3 +13,4 @@ jgrants_files/
 tmp/
 .env
 *.log
+/target/

@@ -7,8 +7,10 @@ description: Jグランツの補助金候補を検索し、対象地域・業種
 
 ## 実行環境
 
-`jgrants` コマンドを使う。シェル実行、Python 3.11以上、
+`jgrants` コマンドを使う。シェル実行と
 `https://api.jgrants-portal.go.jp` へのHTTPS通信が必要。
+推奨はRust版CLI。検索・詳細・添付保存・UTF-8読取はPythonなしで動く。
+Python互換版やPDF／Officeの追加変換機能を使う場合はPython 3.11以上も必要。
 MCPサーバー、待受ポート、APIキーは不要。
 
 最初に `jgrants --version` と必要なサブコマンドの `--help` を確認する。
@@ -32,7 +34,8 @@ MCPサーバー、待受ポート、APIキーは不要。
    異なる募集回の条件を混ぜない。nullや不明日時を「全国」「受付中」と解釈しない。
 5. 必要な候補だけ `jgrants files "補助金ID" --output ./jgrants-files --json` で保存し、
    戻り値 `files[].path` を `jgrants read "保存先" --text` で読む。
-   既存ファイルは既定で上書きしない。PDFはpdf追加依存、Office文書はdocuments追加依存が必要。
+   既存ファイルは既定で上書きしない。PDF／OfficeはREADMEの追加変換環境が必要。
+   Rust版では`JGRANTS_PYTHON`でその環境のPythonを指定できる。必要な依存を無断で追加しない。
    変換できない資料は未確認と記録する。画像だけのPDFを文字がない公募要領と判断しない。
 6. 制度名、対象条件、募集回、締切、補助額・率、根拠、未確認事項を整理する。
 

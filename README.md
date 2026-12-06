@@ -1,67 +1,89 @@
 # Jグランツ — CLI for Agents + Agent Skills
 
-**MCPサーバーを起動せず、Jグランツの公開APIを直接使うCLIです。**
-Codex、Claude Code、シェルを使えるエージェントから、補助金の検索・詳細取得・公募要領の保存を行えます。
+**Rust製のCLIでJグランツ公開APIを直接使い、Agent Skillsで調査手順を再利用するプロジェクトです。**
+Codex、Claude Code、シェルを使えるエージェントのコンピューターで動きます。
+MCPサーバー・待受ポート・APIキーは不要です。
 
-- **CLI for Agents:** エージェントがコマンドを実行しやすいJSON出力、明確な終了コード、`--help`を備えたCLI。必要な処理を1回実行して終了します。
-- **Agent Skills:** いつ検索を広げるか、どの募集回を確認するか、資料をどう読むか、出典と未確認事項をどう示すかを教える再利用可能な手順です。
+- **CLI for Agents:** JSON出力、明確な終了コード、`--help`を備え、必要な処理を1回実行して終了します。
+- **Agent Skills:** 検索を広げる手順、募集回・公募要領の確認、出典と未確認事項の示し方を教えます。
 
-Skillが調査の進め方を伝え、CLIがAPI通信とファイル処理を実行します。エージェントのコンピューターに導入して使います。
-
-[デジタル庁の jgrants-mcp-server](https://github.com/digital-go-jp/jgrants-mcp-server) を元にしたコミュニティ版です。デジタル庁の公式CLIではありません。
-元のMITライセンスと著作権表示を保持しています。APIから取得する情報・添付資料には別途公式の利用条件が適用されます。
+[digital-go-jp/jgrants-mcp-server](https://github.com/digital-go-jp/jgrants-mcp-server) を元にしたコミュニティ版です。
+デジタル庁の公式CLIではありません。元のMITライセンスと著作権表示を保持しています。
+APIから取得する情報・添付資料には別途公式の利用条件が適用されます。
 
 ## できること
 
-| コマンド | 処理 |
-| --- | --- |
-| `jgrants search` | キーワード・地域・業種・利用目的・従業員数・制度名で検索 |
-| `jgrants detail ID` | 詳細v2と募集回ごとの条件を取得。v1も明示指定可能 |
-| `jgrants files ID` | 公募要領・交付要綱・申請様式を保存し、サイズとSHA-256を返す |
-| `jgrants read PATH` | 保存した資料を読む。PDF・Office変換は追加依存で利用 |
+| コマンド | 処理 | Rust版の実行時依存 |
+| --- | --- | --- |
+| `jgrants search` | キーワード・地域・業種・利用目的・従業員数・制度名で検索 | Python不要 |
+| `jgrants detail ID` | 詳細v2と募集回を取得。v1も明示指定可能 | Python不要 |
+| `jgrants files ID` | 資料を保存し、サイズとSHA-256を返す | Python不要 |
+| `jgrants read PATH` | UTF-8テキストを読む | Python不要 |
+| `jgrants read PATH`（PDF・Office） | 既存の文書変換機能を必要時だけ呼び出す | 任意のPython変換環境 |
 
-基本CLIの実行時依存はHTTPX（SOCKSプロキシ対応を含む）だけです。FastMCP・Webサーバー・文書変換ライブラリは読み込みません。
-コマンドは1回処理して終了します。公開APIの利用にAPIキーは不要ですが、実行環境からのHTTPS通信は必要です。
+Rust CLI本体は単一の実行ファイルです。標準のTLS証明書・ネットワーク設定を使い、HTTPS通信が必要です。
+Rustへの移植は、起動・ローカル処理・メモリ・配布を改善するためのものです。
+外部API自体の応答速度は変えられません。比較条件と実測結果は [性能検証](docs/PERFORMANCE.md) を参照してください。
+
+同じLinux環境で各30回測った中央値は、`--help`がPython版72.90 msからRust版1.55 ms、
+ローカルの合成APIで1,000件を取得・JSON出力する処理が116.13 msから13.67 msでした。
+OSのキャッシュが温まった新規プロセスでの比較であり、本番APIの速度やMCPとの速度差を示すものではありません。
 
 ## 導入
 
-Python **3.11以上**が必要です。このフォークをcloneしたディレクトリで実行してください。
-PyPIへの公開はしていません。出所を確認せず、同名のPyPIパッケージをインストールしないでください。
+### ソースからRust版を入れる
+
+[Rust公式のrustup](https://rust-lang.org/tools/install/)を導入した環境で実行します。
+使用するツールチェーンは`rust-toolchain.toml`で固定しています。初回はコンパイルが必要です。
 
 ```bash
 git clone https://github.com/dj-thank/jgrants-cli.git
 cd jgrants-cli
-```
-
-### uvでCLIをインストール
-
-```bash
-uv tool install .
+cargo install --locked --path crates/jgrants-cli
 jgrants --version
 jgrants --help
 ```
 
-PDFを読みたい場合は、代わりに追加依存を含めます。
+`jgrants --version`が`jgrants 0.3.0 (Rust)`を返すことを確認してください。
+以前のPython版も導入済みの場合は、PATHで先に見つかる方が使われます。
+Rustの標準インストール先は`~/.cargo/bin`（Windowsでは`%USERPROFILE%\.cargo\bin`）です。
+
+### ビルド済みの実行ファイル
+
+[GitHub Actions](https://github.com/dj-thank/jgrants-cli/actions)の**Rust CLI**ワークフローは、
+Linux・macOS・Windows向けの実行ファイルをビルド成果物として保存します。
+成功した実行から、自分のOS・CPUに合う`jgrants-OS-ARCH`を選んでダウンロードし、展開してPATHに置きます。
+Linux・macOSでは展開後に`chmod +x ./jgrants`で実行権限を付けてください。
+成果物を取得する際はGitHubへのログインが必要な場合があります。実行時にRustやPythonのインストールは不要です。
+macOS等のOS側の実行許可・署名確認は利用環境に従ってください。
+
+crates.io・PyPIへの公開はしていません。既存のPython版を使う場合は [Python互換CLIの手順](docs/PYTHON.md) を参照してください。
+
+### PDF・Officeの追加変換環境（必要な場合だけ）
+
+検索や添付保存だけなら、この設定は不要です。上の手順でリポジトリをcloneし、そのルートで実行してください。
+Python 3.11以上の別環境へ変換機能を入れます。
 
 ```bash
-uv tool install '.[pdf]' --force
+python3 -m venv .venv-docs
+.venv-docs/bin/python -m pip install '.[documents]'
+export JGRANTS_PYTHON="$PWD/.venv-docs/bin/python"
+jgrants read ./jgrants-files/補助金ID/公募要領.pdf --text
 ```
 
-Word・Excel・PowerPoint等も変換する場合は `'.[documents]'` を指定します。
-DOCX・XLSX・PPTXなど、変換ライブラリが対応する形式が対象です。旧式のDOC・PPT等は変換できない場合があります。
+PDFだけなら`'.[pdf]'`を指定できます。Windows PowerShellでは次のように設定します。
+
+```powershell
+python -m venv .venv-docs
+.venv-docs\Scripts\python.exe -m pip install '.[documents]'
+$env:JGRANTS_PYTHON = (Resolve-Path .venv-docs\Scripts\python.exe).Path
+```
+
+Rust版は文書変換時だけ指定したPythonを分離モードで起動し、shellを経由しません。
+作業ディレクトリや`PYTHONPATH`による別モジュールの読込を避けるため、変換機能はそのPython環境へインストールしてください。自動的な依存の追加はしません。
+変換処理には60秒、出力には本文32 MiB・エラー256 KiBの上限を設けています。
+DOCX・XLSX・PPTXなど変換ライブラリの対応形式が対象で、旧式のDOC・PPT等は変換できない場合があります。
 OCRは実装していません。画像だけのPDFや変換に失敗した資料は未確認として扱います。
-
-### pipで作業環境へ入れる
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-jgrants --help
-```
-
-Windowsの有効化コマンドは `.venv\Scripts\Activate.ps1` です。
-このリポジトリでは `requirements.txt` も基本CLIのみを導入します。
 
 ## 基本の使い方
 
@@ -122,12 +144,13 @@ jgrants read "<files[].pathで返された保存先>" --text
 ## Codex・Claude Code・その他のエージェント
 
 このSkillによる検索手順を使う場合は、**CLI本体とSkillを導入します。** CLIは単体でも利用できます。
-Skillは通信権限やPythonを用意するものではありません。
+SkillはCLI本体やネットワーク権限を用意するものではありません。
 
 このリポジトリ内では `.agents/skills/jgrants` と `.claude/skills/jgrants` が共通の
 [Skill](skills/jgrants/SKILL.md) を参照します。リポジトリでエージェントを起動し、CLIをPATHに通してください。
 
-ほかの作業でも使う場合は、次のいずれかを実行します。既存のSkillは上書きしません。
+ほかの作業でも使う場合は、`skills/jgrants`フォルダーを下表の配置先へコピーします。
+Pythonがある環境では、次の配置スクリプトも使えます。既存のSkillは上書きしません。
 
 ```bash
 python scripts/install_skill.py --agent codex --scope user
@@ -150,6 +173,7 @@ Muse・Dotsの個別環境への自動登録や、ローカルSkillのクラウ�
 成功結果は **stdoutにJSON**、失敗は **stderrにJSON** を出し、非ゼロで終了します。
 `--help` と `--version` は人が読むテキストです。JSON結果には `schema_version: "1.0"` を付けます。
 API取得コマンドには出典・取得日時を、検索結果には検索条件も付けます。`read --text` は本文だけを出力します。
+Rust版とPython互換版は同じコマンドとJSON schema 1.0を使います。
 
 | 終了コード | 意味 |
 | --- | --- |
@@ -168,7 +192,8 @@ jgrants --timeout 20 --retries 1 search --keyword "研究開発" --json
 
 一時的な通信障害とHTTP 429/502/503/504のみ再試行します。既定2回の追加試行、最初の通信を含め最大3回です。
 Retry-Afterが5秒を超える場合は指定より早く再送せず、再試行可能なエラーを返します。
-通常のHTTP(S)/SOCKSプロキシ環境設定とTLS証明書検証を尊重します。
+通常のHTTP(S)/SOCKS5プロキシ環境設定、`NO_PROXY`、TLS証明書検証を尊重します。
+`SSL_CERT_FILE`・`SSL_CERT_DIR`も扱い、不正な設定値や資格情報をエラーへ露出しません。
 
 `JGRANTS_API_BASE_URL` または `--base-url` でAPIルートを明示変更できます。既定値は
 `https://api.jgrants-portal.go.jp/exp` です。テスト用以外では公式URLを使ってください。
@@ -179,12 +204,14 @@ Retry-Afterが5秒を超える場合は指定より早く再送せず、再試�
 ## 任意のMCP互換入口
 
 MCPを利用する既存クライアント向けに5ツール・プロンプト・リソースを残しています。
-共通処理を使いますが、基本CLIにはMCP依存は不要です。
+MCPアダプターはPython版に残しています。Rust CLIはMCPアダプターを起動・経由しません。
 
 ```bash
 python -m pip install -e '.[mcp]'
 python -m jgrants_mcp_server.core --transport stdio
 ```
+
+MCPでもPDFやOffice資料を読む場合は、`'.[mcp,pdf]'`または`'.[mcp,documents]'`を導入します。
 
 HTTP方式は次のとおりです。
 
@@ -201,26 +228,38 @@ MCPの受付状態には正確性のため「受付開始前」「不明」が�
 ## 開発・検証
 
 ```bash
-uv venv
-uv pip install -e '.[dev]'
-uv run pytest -q
-uv run ruff check .
-uv run python -m build
+cargo fmt --all -- --check
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+cargo build --release --locked
 ```
 
-自動テストはMockTransportとローカルの合成APIを使い、公的APIへ大量アクセスしません。
-MCPテストはmcp追加依存がある場合のみ実行し、外部HTTPサーバー統合試験は
-`MCP_SERVER_URL` を明示した場合だけ実行します。
+Python版との互換性はローカルの合成APIで確認します。以下はLinux・macOS向けです。
 
-[検証記録](docs/VALIDATION.md) では実行済みの結果と未検証の環境を分けています。
-[API調査](docs/API.md) には公式APIへの少数の実通信結果を記録しています。
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+JGRANTS_RUST_BIN=target/release/jgrants .venv/bin/python -m pytest tests_rust -q
+.venv/bin/python scripts/benchmark_cli.py --samples 30 --include-read --output benchmark-results.json
+```
+
+通常の自動テストとベンチマークは政府APIへ通信しません。
+ベンチマークはreleaseビルドと基本依存だけのPython版を使い、起動時間、ローカルAPIの取得・整形、
+人工的なAPI待ち時間、UTF-8読取、別試行のメモリ使用量を記録します。
+
+保存はUnixでディレクトリFDを固定し、symlinkと同名ファイルの競合を検査します。
+Windowsにもsymlink/reparse point検査と原子的な保存がありますが、祖先ディレクトリの同時差し替えへの耐性はUnixと同じではありません。
+
+[Python版の検証記録](docs/VALIDATION.md)、[Rust版の性能・互換性検証](docs/PERFORMANCE.md)、
+[API調査](docs/API.md)で、確認した範囲と未確認事項を分けています。
 
 ## 調査と設計
 
 - [設計と公式ドキュメントの調査](docs/RESEARCH.md)
 - [API v1/v2・利用条件・実通信の確認](docs/API.md)
 - [Agent Skill](skills/jgrants/SKILL.md)
-- [検証結果と限界](docs/VALIDATION.md)
+- [Python版の検証結果と限界](docs/VALIDATION.md)
+- [Rust版の性能・互換性検証](docs/PERFORMANCE.md)
 - [MIT License](LICENSE)
 
 元の実装を保持した基準コミットは `a3bd8d62076f83d897bd2d6ad8990d568637fc66` です。
