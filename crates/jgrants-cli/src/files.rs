@@ -1294,7 +1294,8 @@ mod tests {
         let path = temp
             .path()
             .join(std::ffi::OsString::from_vec(b"invalid-\xff.txt".to_vec()));
-        fs::write(&path, b"text").unwrap();
+        // Validate before touching the filesystem: macOS filesystems may
+        // reject this name themselves, while Linux permits creating it.
         let error = read_document(&path).unwrap_err();
         assert_eq!(error.code, "INVALID_ARGUMENT");
         assert_eq!(error.exit_code, 2);
