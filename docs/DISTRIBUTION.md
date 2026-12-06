@@ -41,7 +41,8 @@ macOS Apple SiliconとLinux x86_64が対象です。導入時にソースをコ�
 
 リリース直後の生成formulaは、同じReleaseの`jgrants.rb` assetにも保存します。
 CIはそのassetを一時tapへ入れ、実際の公開URLからインストールして`brew test`を実行します。
-検証済みformulaをリポジトリの`Formula/jgrants.rb`へ反映して、通常のtap導入を有効にします。
+v0.4.0ではこの試験が成功し、公開assetとSHA-256が一致するformulaを
+リポジトリの`Formula/jgrants.rb`へ反映しています。
 
 ## cargo-binstall
 
@@ -57,7 +58,8 @@ Cargoがない環境で`cargo-binstall`単体を導入している場合は、�
 Gitからのメタデータ取得にはGitも必要です。対応するバイナリがない場合は終了し、ソースビルドへ自動で切り替えません。
 確認待ちのない導入が必要な自分の環境では`--no-confirm`を追加できます。
 
-CIではcargo-binstall **1.29.0**を使い、ソースコンパイルを無効にした状態で、公開Releaseから導入・版表示・日本語文書の読取を確認します。
+CIではcargo-binstall **1.29.0**を使い、ソースコンパイルを無効にした状態で、公開Releaseから導入・版表示・日本語文書の読取を確認済みです。
+Homebrewとcargo-binstallの実行結果は [0.4.0の検証記録](VALIDATION_0.4.0.md) にあります。
 新しい版を選ぶ場合も、タグと希望するバージョンが一致することを確認してください。
 
 ## ソースからの導入

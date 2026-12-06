@@ -1,0 +1,31 @@
+{
+  "version": "0.4.0",
+  "source_commit": "10de2fc6132042547fd7d3460ac6ced608b562ce",
+  "repository": "https://github.com/dj-thank/jgrants-cli",
+  "artifacts": [
+    {
+      "file": "jgrants-v0.4.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "711bb4278733199eab58bec59d2a221e7d169275a9a67e3ca840197bbac36b66",
+      "version": "0.4.0",
+      "target": "x86_64-unknown-linux-gnu",
+      "source_commit": "10de2fc6132042547fd7d3460ac6ced608b562ce",
+      "binary_sha256": "e583f82e4139e1a9bf6f89f71554679a50f29afb96f1b76a8668a43f10217162"
+    },
+    {
+      "file": "jgrants-v0.4.0-aarch64-apple-darwin.tar.gz",
+      "sha256": "f793fa510df0c8b16caee541117fcdec569c4b30826f464a8717b5a56cf51fd0",
+      "version": "0.4.0",
+      "target": "aarch64-apple-darwin",
+      "source_commit": "10de2fc6132042547fd7d3460ac6ced608b562ce",
+      "binary_sha256": "52afe8ad11b90ce909563394421554149f41b4c3a1fe24a18f01052225a93796"
+    },
+    {
+      "file": "jgrants-v0.4.0-x86_64-pc-windows-msvc.zip",
+      "sha256": "2871a29d97bac92585d6ea8916eca58c1c01cb45ec9636bfa75aec29a0b64a3e",
+      "version": "0.4.0",
+      "target": "x86_64-pc-windows-msvc",
+      "source_commit": "10de2fc6132042547fd7d3460ac6ced608b562ce",
+      "binary_sha256": "eda36a1b67f30df1407aaf751a39e2d063148968d28acdd721aed0469eada580"
+    }
+  ]
+}

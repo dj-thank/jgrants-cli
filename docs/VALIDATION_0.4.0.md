@@ -47,10 +47,33 @@ skipは明示した外部MCPサーバーを必要とする試験。FastMCPの依
 
 ## 配布時の確認
 
-Releaseワークフローは、Rust3 OSとPython3.11〜3.13・FastMCP2.12.4/3系のCI成功を公開の条件にする。
-公開後はmacOSのHomebrew、Linuxのcargo-binstallが実際のRelease URLから取得し、起動とUTF-8読取を確認する。
-Homebrew用formulaは実際のアーカイブから生成し、架空のハッシュを記載しない。
-実際の公開結果と実行URLはmain上のこの文書へ追記する。
+**[Release CLI run 47716246729](https://github.com/dj-thank/jgrants-cli/actions/runs/47716246729)の全12ジョブが成功。**
+[v0.4.0](https://github.com/dj-thank/jgrants-cli/releases/tag/v0.4.0)を公開した。
+Releaseのソースコミットは`10de2fc6132042547fd7d3460ac6ced608b562ce`。
+Gitタグ、Releaseのtarget、全アーカイブのBUILD.jsonがこのコミットを指す。
+
+| 環境 | Rust単体 | Rust/Python移行入口の統合 |
+| --- | --- | --- |
+| Linux x64（Ubuntu22.04） | 52件成功 | 134件成功 |
+| macOS ARM64 | 52件成功 | 126件成功、8件skip |
+| Windows x64 | 46件成功 | 121件成功、13件skip |
+
+skipはPOSIXシグナル、`/dev/full`、Unixのファイルディスクリプター等に依存する対象。
+全OSで静的検査、ネイティブ実行、アーカイブ作成も成功した。
+Python3.11・3.12・3.13、FastMCP2.12.4・3系の別5ジョブも成功。
+
+公開後に次を確認した。
+
+- **Homebrew（macOS ARM64）**：Releaseから取得したformulaを一時tapへ配置し、
+  公開URLのアーカイブを`brew install`。`brew test`で版表示と日本語文書読取が成功。
+  [ジョブ](https://github.com/dj-thank/jgrants-cli/actions/runs/47716246729/job/146294159370)
+- **cargo-binstall1.29.0（Linux x64）**：公開Gitタグからworkspace内のCargo.tomlを解決。
+  `--strategies crate-meta-data`でソースコンパイルを使わず導入し、0.4.0の版表示・日本語読取が成功。
+  [ジョブ](https://github.com/dj-thank/jgrants-cli/actions/runs/47716246729/job/146294159480)
+- 生成済みformulaを取得し、GitHubのRelease assetが報告するSHA-256と一致することを検査して
+  `Formula/jgrants.rb`へ配置した。SHA-256は`a7917e0525aa91dfc448b8780d251acb44afb4bf8352d14a894dffb19df43f15`。
+- 公開した[release manifestのコピー](releases/v0.4.0-manifest.json)も保存した。
+  バイナリを再ビルド・置換せず、mainへ追加したものはformulaとこの検証記録である。
 
 ## 制約
 
