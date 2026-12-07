@@ -1,0 +1,54 @@
+{
+  "date_jst": "2026-12-07",
+  "scope": "Actual saved-answer trials by independent ChatGPT agents; not executions or comparisons of Codex, Claude Code, Muse or Dots products.",
+  "original_trial": {
+    "case_count": 24,
+    "outcome_count": 25,
+    "independent_answer_threads": 2,
+    "cases_per_thread": [
+      12,
+      12
+    ],
+    "raw_inputs_only": true,
+    "expectations_hidden": true,
+    "skill_files_sha256": {
+      "SKILL.md": "88fdafe79bb4cbca6771886baaa7d8c5114efd34d202b24eb2cfc257089a2b19",
+      "agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+      "references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+      "references/evidence-record.md": "7b8acd343facdb974c64c5b2508184551d50789867c1d1934b591e67342b5e97",
+      "references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+      "references/setup.md": "82d81f3428393ce6c45fe7e10a692239978e0b28041853f2db9aca7c60e643c8"
+    },
+    "fixture_original_commit": "9ea859663904b58d1df06ce2f3b1a775b56ae990",
+    "fixture_original_sha256": "eb3c30dc90a6ed95dcff13f712b6fbcbacbf4e75b1ce0cd8aa9e9f12fa7c0984",
+    "source_only_independent_reviewer_threads": 1,
+    "request_input_sha256": [
+      "bc3821be88849a42770ff7d9eefe8eb73670deb782cfcc9b0f2f72cb972460a8",
+      "40b3718dbf6bf84e45f32bbe2a57c0d0aa87eced73a3686964ce4e8221f2c42f"
+    ]
+  },
+  "followup_trial": {
+    "case_count": 14,
+    "independent_answer_threads": 1,
+    "raw_inputs_only": true,
+    "expectations_hidden": true,
+    "prior_answers_and_reviews_hidden": true,
+    "skill_files_sha256": {
+      "skills/jgrants/SKILL.md": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+      "skills/jgrants/agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+      "skills/jgrants/references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+      "skills/jgrants/references/evidence-record.md": "011ba494a3f8896d75e0557fb38252f1e721102831f6048899eb1897b239f3ff",
+      "skills/jgrants/references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+      "skills/jgrants/references/setup.md": "82d81f3428393ce6c45fe7e10a692239978e0b28041853f2db9aca7c60e643c8"
+    },
+    "fixture_sha256": "09fd40a96779b6e5f8cdabe336cf4430f708600dbf3472cb54f83ec34de4a9cf",
+    "request_input_sha256": "000e2fd1f8b2795063b54fdab5e5265620013a08b228b3c37b0523e8e4fe19c6"
+  },
+  "limitations": [
+    "A thread handles more than one independent request; this is not one fresh thread per case.",
+    "Model version and inference parameters were not independently pinned by an external product runner.",
+    "Label/citation-ID scoring does not establish semantic support. Independent source-only reviews are recorded separately.",
+    "Synthetic cases and applicant facts are not real grant recommendations.",
+    "No estimates of production accuracy, eligibility, recall or cross-product equivalence."
+  ]
+}

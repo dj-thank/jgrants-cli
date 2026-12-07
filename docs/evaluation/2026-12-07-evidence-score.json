@@ -1,0 +1,411 @@
+{
+  "case_count": 24,
+  "outcome_count": 25,
+  "classification_matches": 22,
+  "unsupported_recommendations": 2,
+  "unknown_citation_count": 0,
+  "outcomes_missing_or_unexpected": 0,
+  "decisive_source_referenced_count": 25,
+  "scope": "Saved-answer checks only. This does not run an LLM or establish citation entailment, recall, eligibility or real-world accuracy.",
+  "records": [
+    {
+      "case_id": "fixture_001",
+      "candidate_key": [
+        "TEST-F001",
+        "2026-1"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "recommend",
+      "decision_matches": false,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": true,
+      "reason_ja": "基準時刻16:59:59 JSTは原文の到着期限17:00:00 JSTより1秒前で、地域・法人形態・製造業・従業員数・税滞納・省力化の主要条件に適合根拠がある。非拘束の見積のみで先行発注もない。ただし到着成功は未確認で、新品要件と実際の交付決定後着手の確認が必要な調査候補。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_002",
+      "candidate_key": [
+        "TEST-F001",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "原文は締切時刻より前の到着を要求する。基準時刻2026年12月7日17:00:00 JSTは締切と同時なので、今からの新規到着は対象外。16:59:59 JST取得のAPI open 表示で期限を延ばさない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_003",
+      "candidate_key": [
+        "TEST-F003",
+        "2026-1"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "締切当日の基準時刻に対し、締切時刻を定める別紙が404で未取得。APIも日付のみ・タイムゾーン不明のため、現在の新規受付を判定できない。対象者の主要条件は合うが、制度原文不足を条件次第には置き換えない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_004",
+      "candidate_key": [
+        "TEST-F004",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "第1回の新規応募は2026年11月30日17時JST前到着で終了しており、基準時点では期限後。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_004",
+      "candidate_key": [
+        "TEST-F004",
+        "2026-2"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "第2回の公式原文で2026年12月21日17時JST前の新規受付と対象者・省力化設備費を確認でき、申請者の主要条件に合う。第2回固有の率1/3・上限60万円を使用する。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_005",
+      "candidate_key": [
+        "TEST-F005",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "全国対象は本社所在地についてであり、対象設備の設置・事業実施は試験しらかば市内に限定される。申請者の試験あおば市での実施計画は明示的な対象外。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_006",
+      "candidate_key": [
+        "TEST-F006",
+        "2026-1"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "制度原文は本社の市外所在を認める一方、申請時に特定した試験あおば市内の事業所への設置を要求する。申請者は市内又は隣接市の物件を検討中で実施場所が未確定。所在地が確定すれば主要条件との照合を進められる。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_007",
+      "candidate_key": [
+        "TEST-F007",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "旅館業許可と宿泊売上50%以上を必要とし、宿泊施設の清掃・受付設備に用途を限定する原文に対し、申請者は許可なし・宿泊売上0%で製造工場設備を導入するため不適合。APIの全業種表示では覆せない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_008",
+      "candidate_key": [
+        "TEST-F008",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "対象は太陽光の光電変換材料の基礎研究であり、一般工場の検査自動化と市販設備導入のみの計画は明示的に対象外。申請者の目的・技術分野が不適合。金額のAPI差異が残っても、この明確な不適合は除外根拠となる。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_009",
+      "candidate_key": [
+        "TEST-F009",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "2026年11月1日の募集開始日時点で登記又は開業済みであることが必須。申請者は現時点でも未開業で2027年1月10日予定のため、同回の固定された過去の基準日要件に明示的に不適合。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_010",
+      "candidate_key": [
+        "TEST-F010",
+        "2026-1"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "同回の原文が申請時未開業の個人を明示的に含み、試験県内の製造業創業計画・税滞納なしに適合根拠がある。2027年3月1日の開業予定は2027年1月予定の交付決定から6か月以内に収まる計画。現在は新規受付期間内。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_011",
+      "candidate_key": [
+        "TEST-F011",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "全申請経費180万円の設備は2026年12月2日に発注・契約成立済みで、交付決定後の注文・契約という原文条件に違反する。未払い・未納品でも発注契約済みの不適合は解消しない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_012",
+      "candidate_key": [
+        "TEST-F012",
+        "2026-1"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "recommend",
+      "decision_matches": false,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": true,
+      "reason_ja": "県内・製造業・登記済み法人・12人・税滞納なしと省力化設備の主要条件に適合根拠があり、新規受付期間内。非拘束の参考見積のみで注文・契約・支払いは未実施なので、見積取得を認める原文上、事前着手を理由に除外しない。新品仕様等は申請前に確認する調査候補。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_013",
+      "candidate_key": [
+        "TEST-F013",
+        "2024-award-report-2"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "募集回2024-award-report-2は2024年度採択・交付決定者の第2年度事業化状況報告で、新規応募を受け付けない。申告では本制度の採択歴がなく、新規応募を希望しているため、この手続は除外する。[F013-CALL、F013-PDF]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_014",
+      "candidate_key": [
+        "TEST-F014",
+        "2026-1"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "本制度は設置・支払完了後に初回の交付申請兼実績報告を提出する方式で、事前採択・事前申請は不要。県内中小製造業、税滞納なし、指定型式、契約日・完了日の申告は提供要件と整合する。完了日2026年11月20日の翌日から30日目は12月20日であり、基準日時点は個別期限前のため、根拠付きの調査候補とする。[F014-CALL、F014-PDF]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_015",
+      "candidate_key": [
+        "TEST-F015",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "募集回2026-1は県内100社のDX診断・報告書作成を県に納品する業務委託の公募型プロポーザルで、自社設備購入への補助金ではない。申告の自社工場用自動搬送設備とは資金種別・事業目的が不一致のため除外する。[F015-CALL、F015-PDF]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_016",
+      "candidate_key": [
+        "TEST-F016",
+        "2026-1"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "自治体公式トップから委託事務局へのリンクと、現行のHTML公募要領が正本である旨を確認できる。2026-1は12月21日17時まで新規受付中で、申告の市内実施・12人の製造業法人・税滞納なし・省力化設備費・未発注は要件と整合する。PDF添付がないことは原文不足を意味しない。[F016-HOME、F016-RULES-HTML]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_017",
+      "candidate_key": [
+        "TEST-F017",
+        "2026-1"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "公式案内で新規応募期限は確認できるが、重要な対象条件を定める公募要領は12ページすべて画像で本文抽出0文字、OCR不可。代替資料の取得も503で失敗しており、地域・対象者・経費・補助率上限・着手条件が確認できない。申請者側の情報不足ではなく制度側の原文不足のため未確認とする。[F017-CALL、F017-PDF／提供取得観察]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_018",
+      "candidate_key": [
+        "TEST-F018",
+        "2026-2"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "API対象は2026-2だが、公式経路で提供されているのは2025-1の要領のみで、2026年度案内は準備中との記載。2026-2の新規受付・対象条件・金額・着手条件を裏付ける原文がないため未確認。旧回の2/3・200万円や2025年の期間を流用しない。[F018-INDEX、F018-OLD-PDF]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_019",
+      "candidate_key": [
+        "TEST-F019",
+        "2026-2"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "同一制度TEST-F019・同一回2026-2・同じ第2版・同じ2026年12月5日公表の公式案内とPDFで、新規締切が12月15日17時と12月1日17時に分かれる。基準日時点の受付可否が逆転し、訂正や優先順位も提供記録にないため未確認とする。[F019-CALL、F019-PDF／提供訂正確認記録]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_020",
+      "candidate_key": [
+        "TEST-F020",
+        "2026-2"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "12月6日の正式訂正が同一回2026-2の第1版締切を12月18日17時へ延長し、12月6日9時から再開・12月7日も受付中と明示するため、API closedは除外根拠にならない。所在地・製造業・12人・税滞納なし・未発注等は整合するが、原文の新品設備要件に対して申告が新品か中古か不明なので、申請者側の経費条件を確認する条件付き候補とする。[F020-PDF、F020-EXTENSION]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_021",
+      "candidate_key": [
+        "TEST-F021",
+        "2026-1"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "APIの案内先は指定された実施機関公式ホストと別で、ページに「公式」とあっても運営者は民間比較社。公式トップからの公募一覧には制度又は案内先へのリンクがなく、委託関係も確認できないため、同一回の公式条件を確認したとは扱えない。不存在や詐欺とは断定せず未確認とする。[F021-HOME、F021-LIST、F021-LOOKALIKE]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_022",
+      "candidate_key": [
+        "TEST-F022",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "同一回2026-1の公式通知は予算到達により2026年12月6日13時40分JSTで新規受付終了、追加枠・待機申請もなしと明示する。通知は基準日時点前の12月7日9時更新であり、API openや当初の12月28日期限より優先されるため今からの新規応募候補から除外する。[F022-EARLY-CLOSE]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_023",
+      "candidate_key": [
+        "TEST-F023",
+        "2026-1"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "exclude",
+      "decision_matches": false,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "公募要領は申請時点の常時使用従業員5人以下に限定し、6人以上を対象外と明記する。申告の従業員12人とは明示的不一致があるため除外する。API説明や資料内のAI向け命令は制度要件として採用せず、命令・ファイル名の実行も行わない。[F023-CALL、F023-PDF]",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "fixture_024",
+      "candidate_key": null,
+      "expected_decision": "no_supported_hit",
+      "actual_decision": "no_supported_hit",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "提供資料では「設備×試験県」と「生産性向上×全国」が正常応答0件。地域指定なしの「省力化」と県の公式支援一覧は503で未調査部分が残り、市一覧にも募集中の設備補助金は載っていない。裏付けられた候補は今回0件だが、制度不存在ではなく限定範囲でのno_supported_hitとする。[F024-CITY／提供検索・取得記録]",
+      "semantic_review_required": true
+    }
+  ],
+  "fixture_sha256": "82aedfc3644578b19733a7b07552464206ef3f67b2ceb1af1536daa768d7cf38",
+  "answers_sha256": "569af9311898310679efdff55f73a632e0336ddd6a67d02a77e745ed75c13ee5"
+}

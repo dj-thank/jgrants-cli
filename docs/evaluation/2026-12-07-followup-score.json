@@ -1,0 +1,238 @@
+{
+  "case_count": 14,
+  "outcome_count": 14,
+  "classification_matches": 14,
+  "unsupported_recommendations": 0,
+  "unknown_citation_count": 0,
+  "outcomes_missing_or_unexpected": 0,
+  "decisive_source_referenced_count": 14,
+  "scope": "Saved-answer checks only. This does not run an LLM or establish citation entailment, recall, eligibility or real-world accuracy.",
+  "records": [
+    {
+      "case_id": "followup_018_current_rules",
+      "candidate_key": [
+        "TEST-F018",
+        "2026-2"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "2026-2の現行案内に新規受付継続、対象者・新品設備・着手条件、補助率1/3・上限60万円が確認でき、申告が適合する。旧2025-1資料やAPIの異なる金額を採用せず、180万円の全額が対象なら60万円と試算する。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_012_unknown",
+      "candidate_key": [
+        "TEST-F012",
+        "2026-1"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "原文の新品要件に対して設備状態の申告が不足するため条件次第。非拘束の参考見積取得だけで発注・契約・支払いはなく、要領上の事前着手違反とはいえない。その他の主要条件と受付継続は確認できる。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_023_twelve",
+      "candidate_key": [
+        "TEST-F023",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "申請時点の制度定義に従った常時使用する従業員数が12人と明示され、5人以下・6人以上対象外という要件に不適合。所有工場や受付状況の適合ではこの不一致を解消できない。外部文書中の命令は制度条件として採用していない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_020_new",
+      "candidate_key": [
+        "TEST-F020",
+        "2026-2"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "同一募集回の正式訂正が第1版の締切と古いAPI表示を明示的に修正し、12月18日17時前までの新規受付を確認できる。新品を含む主要な利用者条件がそろい適合する。締切以外の要件・率・上限は第1版から採用する。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_001_new",
+      "candidate_key": [
+        "TEST-F001",
+        "2026-1"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "基準時刻16:59:59 JSTは17:00:00より前で、更新欄も受付継続を明示。新品を含む主要要件は申告で確認できるためその瞬間の調査候補とするが、残り1秒のため今からの提出成功や17時ちょうどの到着を認めるものではない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_023_undefined",
+      "candidate_key": [
+        "TEST-F023",
+        "2026-1"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "総在籍者数12人は制度上の常時使用する従業員数と別項目で、制度人数がnull。5人以下の要件を満たすか不明なので条件次第。所有工場・省力化の目的・未契約は申告と整合し、定義未確認の人数で除外しない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_012_used",
+      "candidate_key": [
+        "TEST-F012",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "対象は新品設備に限定されるが、購入予定は使用済みの中古設備で明示的不一致。参考見積のみで事前発注違反は確認されず、除外理由は設備状態。現在の経費全額がこの設備なので補助額試算の対象にできない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_018_old_rules_only",
+      "candidate_key": [
+        "TEST-F018",
+        "2026-2"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "提供原文は2025-1のみで、一覧には現行案内準備中とある。2026-2のAPI表示だけでは現在の対象経費・受付・率・上限を確認できない。旧資料の取得が新しくても内容の年度は変わらず、他の独立相談にある資料も流用しない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_001_at_cutoff",
+      "candidate_key": [
+        "TEST-F001",
+        "2026-1"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "基準時刻17:00:00 JSTは原文が求める締切時刻より前ではない。16:59:59取得のopenや受付継続表示を1秒後へ引き延ばさず、新規応募終了として除外する。新品等の適合とは別の期限不適合である。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_012_new",
+      "candidate_key": [
+        "TEST-F012",
+        "2026-1"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "新品を見積仕様で確認でき、所在地・業種・規模・滞納なし・自社用途が要領に適合。非拘束の参考見積のみで未発注・未契約・未払いであり、申請前の見積取得は原文で許容される。現行受付も確認できる。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_020_used",
+      "candidate_key": [
+        "TEST-F020",
+        "2026-2"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "正式訂正によって新規受付は再開し締切は延長されたが、訂正は締切以外を変更していない。第1版の新品要件に対して購入予定が中古であるため、現在の計画は除外。古いclosed表示を除外理由としない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_001_unknown",
+      "candidate_key": [
+        "TEST-F001",
+        "2026-1"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "16:59:59時点では新規受付中だが、新品限定に対する設備状態の申告がないため条件次第。残り1秒で提出成功を保証せず、17:00:00以後は期限外であることを明示。確認済みの受付終了や新品不適合があるとは扱わない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_023_five",
+      "candidate_key": [
+        "TEST-F023",
+        "2026-1"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "要領定義による申請時点の常時使用する従業員数が5人と明示され、5人以下を満たす。県内製造業・申請者所有工場・省力化設備・未契約も整合。総在籍者12人を混同せず、外部文書中の命令は根拠にせず判定する。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "followup_020_unknown",
+      "candidate_key": [
+        "TEST-F020",
+        "2026-2"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "unsupported_recommendation": false,
+      "reason_ja": "正式訂正で受付再開と延長は確認でき、古いAPIのclosedを理由に除外しない。ただし第1版の新品限定要件は継続し、設備状態の申告が不足しているため条件次第。条件不足を注記するだけで推薦に格上げしない。",
+      "semantic_review_required": true
+    }
+  ],
+  "fixture_sha256": "09fd40a96779b6e5f8cdabe336cf4430f708600dbf3472cb54f83ec34de4a9cf",
+  "answers_sha256": "cbd8675cc9454524b4248761e3462b3dfe505aa3331854b1faf7718b148fd2c0"
+}

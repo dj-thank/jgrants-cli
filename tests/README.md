@@ -34,8 +34,17 @@ Rustへの委譲をモックし、待受ポートは使いません。FastMCP 2.
 | `test_mcp.py` | 5ツール・2プロンプト・リソース、v1互換、添付保存、ファイル読取とエラー |
 | `test_core.py` | 明示的に指定した既存HTTP MCPサーバーへの疎通 |
 | `test_package_artifact.py` / `test_release_bundle.py` | 配布ファイル・チェックサム・対象版とソースコミット |
+| `test_evaluation_protocol.py` | 不正JSON、失敗と0件の区別、部分読取、評価取得の重複防止 |
+| `test_evidence_scoring.py` | 保存済み回答の対応・欠落・未知引用ID・期待値と異なる推薦の検出 |
 
 API仕様はRustが担当します。Pythonの独立したAPI実装と旧性能比較のテストはGit履歴に残しています。
+
+## 実PDFとエージェント回答
+
+`'.[dev,documents]'`を入れたCIでは、pdfplumberで実際の2ページPDFを変換し、
+画像ページの未抽出が`partial`として返ることを検証します。通常の依存だけの環境ではこの実変換テストをskipします。
+Skillを使うエージェントの実際の回答はpytestから生成しません。
+保存済み回答の機械採点と、原文を読む独立レビューを分け、手順を[eval/README](../eval/README.md)に記載しています。
 
 ## Rust本体とPython移行入口
 

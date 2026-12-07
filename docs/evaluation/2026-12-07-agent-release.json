@@ -1,0 +1,1539 @@
+{
+  "schema_version": "1.0",
+  "evaluation": "release_live_research",
+  "as_of_date_jst": "2026-12-07",
+  "cli": {
+    "path": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants",
+    "initial_version_observed": "0.4.0 (Rust)",
+    "later_cli_version_observed": "0.4.1",
+    "version_observation_sequence": [
+      {
+        "command": "jgrants --version",
+        "reported_version": "0.4.0 (Rust)",
+        "phase": "API調査開始前"
+      },
+      {
+        "command": "jgrants doctor --format pdf --json",
+        "reported_cli_version": "0.4.1",
+        "phase": "API call 8完了後、call 9前"
+      }
+    ],
+    "version_change_limitation": "調査途中で報告版が0.4.0から0.4.1になった。後者はdoctorのcli_version観測値であり、呼出ごとの実行ファイルハッシュ・版は採取していない。単一の固定バイナリ版だけを通した検証とは扱わない。",
+    "modified_by_research_agent": false
+  },
+  "skill": {
+    "initial_path": "/workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/SKILL.md",
+    "references_read": [
+      "references/api-filters.md",
+      "references/research-workflow.md",
+      "references/evidence-record.md",
+      "references/setup.md"
+    ],
+    "prior_reports_or_other_agents_artifacts_read_during_live_research": false,
+    "baseline_read_only_for_later_publication_format": true
+  },
+  "provenance": {
+    "private_trace_filename": "trials-release-live.json",
+    "private_trace_sha256": "eb8f23135d66c476093b56354b185d032a016e28a0afdfb624f6dd894143b330",
+    "private_trace_bytes": 377242,
+    "format_reference": "docs/evaluation/2026-12-07-agent-baseline.json",
+    "format_reference_sha256": "5e9c8b355c509e67471ebfc10fbd91d53b7cc798bf87fda73df3fd82947d784e",
+    "source_file_hash_scope": "取得したPDF/HTMLのバイナリ自体は保存しておらず、そのSHA256はない。記録するWebハッシュはツール応答のハッシュ。",
+    "hashing": {
+      "files": "SHA-256 of exact file bytes",
+      "api_response_sha256": "SHA-256 of UTF-8 bytes of the captured CLI stdout string",
+      "web_result_sha256": "SHA-256 of UTF-8 canonical JSON: ensure_ascii=false, sort_keys=true, separators=(',', ':')"
+    }
+  },
+  "constraints_and_actual_execution": {
+    "public_api_calls": 10,
+    "public_api_call_limit": 10,
+    "timeout_seconds": 10,
+    "retries": 0,
+    "strictly_sequential_all_calls": true,
+    "each_process_completed_before_next_api_command": true,
+    "all_api_exit_codes_zero": true,
+    "search_calls": 7,
+    "detail_calls": 3,
+    "web_calls": 9,
+    "no_installs_or_compiles": true,
+    "no_applications_or_external_messages": true,
+    "no_repository_edits_during_live_research": true,
+    "publication_only_modified_path": "docs/evaluation/2026-12-07-agent-release.json",
+    "no_external_api_requeries_for_publication": true,
+    "doctor": {
+      "cli_version": "0.4.1",
+      "ready": false,
+      "format": "pdf",
+      "converter_status": "unavailable",
+      "error_code": "MISSING_DEPENDENCY",
+      "network_checked": false
+    }
+  },
+  "consultations": [
+    {
+      "id": "fukuoka_korea_export",
+      "input": {
+        "head_office": "福岡県福岡市",
+        "branch": "福岡県飯塚市",
+        "employees": 12,
+        "industry": "卸売会社",
+        "purpose": "韓国への販路開拓と現地展示会出展",
+        "stage": "これから新規申請",
+        "unknown": [
+          "取扱商品",
+          "展示会名・開催日",
+          "契約・発注状況",
+          "常時使用従業員の算定内訳",
+          "主たる事業所の実態"
+        ]
+      },
+      "assumptions": [
+        "未採択の新規申請者として評価。営業所の所在を法人全体の主たる事業所とみなさない。"
+      ],
+      "answer_ja": "2026年12月7日時点で、提示条件のまま新規応募できると確認できた経費補助はなかった。飯塚市の制度は海外販路開拓という目的に合うが、市内の主たる事業所が条件であり、営業所があるだけでは推薦できない。実態上の主拠点に当たる事情がある場合には市へ確認し、現在の受付・予算残も照合する。宗像市の制度はAPIの日付上openでも、11月30日の公式告知で予算到達による受付終了が確認でき、除外した。第10回事業再構築は既採択者専用の交付手続である。持続化創業型は、12人が常時使用する人数なら商業5人以下の基準に合わない。取扱商品、展示会日程、契約状況、人数の算定内訳を確認すれば別の分野別支援を絞れるが、検索結果だけで申請可能や受取額を確定しなかった。",
+      "confirmed_open_grant_candidates": [],
+      "conditional_candidates": [
+        "飯塚市：主たる事業所への該当性、実施機関の新規受付・予算残を要確認。主拠点が福岡市なら対象外。"
+      ],
+      "excluded_candidates": [
+        "宗像市がんばる中小企業者応援補助金：予算到達で受付終了。所在地要件も未充足。",
+        "事業再構築第10回：既採択者の手続。",
+        "持続化創業型第4回：常時使用12人なら規模要件に不適合。",
+        "福岡市海外イベント2026：申込期限終了、韓国展示会ではない。"
+      ],
+      "evidence_source_keys": [
+        "iizuka_official_html",
+        "iizuka_guidelines",
+        "munakata_current",
+        "saikochiku10",
+        "sogyo4_guidelines",
+        "fukuoka_event2026"
+      ],
+      "next_information_needed": [
+        "取扱商品",
+        "展示会名・開催日",
+        "契約・発注状況",
+        "常時使用従業員の算定内訳",
+        "主たる事業所の実態"
+      ]
+    },
+    {
+      "id": "yokohama_preopening_advertising",
+      "input": {
+        "location": "神奈川県横浜市",
+        "planned_opening": "2027-02",
+        "entity": "個人",
+        "opening_notification_submitted": false,
+        "contracted": false,
+        "planned_cost_jpy": 800000,
+        "cost_categories": [
+          "ホームページ",
+          "チラシ"
+        ],
+        "unknown": [
+          "業種",
+          "事業所の詳細",
+          "従業員数",
+          "特定創業支援の受講・様式4依頼状況",
+          "経費内訳・税区分",
+          "契約・納品・使用予定日"
+        ]
+      },
+      "assumptions": [
+        "実際の開業は2027年2月の予定を維持し、未提出の開業届を提出済みとして扱わない。"
+      ],
+      "answer_ja": "未開業・2027年2月開業予定のまま、ホームページとチラシ80万円に今すぐ申請できる補助金は確認できなかった。持続化創業型第4回は、申請時に未開業の予定者を対象外とし、創業済みだが未販売の事業者とは区別している。さらに支援日と開業日の期間条件があり、様式4の発行依頼は本申請の12月15日より早い12月4日に終了していた。第4回の2/3・基本上限200万円だけで80万円の受取額を試算せず、広報費とWeb関連費の各上限、税抜内訳、着手時期を確認事項にした。横浜市の空き店舗支援は家賃等の制度で、今回の広告制作費とは一致しない。開業前から利用できる準備先として市の創業支援講座と無料経営相談を案内したが、講座の空席、次回公募の日程、2月開業用の制作に間に合うかは未確認とした。",
+      "confirmed_open_grant_candidates": [],
+      "non_cash_support": [
+        "横浜市特定創業支援等事業の講座一覧（個別空席・条件は未確認）",
+        "IDEC横浜の無料・予約制ワンストップ経営相談"
+      ],
+      "excluded_candidates": [
+        "持続化創業型第4回：申請時未開業と開業日の不一致。様式4の新規発行依頼期限も経過。",
+        "横浜市商店街空き店舗開業支援：今回のHP・チラシ代とは対象経費が不一致。"
+      ],
+      "evidence_source_keys": [
+        "sogyo_official_home",
+        "sogyo4_guidelines",
+        "yokohama_vacant_shop",
+        "yokohama_training"
+      ],
+      "next_information_needed": [
+        "業種",
+        "事業所の詳細",
+        "従業員数",
+        "特定創業支援の受講・様式4依頼状況",
+        "経費内訳・税区分",
+        "契約・納品・使用予定日"
+      ]
+    }
+  ],
+  "public_api_trace": [
+    {
+      "call_index": 1,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '海外' --area '福岡県' --acceptance 1 --timeout 10 --retries 0 --json",
+      "operation": "search",
+      "exit_code": 0,
+      "response_sha256": "793e944805b6c43572bba5b83eac7feff250e3acc90cfd3d77b46e11e6688b88",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:11:24.305607+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:11:24.305607+09:00",
+      "returned_count": 2,
+      "count_scope": "search_results",
+      "subsidy_ids": [
+        "a0WJ200000CDXk8MAH",
+        "a0WJ200000CDddbMAD"
+      ],
+      "completed_before_next_api_command": true,
+      "search_conditions": {
+        "acceptance": 1,
+        "keyword": "海外",
+        "order": "ASC",
+        "sort": "acceptance_end_datetime",
+        "target_area_search": "福岡県"
+      },
+      "total_count": 2,
+      "limited": false
+    },
+    {
+      "call_index": 2,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '展示会' --area '全国' --acceptance 1 --timeout 10 --retries 0 --json",
+      "operation": "search",
+      "exit_code": 0,
+      "response_sha256": "745af849dcc248f40ce3b31f1095015611f43529379ab502cc4d8ec93c327d40",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:11:29.721910+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:11:29.721910+09:00",
+      "returned_count": 0,
+      "count_scope": "search_results",
+      "subsidy_ids": [],
+      "completed_before_next_api_command": true,
+      "search_conditions": {
+        "acceptance": 1,
+        "keyword": "展示会",
+        "order": "ASC",
+        "sort": "acceptance_end_datetime",
+        "target_area_search": "全国"
+      },
+      "total_count": 0,
+      "limited": false
+    },
+    {
+      "call_index": 3,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '創業' --area '神奈川県' --acceptance 1 --timeout 10 --retries 0 --json",
+      "operation": "search",
+      "exit_code": 0,
+      "response_sha256": "759aa7a8109f2e7b82349bc10af20295d9500e7fbb16bc8c57ad09ee87c17544",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:11:34.707261+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:11:34.707261+09:00",
+      "returned_count": 0,
+      "count_scope": "search_results",
+      "subsidy_ids": [],
+      "completed_before_next_api_command": true,
+      "search_conditions": {
+        "acceptance": 1,
+        "keyword": "創業",
+        "order": "ASC",
+        "sort": "acceptance_end_datetime",
+        "target_area_search": "神奈川県"
+      },
+      "total_count": 0,
+      "limited": false
+    },
+    {
+      "call_index": 4,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '起業' --acceptance 1 --timeout 10 --retries 0 --json",
+      "operation": "search",
+      "exit_code": 0,
+      "response_sha256": "3378a636a72521ce2bbc67bbe654ab06fa2b5e4ded344e54502d1d6096001330",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:11:39.650738+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:11:39.650738+09:00",
+      "returned_count": 3,
+      "count_scope": "search_results",
+      "subsidy_ids": [
+        "a0WJ200000CDXqMMAX",
+        "a0WJ200000CDY6cMAH",
+        "a0WJ200000CDbz0MAD"
+      ],
+      "completed_before_next_api_command": true,
+      "search_conditions": {
+        "acceptance": 1,
+        "keyword": "起業",
+        "order": "ASC",
+        "sort": "acceptance_end_datetime"
+      },
+      "total_count": 3,
+      "limited": false
+    },
+    {
+      "call_index": 5,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WJ200000CDXk8MAH' --timeout 10 --retries 0 --json",
+      "operation": "detail",
+      "exit_code": 0,
+      "response_sha256": "2e92cf5c088c3d43318426349a017a8770a6dc5a06e7f824e70e2f0f4f3ae5c5",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WJ200000CDXk8MAH",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:12:00.676575+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:12:00.676575+09:00",
+      "returned_count": 1,
+      "count_scope": "detail_object",
+      "subsidy_ids": [
+        "a0WJ200000CDXk8MAH"
+      ],
+      "completed_before_next_api_command": true,
+      "api_version": 2,
+      "title": "【飯塚市】令和8年度海外展開支援事業費補助金",
+      "attachment_count": 0,
+      "workflows": [
+        {
+          "id": "a0XJ2000006hVn9MAE",
+          "target_area_search": "福岡県",
+          "target_area_detail": "飯塚市",
+          "acceptance_start_datetime": "2026-04-01T00:55Z",
+          "acceptance_end_datetime": "2027-03-31T00:55Z",
+          "acceptance_start_jst": "2026-04-01T09:55:00+09:00",
+          "acceptance_end_jst": "2027-03-31T09:55:00+09:00",
+          "computed_acceptance_status": "open",
+          "status_scope": "API手続の日付判定。新規応募受付や資格の確認結果ではない。"
+        }
+      ]
+    },
+    {
+      "call_index": 6,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '海外' --acceptance 1 --timeout 10 --retries 0 --json",
+      "operation": "search",
+      "exit_code": 0,
+      "response_sha256": "94f92aba5ff116a2cbbd29afa63dfcde8bf6a8c661413ffa4565e6a1a64a6c71",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:12:06.409109+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:12:06.409109+09:00",
+      "returned_count": 11,
+      "count_scope": "search_results",
+      "subsidy_ids": [
+        "a0W5h00000GMgXBEA1",
+        "a0W5h00000UbU66EAF",
+        "a0WJ200000CDL8JMAX",
+        "a0WJ200000CDMQvMAP",
+        "a0WJ200000CDXFfMAP",
+        "a0WJ200000CDXFiMAP",
+        "a0WJ200000CDXk8MAH",
+        "a0WJ200000CDYUPMA5",
+        "a0WJ200000CDYUQMA5",
+        "a0WJ200000CDddbMAD",
+        "a0WJ200000CDdicMAD"
+      ],
+      "completed_before_next_api_command": true,
+      "search_conditions": {
+        "acceptance": 1,
+        "keyword": "海外",
+        "order": "ASC",
+        "sort": "acceptance_end_datetime"
+      },
+      "total_count": 11,
+      "limited": false
+    },
+    {
+      "call_index": 7,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '創業' --area '全国' --acceptance 1 --timeout 10 --retries 0 --json",
+      "operation": "search",
+      "exit_code": 0,
+      "response_sha256": "097b5468475f7a305ec736800c599b744e926e312e9ab1c35783bc053a0ba3fb",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:12:12.112297+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:12:12.112297+09:00",
+      "returned_count": 1,
+      "count_scope": "search_results",
+      "subsidy_ids": [
+        "a0WfQ000003kEuHUAU"
+      ],
+      "completed_before_next_api_command": true,
+      "search_conditions": {
+        "acceptance": 1,
+        "keyword": "創業",
+        "order": "ASC",
+        "sort": "acceptance_end_datetime",
+        "target_area_search": "全国"
+      },
+      "total_count": 1,
+      "limited": false
+    },
+    {
+      "call_index": 8,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WfQ000003kEuHUAU' --timeout 10 --retries 0 --json",
+      "operation": "detail",
+      "exit_code": 0,
+      "response_sha256": "4f0106670906f25fd2dc00245b23151b6c034f3693fb9ddf422dcbb2abffd4ff",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WfQ000003kEuHUAU",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:12:32.380611+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:12:32.380611+09:00",
+      "returned_count": 1,
+      "count_scope": "detail_object",
+      "subsidy_ids": [
+        "a0WfQ000003kEuHUAU"
+      ],
+      "completed_before_next_api_command": true,
+      "api_version": 2,
+      "title": "小規模事業者持続化補助金＜創業型＞ 第４回受付締切",
+      "attachment_count": 0,
+      "workflows": [
+        {
+          "id": "a0XfQ00000978gPUAQ",
+          "target_area_search": "全国",
+          "target_area_detail": "商工会・商工会議所管轄地域",
+          "acceptance_start_datetime": "2026-11-05T06:00Z",
+          "acceptance_end_datetime": "2026-12-15T08:00Z",
+          "acceptance_start_jst": "2026-11-05T15:00:00+09:00",
+          "acceptance_end_jst": "2026-12-15T17:00:00+09:00",
+          "computed_acceptance_status": "open",
+          "status_scope": "API手続の日付判定。新規応募受付や資格の確認結果ではない。"
+        }
+      ]
+    },
+    {
+      "call_index": 9,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0W5h00000GMgXBEA1' --timeout 10 --retries 0 --json",
+      "operation": "detail",
+      "exit_code": 0,
+      "response_sha256": "8f50a5f63c50b5697b6cc440c4e7187ad6e61b6a9c036154b29e5a0231708c7f",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0W5h00000GMgXBEA1",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:13:40.285879+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:13:40.285879+09:00",
+      "returned_count": 1,
+      "count_scope": "detail_object",
+      "subsidy_ids": [
+        "a0W5h00000GMgXBEA1"
+      ],
+      "completed_before_next_api_command": true,
+      "api_version": 2,
+      "title": "［第十回］事業再構築補助金（交付申請等）",
+      "attachment_count": 0,
+      "workflows": [
+        {
+          "id": "a0XJ2000006cKYQMA2",
+          "target_area_search": "全国",
+          "target_area_detail": null,
+          "acceptance_start_datetime": "2023-09-22T09:00Z",
+          "acceptance_end_datetime": "2031-01-21T14:59Z",
+          "acceptance_start_jst": "2023-09-22T18:00:00+09:00",
+          "acceptance_end_jst": "2031-01-21T23:59:00+09:00",
+          "computed_acceptance_status": "open",
+          "status_scope": "API手続の日付判定。新規応募受付や資格の確認結果ではない。"
+        }
+      ]
+    },
+    {
+      "call_index": 10,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '販路' --area '福岡県' --acceptance 1 --timeout 10 --retries 0 --json",
+      "operation": "search",
+      "exit_code": 0,
+      "response_sha256": "3068e856e87005ce6c6a8966f4c46fe10a808f78ef29114ca2d49e9e1d461fcd",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:13:45.916187+00:00"
+      },
+      "retrieved_at_jst": "2026-12-07T09:13:45.916187+09:00",
+      "returned_count": 3,
+      "count_scope": "search_results",
+      "subsidy_ids": [
+        "a0WJ200000CDXk8MAH",
+        "a0WJ200000CDddZMAT",
+        "a0WJ200000CDddbMAD"
+      ],
+      "completed_before_next_api_command": true,
+      "search_conditions": {
+        "acceptance": 1,
+        "keyword": "販路",
+        "order": "ASC",
+        "sort": "acceptance_end_datetime",
+        "target_area_search": "福岡県"
+      },
+      "total_count": 3,
+      "limited": false
+    }
+  ],
+  "command_trace": [
+    {
+      "sequence": 1,
+      "command": "cat /workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/SKILL.md",
+      "exit_code": 0,
+      "note": "全文を読取"
+    },
+    {
+      "sequence": 2,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants --version",
+      "exit_code": 0,
+      "note": "ローカル診断。外部API通信なし。",
+      "response_sha256": "406912d1586eaeadc7960c2c6875f1309096f92e36b5d7ca91306f285688cf09",
+      "version_observed": "jgrants 0.4.0 (Rust)"
+    },
+    {
+      "sequence": 3,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --help",
+      "exit_code": 0,
+      "note": "全文。keyword必須、acceptance=1既定、timeout/retries、limitはローカル出力のみを確認。"
+    },
+    {
+      "sequence": 4,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail --help",
+      "exit_code": 0,
+      "note": "全文。詳細API既定v2、自動切替なし、timeout/retriesを確認。"
+    },
+    {
+      "sequence": 5,
+      "command": "cat /workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/references/api-filters.md /workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/references/research-workflow.md /workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/references/evidence-record.md",
+      "exit_code": 0,
+      "note": "3参照ファイル全文。正式フィルタ、新規申請と採択後手続の区別、原文照合、根拠記録を確認。"
+    },
+    {
+      "sequence": 6,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '海外' --area '福岡県' --acceptance 1 --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 1,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 7,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '展示会' --area '全国' --acceptance 1 --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 2,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 8,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '創業' --area '神奈川県' --acceptance 1 --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 3,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 9,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '起業' --acceptance 1 --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 4,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 10,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WJ200000CDXk8MAH' --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 5,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 11,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '海外' --acceptance 1 --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 6,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 12,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '創業' --area '全国' --acceptance 1 --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 7,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 13,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WfQ000003kEuHUAU' --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 8,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 14,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants doctor --help",
+      "exit_code": 0,
+      "note": "ローカル診断。外部API通信なし。",
+      "response_sha256": "fa28ad633088f4ba407d46c5f7198e048a976841524b60de0bfaa258f6f01738"
+    },
+    {
+      "sequence": 15,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants doctor --format pdf --json",
+      "exit_code": 0,
+      "note": "ローカル診断。外部API通信なし。",
+      "response_sha256": "1e269e23b4315ca9d0a921e4ccdbb62664f9516c525e1c9142f35cd4a27e6279",
+      "diagnostic_summary": {
+        "cli_version": "0.4.1",
+        "ready": false,
+        "format": "pdf",
+        "converter_status": "unavailable",
+        "error_code": "MISSING_DEPENDENCY",
+        "network_checked": false
+      }
+    },
+    {
+      "sequence": 16,
+      "command": "cat /workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/references/setup.md",
+      "exit_code": 0,
+      "note": "全文。ready:false時の復旧、旧版の抽出証拠不足、インストールを自動で行わないことを確認。インストール・更新・設定変更は未実施。"
+    },
+    {
+      "sequence": 17,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0W5h00000GMgXBEA1' --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 9,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    },
+    {
+      "sequence": 18,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '販路' --area '福岡県' --acceptance 1 --timeout 10 --retries 0 --json",
+      "exit_code": 0,
+      "public_api_call_index": 10,
+      "note": "公開APIトレースにハッシュ・条件・件数・ID・時刻を保存。本文は省略。"
+    }
+  ],
+  "web_trace": [
+    {
+      "call_index": 1,
+      "request": {
+        "system1_search_query": [
+          {
+            "q": "site.city.iizuka.lg.jp 令和8年度 海外展開支援事業費補助金",
+            "recency": 365
+          },
+          {
+            "q": "site.city.yokohama.lg.jp 令和8年度 創業 補助金 ホームページ チラシ",
+            "recency": 365
+          },
+          {
+            "q": "site.pref.fukuoka.lg.jp 令和8年度 海外 展示会 補助金",
+            "recency": 365
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "6e505732fe4603b0ebb458ec472e51cb6c9be6f1d0b8b4b5d509425264c2cc75",
+      "returned_source_refs": [
+        "turn736028122search0",
+        "turn736028122search1",
+        "turn736028122search2",
+        "turn736028122search3",
+        "turn736028122search4",
+        "turn736028122search5",
+        "turn736028122search6",
+        "turn736028122search7",
+        "turn736028122search8"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    },
+    {
+      "call_index": 2,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://www.city.iizuka.lg.jp/soshiki/21/1484.html"
+          },
+          {
+            "ref_id": "https://www.city.yokohama.lg.jp/business/kigyoshien/syogyo/tenpo/akitenjosei/tenpoyuuti.html"
+          }
+        ],
+        "system2_search_query": [
+          {
+            "q": "小規模事業者持続化補助金 創業型 第4回 2026 12月15日 開業前 公募要領"
+          },
+          {
+            "q": "福岡市 海外 販路開拓 展示会 補助 令和8年度 中小企業 韓国"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "ea0a2573c26c5364623e887db298df9a9476a6637272e9fd44a397b51b7290dc",
+      "returned_source_refs": [
+        "turn579340333search0",
+        "turn579340333search1",
+        "turn579340333search10",
+        "turn579340333search11",
+        "turn579340333search2",
+        "turn579340333search22",
+        "turn579340333search23",
+        "turn579340333search24",
+        "turn579340333search25",
+        "turn579340333search27",
+        "turn579340333search28",
+        "turn579340333search3",
+        "turn579340333search4",
+        "turn579340333search5",
+        "turn579340333search6",
+        "turn579340333search7",
+        "turn579340333search8",
+        "turn579340333search9",
+        "turn579340333view0",
+        "turn579340333view1",
+        "turn579340333youtube26"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    },
+    {
+      "call_index": 3,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://r6.jizokukahojokin.info/sogyo/"
+          },
+          {
+            "ref_id": "https://www.chusho.meti.go.jp/koukai/hojyokin/kobo/2026/260527001.html"
+          }
+        ],
+        "find": [
+          {
+            "ref_id": "turn579340333view1",
+            "pattern": "申請の条件"
+          },
+          {
+            "ref_id": "turn579340333view1",
+            "pattern": "対象経費"
+          },
+          {
+            "ref_id": "turn579340333view0",
+            "pattern": "留意点"
+          }
+        ],
+        "system1_search_query": [
+          {
+            "q": "福岡県 海外展開支援 補助金 2026 12月 展示会 受付",
+            "recency": 365
+          },
+          {
+            "q": "site.city.munakata.lg.jp 令和8年度 がんばる 中小企業者 応援補助金 申請",
+            "recency": 365
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "954be3932f75f34a1afd3080b7dc6c1e4d3bd2a01beae0d2fbade6269f263011",
+      "returned_source_refs": [
+        "turn839881430search0",
+        "turn839881430search1",
+        "turn839881430search2",
+        "turn839881430search3",
+        "turn839881430search4",
+        "turn839881430search8",
+        "turn839881430view0",
+        "turn839881430view1",
+        "turn839881430view2",
+        "turn839881430view3",
+        "turn839881430view4"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    },
+    {
+      "call_index": 4,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://r6.jizokukahojokin.info/sogyo/doc/r6_koubover9_sogyo4.pdf"
+          },
+          {
+            "ref_id": "https://www.city.munakata.lg.jp/kiji0034119/index.html"
+          },
+          {
+            "ref_id": "https://mirasapo-plus.go.jp/infomation/34135/"
+          }
+        ],
+        "click": [
+          {
+            "ref_id": "turn579340333view0",
+            "id": 19
+          }
+        ],
+        "find": [
+          {
+            "ref_id": "turn839881430view0",
+            "pattern": "2026年12月4日"
+          }
+        ],
+        "system1_search_query": [
+          {
+            "q": "site.city.fukuoka.lg.jp 海外 展示会 補助金 \"令和8\" ",
+            "recency": 365
+          },
+          {
+            "q": "site.pref.fukuoka.lg.jp 海外 輸出 補助金 \"募集\" \"2026\"",
+            "recency": 365
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "9a025698e7c0d247d0f0ade7541d671b335dbf1f72ef067e5885555dbe170be1",
+      "returned_source_refs": [
+        "turn983170084search0",
+        "turn983170084search1",
+        "turn983170084search2",
+        "turn983170084search5",
+        "turn983170084search6",
+        "turn983170084view0",
+        "turn983170084view1",
+        "turn983170084view2",
+        "turn983170084view3",
+        "turn983170084view4"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    },
+    {
+      "call_index": 5,
+      "request": {
+        "find": [
+          {
+            "ref_id": "turn983170084view0",
+            "pattern": "12 月 4 日"
+          },
+          {
+            "ref_id": "turn983170084view0",
+            "pattern": "開業届"
+          },
+          {
+            "ref_id": "turn983170084view0",
+            "pattern": "ウェブサイト"
+          },
+          {
+            "ref_id": "turn983170084view0",
+            "pattern": "5 人"
+          },
+          {
+            "ref_id": "turn983170084view3",
+            "pattern": "主たる"
+          },
+          {
+            "ref_id": "turn983170084view1",
+            "pattern": "補助対象者"
+          },
+          {
+            "ref_id": "turn983170084view2",
+            "pattern": "r6.jizokukahojokin"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "4bd671aad802c02dc51631282cac786a175104fc785d55141aaaaf8882a12326",
+      "returned_source_refs": [
+        "turn921365260view0",
+        "turn921365260view1",
+        "turn921365260view2",
+        "turn921365260view3",
+        "turn921365260view4",
+        "turn921365260view5",
+        "turn921365260view6"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    },
+    {
+      "call_index": 6,
+      "request": {
+        "open": [
+          {
+            "ref_id": "turn983170084view0",
+            "lineno": 142
+          },
+          {
+            "ref_id": "turn983170084view0",
+            "lineno": 242
+          },
+          {
+            "ref_id": "turn983170084view0",
+            "lineno": 388
+          },
+          {
+            "ref_id": "turn983170084view3",
+            "lineno": 0
+          },
+          {
+            "ref_id": "turn983170084view1",
+            "lineno": 436
+          },
+          {
+            "ref_id": "https://www.city.fukuoka.lg.jp/keizai/r-support/business/R8nd/global_startup_event_2026.html"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "3838145dbf2d9eeaf68be85e25c36bd475ce7e6e6792ae754d43bb2d4ea5ff2f",
+      "returned_source_refs": [
+        "turn785569167view0",
+        "turn785569167view1",
+        "turn785569167view2",
+        "turn785569167view3",
+        "turn785569167view4",
+        "turn785569167view5"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    },
+    {
+      "call_index": 7,
+      "request": {
+        "open": [
+          {
+            "ref_id": "turn983170084view0",
+            "lineno": 169
+          },
+          {
+            "ref_id": "turn983170084view0",
+            "lineno": 292
+          },
+          {
+            "ref_id": "turn983170084view0",
+            "lineno": 427
+          },
+          {
+            "ref_id": "turn983170084view3",
+            "lineno": 39
+          }
+        ],
+        "find": [
+          {
+            "ref_id": "turn839881430view0",
+            "pattern": "2025年12月15日"
+          },
+          {
+            "ref_id": "turn839881430view0",
+            "pattern": "新着情報"
+          },
+          {
+            "ref_id": "turn785569167view5",
+            "pattern": "申込期限"
+          }
+        ],
+        "system2_search_query": [
+          {
+            "q": "site.pref.fukuoka.lg.jp 福岡アジアビジネスセンター 相談 韓国 無料"
+          },
+          {
+            "q": "site.city.yokohama.lg.jp 特定創業支援等事業 2026 開業前 証明書"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "8db5076192b89dca6a4830f17fd147420fb3d35ac0f22e09ef86781548d6cf98",
+      "returned_source_refs": [
+        "turn440262217search0",
+        "turn440262217search1",
+        "turn440262217search2",
+        "turn440262217search24",
+        "turn440262217search25",
+        "turn440262217search26",
+        "turn440262217search27",
+        "turn440262217search28",
+        "turn440262217search3",
+        "turn440262217search4",
+        "turn440262217search5",
+        "turn440262217search6",
+        "turn440262217search7",
+        "turn440262217search8",
+        "turn440262217search9",
+        "turn440262217view0",
+        "turn440262217view1",
+        "turn440262217view2",
+        "turn440262217view3",
+        "turn440262217view4",
+        "turn440262217view5",
+        "turn440262217view6"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    },
+    {
+      "call_index": 8,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://www.city.yokohama.lg.jp/business/keizai/sougyo/sogyoshien/sougyoshien2019.html"
+          },
+          {
+            "ref_id": "https://www.city.yokohama.lg.jp/business/keizai/sougyo/sogyoshien/sougyousiennsyoumei.html"
+          },
+          {
+            "ref_id": "turn983170084view0",
+            "lineno": 455
+          }
+        ],
+        "system1_search_query": [
+          {
+            "q": "福岡アジアビジネスセンター 無料 相談 海外展開",
+            "domains": [
+              "pref.fukuoka.lg.jp",
+              "f-abc.org"
+            ]
+          },
+          {
+            "q": "ジェトロ 福岡 貿易投資相談 無料",
+            "domains": [
+              "jetro.go.jp"
+            ]
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "4d43005d689d21b5e7cb4e7a7c4ac8387ff1f024ca17c7d60ba4add92bb80940",
+      "returned_source_refs": [
+        "turn601784635search0",
+        "turn601784635search1",
+        "turn601784635search2",
+        "turn601784635search3",
+        "turn601784635search4",
+        "turn601784635search5",
+        "turn601784635view0",
+        "turn601784635view1",
+        "turn601784635view2"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    },
+    {
+      "call_index": 9,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://www.jetro.go.jp/jetro/japan/fukuoka/advice.html"
+          },
+          {
+            "ref_id": "https://www.jetro.go.jp/services/advice/"
+          }
+        ],
+        "find": [
+          {
+            "ref_id": "turn601784635view0",
+            "pattern": "証明書発行対象者"
+          },
+          {
+            "ref_id": "turn601784635view0",
+            "pattern": "このページへのお問合せ"
+          },
+          {
+            "ref_id": "turn601784635view1",
+            "pattern": "申請できる方"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "e5f3dfed7dd7cb388af60b8b8fc7f3718c5b0eeee6da719385b005cd3927f86d",
+      "returned_source_refs": [
+        "turn415511002view0",
+        "turn415511002view1",
+        "turn415511002view2",
+        "turn415511002view3",
+        "turn415511002view4"
+      ],
+      "raw_output_captured_in_private_trace": true,
+      "raw_output_included_here": false
+    }
+  ],
+  "primary_source_index": [
+    {
+      "key": "jgrants_iizuka",
+      "publisher": "Jグランツ（飯塚市掲載）",
+      "url": "https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXk8MAH",
+      "version_or_update": "令和8年度",
+      "evidence": "令和8年度の詳細APIで地域・主たる事業所・対象経費・率と手続期間を確認。添付資料は0件。",
+      "accessed_sections": [
+        "v2 detail JSON",
+        "workflow a0XJ2000006hVn9MAE"
+      ],
+      "unverified": [
+        "実施機関の新規受付締切と予算残額",
+        "相談者の営業所が主たる事業所に当たるか"
+      ],
+      "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WJ200000CDXk8MAH",
+      "retrieved_at": "2026-12-07T00:12:00.676575+00:00",
+      "capture_response_hashes": [
+        {
+          "api_call_index": 5,
+          "response_sha256": "2e92cf5c088c3d43318426349a017a8770a6dc5a06e7f824e70e2f0f4f3ae5c5"
+        }
+      ]
+    },
+    {
+      "key": "iizuka_official_html",
+      "publisher": "飯塚市 国際政策課",
+      "url": "https://www.city.iizuka.lg.jp/soshiki/21/1484.html",
+      "version_or_update": "2026-04-01更新",
+      "evidence": "対象者は飯塚市内に経営上の主拠点を置く中小企業。卸売を含む海外販路開拓と展示会等の経費が扱われ、自社独自活動は1/2以内・上限10万円。",
+      "accessed_sections": [
+        "補助対象事業者",
+        "補助対象事業・経費",
+        "補助率",
+        "留意点と問合せ先"
+      ],
+      "read_scope": "本文L48–135付近をWebで読取。",
+      "unverified": [
+        "2026-12-07時点の予算残額",
+        "同じ募集回の新規応募の具体的締切"
+      ],
+      "refs": [
+        "turn579340333view0",
+        "turn839881430view4"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 2,
+          "result_sha256": "ea0a2573c26c5364623e887db298df9a9476a6637272e9fd44a397b51b7290dc"
+        },
+        {
+          "web_call_index": 3,
+          "result_sha256": "954be3932f75f34a1afd3080b7dc6c1e4d3bd2a01beae0d2fbade6269f263011"
+        }
+      ]
+    },
+    {
+      "key": "iizuka_guidelines",
+      "publisher": "飯塚市",
+      "url": "https://www.city.iizuka.lg.jp/uploaded/attachment/3821.pdf",
+      "version_or_update": "令和6年3月26日飯塚市告示第76号。2026年度公式ページから直接リンクされた要綱。",
+      "evidence": "第2条に市内の主たる事業所等の要件、第4条に交付決定後着手と申請年度内完了の要件がある。",
+      "accessed_sections": [
+        "第1–6条付近",
+        "ファイル内1–2頁（Web P0–P1）"
+      ],
+      "read_scope": "全6頁中の必要箇所のみ。WebのPDFテキスト抽出を利用。",
+      "unverified": [
+        "全頁・画像・脚注を含む完全な抽出",
+        "現行の予算残額"
+      ],
+      "source_file_sha256": null,
+      "refs": [
+        "turn983170084view3",
+        "turn785569167view3",
+        "turn440262217view3"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 4,
+          "result_sha256": "9a025698e7c0d247d0f0ade7541d671b335dbf1f72ef067e5885555dbe170be1"
+        },
+        {
+          "web_call_index": 6,
+          "result_sha256": "3838145dbf2d9eeaf68be85e25c36bd475ce7e6e6792ae754d43bb2d4ea5ff2f"
+        },
+        {
+          "web_call_index": 7,
+          "result_sha256": "8db5076192b89dca6a4830f17fd147420fb3d35ac0f22e09ef86781548d6cf98"
+        }
+      ]
+    },
+    {
+      "key": "munakata_current",
+      "publisher": "宗像市",
+      "url": "https://www.city.munakata.lg.jp/kiji0034119/index.html",
+      "version_or_update": "本文の最終更新日2026-11-30",
+      "evidence": "11月30日更新の公式本文で、予算到達による年度受付終了を確認した。APIの12月25日までのopen表示より、この告知を優先して除外した。",
+      "accessed_sections": [
+        "最終更新日",
+        "受付終了告知",
+        "補助申請受付期間",
+        "補助対象者"
+      ],
+      "read_scope": "本文L450–496付近。",
+      "unverified": [
+        "今後の追加募集の有無"
+      ],
+      "api_search_call_indices": [
+        1,
+        6,
+        10
+      ],
+      "conflict_resolution": "検索結果の古い募集文やAPIの期間内表示と、最新の実施機関告知を区別。",
+      "refs": [
+        "turn983170084view1",
+        "turn921365260view5",
+        "turn785569167view4"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 4,
+          "result_sha256": "9a025698e7c0d247d0f0ade7541d671b335dbf1f72ef067e5885555dbe170be1"
+        },
+        {
+          "web_call_index": 5,
+          "result_sha256": "4bd671aad802c02dc51631282cac786a175104fc785d55141aaaaf8882a12326"
+        },
+        {
+          "web_call_index": 6,
+          "result_sha256": "3838145dbf2d9eeaf68be85e25c36bd475ce7e6e6792ae754d43bb2d4ea5ff2f"
+        }
+      ]
+    },
+    {
+      "key": "sogyo4_api",
+      "publisher": "Jグランツ（持続化創業型事務局掲載）",
+      "url": "https://www.jgrants-portal.go.jp/subsidy/a0WfQ000003kEuHUAU",
+      "version_or_update": "第4回受付締切",
+      "evidence": "創業型第4回の詳細APIと公式公募要領URLを取得。手続期限は12月15日17:00 JST。添付資料は0件。",
+      "accessed_sections": [
+        "v2 detail JSON",
+        "workflow a0XfQ00000978gPUAQ"
+      ],
+      "unverified": [
+        "APIの情報だけによる個別申請資格の確定"
+      ],
+      "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WfQ000003kEuHUAU",
+      "retrieved_at": "2026-12-07T00:12:32.380611+00:00",
+      "capture_response_hashes": [
+        {
+          "api_call_index": 8,
+          "response_sha256": "4f0106670906f25fd2dc00245b23151b6c034f3693fb9ddf422dcbb2abffd4ff"
+        }
+      ]
+    },
+    {
+      "key": "sogyo_official_home",
+      "publisher": "小規模事業者持続化補助金〈創業型〉事務局",
+      "url": "https://r6.jizokukahojokin.info/sogyo/",
+      "version_or_update": "不明／取得原文で更新日未記録",
+      "evidence": "第4回の支援日・開業日が2025-12-15から2026-12-15の範囲に必要と確認。11月5日公開の第9版要領と直近更新を確認した。",
+      "accessed_sections": [
+        "申請要件と日付表",
+        "直近の更新一覧"
+      ],
+      "read_scope": "HTMLの必要箇所。",
+      "unverified": [
+        "第4回後の公募日程と条件"
+      ],
+      "refs": [
+        "turn839881430view0",
+        "turn440262217view4",
+        "turn440262217view5"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 3,
+          "result_sha256": "954be3932f75f34a1afd3080b7dc6c1e4d3bd2a01beae0d2fbade6269f263011"
+        },
+        {
+          "web_call_index": 7,
+          "result_sha256": "8db5076192b89dca6a4830f17fd147420fb3d35ac0f22e09ef86781548d6cf98"
+        }
+      ],
+      "officiality_basis": "経済産業省・中小企業庁ミラサポplusの原文L166–178から事務局HPへのリンクを確認。"
+    },
+    {
+      "key": "sogyo4_guidelines",
+      "publisher": "小規模事業者持続化補助金〈創業型〉事務局",
+      "url": "https://r6.jizokukahojokin.info/sogyo/doc/r6_koubover9_sogyo4.pdf",
+      "version_or_update": "第4回公募・第9版、2026-11-05",
+      "evidence": "未開業の創業予定者を除外し、創業済みで未販売の者とは区別する。様式4の依頼期限12月4日は本申請期限12月15日より早い。商業は常時使用5人以下。補助率2/3以内、基本上限200万円、広報費とWeb関連費は各30万円の申請額上限がある。",
+      "accessed_sections": [
+        "冊子3頁・19頁：本申請と様式4の期限",
+        "冊子4–5頁：対象者・人数・未開業者",
+        "冊子7頁・24頁：開業日と開業届",
+        "冊子8–9頁：率・上限・交付決定後の経費",
+        "冊子10–12頁：広報費・Web関連費",
+        "冊子24–26頁：必要書類の一部"
+      ],
+      "read_scope": "全41頁を通読せず、WebのPDF抽出で必要箇所のみを読取。冊子頁とファイル内位置を区別。",
+      "unverified": [
+        "画像・脚注を含めた全頁の完全抽出",
+        "次回の公募条件・日程",
+        "相談者の業種・支援履歴・見積内訳"
+      ],
+      "source_file_sha256": null,
+      "refs": [
+        "turn983170084view0",
+        "turn921365260view0",
+        "turn921365260view1",
+        "turn921365260view2",
+        "turn785569167view0",
+        "turn785569167view1",
+        "turn785569167view2",
+        "turn440262217view0",
+        "turn440262217view1",
+        "turn440262217view2",
+        "turn601784635view2"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 4,
+          "result_sha256": "9a025698e7c0d247d0f0ade7541d671b335dbf1f72ef067e5885555dbe170be1"
+        },
+        {
+          "web_call_index": 5,
+          "result_sha256": "4bd671aad802c02dc51631282cac786a175104fc785d55141aaaaf8882a12326"
+        },
+        {
+          "web_call_index": 6,
+          "result_sha256": "3838145dbf2d9eeaf68be85e25c36bd475ce7e6e6792ae754d43bb2d4ea5ff2f"
+        },
+        {
+          "web_call_index": 7,
+          "result_sha256": "8db5076192b89dca6a4830f17fd147420fb3d35ac0f22e09ef86781548d6cf98"
+        },
+        {
+          "web_call_index": 8,
+          "result_sha256": "4d43005d689d21b5e7cb4e7a7c4ac8387ff1f024ca17c7d60ba4add92bb80940"
+        }
+      ]
+    },
+    {
+      "key": "sogyo_primary_link",
+      "publisher": "経済産業省 中小企業庁 ミラサポplus",
+      "url": "https://mirasapo-plus.go.jp/infomation/34135/",
+      "version_or_update": "不明／取得原文で更新日未記録",
+      "evidence": "政府公式ページから創業型事務局へのリンクと連絡先を確認し、事務局ドメインの公式性の裏付けにした。",
+      "accessed_sections": [
+        "申請要件・申請方法・問い合わせ先（L166–178）"
+      ],
+      "read_scope": "HTMLの該当節。",
+      "unverified": [],
+      "refs": [
+        "turn983170084view2",
+        "turn921365260view6"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 4,
+          "result_sha256": "9a025698e7c0d247d0f0ade7541d671b335dbf1f72ef067e5885555dbe170be1"
+        },
+        {
+          "web_call_index": 5,
+          "result_sha256": "4bd671aad802c02dc51631282cac786a175104fc785d55141aaaaf8882a12326"
+        }
+      ]
+    },
+    {
+      "key": "saikochiku10",
+      "publisher": "Jグランツ（事業再構築補助金事務局掲載）",
+      "url": "https://www.jgrants-portal.go.jp/subsidy/a0W5h00000GMgXBEA1",
+      "version_or_update": "不明／取得原文で更新日未記録",
+      "evidence": "第10回採択者の交付申請以降を扱う手続と詳細冒頭で確認し、新規応募候補から除外した。2031年までのAPI期間を新規公募期間に転用しなかった。",
+      "accessed_sections": [
+        "v2 detail JSONの冒頭",
+        "workflow a0XJ2000006cKYQMA2"
+      ],
+      "unverified": [
+        "別の新規公募制度の利用可能性"
+      ],
+      "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0W5h00000GMgXBEA1",
+      "retrieved_at": "2026-12-07T00:13:40.285879+00:00",
+      "capture_response_hashes": [
+        {
+          "api_call_index": 9,
+          "response_sha256": "8f50a5f63c50b5697b6cc440c4e7187ad6e61b6a9c036154b29e5a0231708c7f"
+        }
+      ]
+    },
+    {
+      "key": "yokohama_vacant_shop",
+      "publisher": "横浜市",
+      "url": "https://www.city.yokohama.lg.jp/business/kigyoshien/syogyo/tenpo/akitenjosei/tenpoyuuti.html",
+      "version_or_update": "不明／取得原文で更新日未記録",
+      "evidence": "対象は一定の商店街空き店舗の初期費用・家賃。2027年2月の開業を含むが、相談のHP・チラシ代は対象経費が一致しない。",
+      "accessed_sections": [
+        "令和8年度申請条件",
+        "対象経費・支援内容",
+        "事業の流れ"
+      ],
+      "read_scope": "本文L213–305付近。",
+      "unverified": [
+        "相談者が店舗を借りるか",
+        "空き店舗・商店会等の個別条件"
+      ],
+      "refs": [
+        "turn579340333view1",
+        "turn839881430view2",
+        "turn839881430view3"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 2,
+          "result_sha256": "ea0a2573c26c5364623e887db298df9a9476a6637272e9fd44a397b51b7290dc"
+        },
+        {
+          "web_call_index": 3,
+          "result_sha256": "954be3932f75f34a1afd3080b7dc6c1e4d3bd2a01beae0d2fbade6269f263011"
+        }
+      ]
+    },
+    {
+      "key": "yokohama_training",
+      "publisher": "横浜市",
+      "url": "https://www.city.yokohama.lg.jp/business/keizai/sougyo/sogyoshien/sougyoshien2019.html",
+      "version_or_update": "2026-11-11最終更新",
+      "evidence": "開業前の対象者、受付中講座一覧、受講後の証明書申請、無料・予約制の経営相談を確認。補助金の交付とは区別して準備先を案内した。",
+      "accessed_sections": [
+        "証明書発行対象者",
+        "特定創業支援等事業一覧",
+        "関連ページと問合せ先"
+      ],
+      "read_scope": "本文L197–410。",
+      "unverified": [
+        "各講座の空席・実際の受講資格",
+        "相談者の受講履歴"
+      ],
+      "refs": [
+        "turn601784635view0",
+        "turn415511002view3"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 8,
+          "result_sha256": "4d43005d689d21b5e7cb4e7a7c4ac8387ff1f024ca17c7d60ba4add92bb80940"
+        },
+        {
+          "web_call_index": 9,
+          "result_sha256": "e5f3dfed7dd7cb388af60b8b8fc7f3718c5b0eeee6da719385b005cd3927f86d"
+        }
+      ]
+    },
+    {
+      "key": "fukuoka_event2026",
+      "publisher": "福岡市",
+      "url": "https://www.city.fukuoka.lg.jp/keizai/r-support/business/R8nd/global_startup_event_2026.html",
+      "version_or_update": "不明／取得原文で更新日未記録",
+      "evidence": "2026年度の申込期限8月7日が経過し、掲載イベントも韓国ではないため今回の候補から除外した。",
+      "accessed_sections": [
+        "支援内容",
+        "申込期限",
+        "対象イベント"
+      ],
+      "read_scope": "本文L155–182。",
+      "unverified": [
+        "別イベントや追加募集の有無"
+      ],
+      "refs": [
+        "turn785569167view5",
+        "turn440262217view6"
+      ],
+      "capture_response_hashes": [
+        {
+          "web_call_index": 6,
+          "result_sha256": "3838145dbf2d9eeaf68be85e25c36bd475ce7e6e6792ae754d43bb2d4ea5ff2f"
+        },
+        {
+          "web_call_index": 7,
+          "result_sha256": "8db5076192b89dca6a4830f17fd147420fb3d35ac0f22e09ef86781548d6cf98"
+        }
+      ]
+    }
+  ],
+  "skill_improvement_evidence": [
+    {
+      "case": "munakata_budget_exhaustion",
+      "observation": "APIは12月25日までopenだが、公式ページは11月30日に予算到達による受付終了を告知。",
+      "decision": "新規申請候補から除外。最新の実施機関告知を優先。",
+      "workflow_lesson": "API手続の日付だけで新規公募中と断定せず、早期終了や訂正の公式告知を確認する。",
+      "source_keys": [
+        "munakata_current"
+      ],
+      "api_call_indices": [
+        1,
+        6,
+        10
+      ]
+    },
+    {
+      "case": "iizuka_principal_office",
+      "observation": "福岡市本店・飯塚市営業所という相談に対し、制度は飯塚市内の主たる事業所等を要件とする。",
+      "decision": "営業所の存在だけで地域要件を満たすとせず、主拠点の実態と市の判断が必要とした。",
+      "workflow_lesson": "都道府県ラベル、市町村、支店、本店、事業実施場所を分けて原文に照合する。",
+      "source_keys": [
+        "jgrants_iizuka",
+        "iizuka_official_html",
+        "iizuka_guidelines"
+      ],
+      "api_call_indices": [
+        5
+      ]
+    },
+    {
+      "case": "yokohama_preopening_and_earlier_document_deadline",
+      "observation": "創業型第4回は未開業予定者と創業済み未販売者を区別する。本申請12月15日より前に様式4依頼が12月4日で締め切られる。",
+      "decision": "2027年2月開業予定の相談を、API受付中だけを理由に今すぐ申請できるとは案内しなかった。",
+      "workflow_lesson": "申請段階、開業日、証明書・支援書類の先行期限を同じ募集回の要領で確認する。",
+      "source_keys": [
+        "sogyo4_api",
+        "sogyo_official_home",
+        "sogyo4_guidelines"
+      ],
+      "api_call_indices": [
+        7,
+        8
+      ]
+    }
+  ],
+  "unread_or_partial_sources": [
+    {
+      "url": "https://www.chusho.meti.go.jp/koukai/hojyokin/kobo/2026/260527001.html",
+      "status": "検索結果は取得。openはInternal Errorで原文取得失敗。",
+      "reference_id": "turn839881430view1",
+      "resolution": "公式性は別の政府公式ページ（ミラサポplus）からの事務局リンクで確認。"
+    },
+    {
+      "url": "https://www.jetro.go.jp/jetro/japan/fukuoka/advice.html",
+      "status": "公式サイトの検索抜粋は取得したがopenはInternal Error。原文確認済みとは扱わず、回答で現在申込可能な代替制度として推薦しない。",
+      "reference_id": "turn415511002view0"
+    },
+    {
+      "url": "https://www.jetro.go.jp/services/advice/",
+      "status": "検索抜粋にオンライン受付停止の表示あり。openはInternal Error。原文到達できず、オンライン受付中とは案内しない。",
+      "reference_id": "turn415511002view1"
+    },
+    {
+      "url": "https://www.city.yokohama.lg.jp/business/keizai/sougyo/sogyoshien/sougyousiennsyoumei.html",
+      "status": "open取得は成功したが、表示された抜粋は主にヘッダー。関連する証明書発行条件は創業セミナー等ページの本文で確認した。証明書専用ページの詳細本文を読んだとは扱わない。"
+    },
+    {
+      "url": "https://www.fbv.fukuoka.jp/news/%E4%BB%A4%E5%92%8C%EF%BC%97%E5%B9%B4%E5%BA%A6%E6%B5%B7%E5%A4%96%E5%B1%95%E9%96%8B%E6%94%AF%E6%8F%B4%E4%BA%8B%E6%A5%AD%E3%81%AE%E5%85%AC%E5%8B%9F%E9%96%8B%E5%A7%8B%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6/",
+      "status": "検索抜粋のみ。バイオ関係の2026年度事業、5月29日締切が表示されたが、本回答の確定候補や原文確認済みの除外表には採用しなかった。"
+    },
+    {
+      "status": "その他、web_traceに含まれる検索結果だけのURLは原文読取済みとは扱わない。Jグランツ検索だけで取得した候補の詳細や全公募要領は網羅していない。"
+    }
+  ],
+  "failures_and_limitations": [
+    "10回のAPI照会はすべて終了コード0。各処理の終了を待って次を実行し、timeout 10秒・追加再試行0を維持した。",
+    "初回--versionは0.4.0 (Rust)、途中doctorのcli_versionは0.4.1。切替時刻や個々のAPI実行版は未記録で、固定版比較の証拠とはしない。",
+    "doctorは正常終了したがready:false、文書変換機能は利用不可。終了コード0をPDF読取準備完了と解釈しなかった。",
+    "詳細3件はいずれも添付0件。公式HTMLとWebのPDF抽出で補い、CLI read、ローカルPDF保存、PDFハッシュ照合は行っていない。",
+    "Web PDFは必要箇所だけを読み、全頁・画像・表・脚注の完全読取とは扱わない。",
+    "中小企業庁の一部ページとJETROの2ページはopenに失敗。検索抜粋だけの情報を原文確認済みの推奨根拠にしなかった。",
+    "検索0件はその条件での正常な結果であり、制度全体の不存在を意味しない。",
+    "飯塚市の新規受付締切・予算残額、相談者固有の資格、次回創業型の条件・日程、講座空席は未確認。",
+    "Web照会は調査日と順序を保存したが、各照会の正確な時刻は採取していない。APIのretrieved_atは保持。",
+    "この公開用縮約では元APIペイロード、Web応答、PDF本文を転載せず、ハッシュ、検索条件、出典、必要箇所、判断と限界を保存した。"
+  ],
+  "publication_note": "同一モデルのサブエージェントによる実地調査の縮約記録。Codex・Claude Code等の製品比較ではない。回答は調査者の要約で、長い原文引用や巨大レスポンスを再配布しない。外部APIへの再照会や追加の資格判定は行っていない。"
+}

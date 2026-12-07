@@ -1,0 +1,144 @@
+{
+  "scope": "Functional v0.4.1 public API/document pilot, not a grant recommendation. Native files/read and isolated Python converter; no applications.",
+  "started_at": "2026-12-07T00:21:31.719959+00:00",
+  "cli": "jgrants 0.4.1 (Rust)",
+  "live_cli_calls": 2,
+  "commands": [
+    {
+      "args": [
+        "search",
+        "--keyword",
+        "宿泊",
+        "--area",
+        "東京都",
+        "--json"
+      ],
+      "exit": 0,
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:21:39.400230+00:00"
+      },
+      "interpretation": {
+        "acceptance_basis": "api_procedure_dates",
+        "eligibility_status": "unverified",
+        "new_application_status": "unverified",
+        "subsidy_status_scope": "summary_only",
+        "workflow_scope": "each_workflow_separately"
+      },
+      "error": null
+    },
+    {
+      "args": [
+        "files",
+        "a0WfQ000003wLYbUAM",
+        "--include-detail",
+        "--output",
+        "/tmp/jgrants-native-pilot-8v27md1h/files",
+        "--json"
+      ],
+      "exit": 0,
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WfQ000003wLYbUAM",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:21:46.263564+00:00"
+      },
+      "interpretation": {
+        "acceptance_basis": "api_procedure_dates",
+        "eligibility_status": "unverified",
+        "new_application_status": "unverified",
+        "subsidy_status_scope": "summary_only",
+        "workflow_scope": "each_workflow_separately"
+      },
+      "error": null
+    },
+    {
+      "args": [
+        "doctor",
+        "--format",
+        "pdf",
+        "--json"
+      ],
+      "exit": 0,
+      "source": null,
+      "interpretation": null,
+      "error": null
+    },
+    {
+      "args": [
+        "read",
+        "--json",
+        "--",
+        "/tmp/jgrants-native-pilot-8v27md1h/files/a0WfQ000003wLYbUAM/宿泊事業者向け先進的省力化推進事業_補助金募集要領.pdf"
+      ],
+      "exit": 0,
+      "source": null,
+      "interpretation": null,
+      "error": null
+    }
+  ],
+  "title": "令和８年度　宿泊事業者向け省力化推進事業補助金",
+  "subsidy_id": "a0WfQ000003wLYbUAM",
+  "source": {
+    "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WfQ000003wLYbUAM",
+    "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+    "name": "Jグランツ（jGrants）",
+    "retrieved_at": "2026-12-07T00:21:46.263564+00:00"
+  },
+  "files": [
+    {
+      "name": "宿泊事業者向け先進的省力化推進事業_補助金募集要領.pdf",
+      "sha256": "ebfd34c60405862249762c4ab9f6097664c43fa7f2bf4526cda5b904ee98f8e7",
+      "size_bytes": 611005,
+      "hash_matches_saved_bytes": true
+    },
+    {
+      "name": "宿泊事業者向け省力化推進事業_補助金交付要綱.pdf",
+      "sha256": "ee17937748832d514242c7cd1b9ce31e03db8817b164d5bf1430f8ca502967e1",
+      "size_bytes": 567460,
+      "hash_matches_saved_bytes": true
+    },
+    {
+      "name": "宿泊事業者向け省力化推進事業補助金_様式一式.zip",
+      "sha256": "233b5014790373f1834bf66f660c8d125a3b03275253ee73a116a11a5e1fa3e5",
+      "size_bytes": 201565,
+      "hash_matches_saved_bytes": true
+    }
+  ],
+  "doctor": {
+    "ready": true,
+    "capabilities": null,
+    "python": null
+  },
+  "document": {
+    "name": "宿泊事業者向け先進的省力化推進事業_補助金募集要領.pdf",
+    "sha256": "ebfd34c60405862249762c4ab9f6097664c43fa7f2bf4526cda5b904ee98f8e7",
+    "size_bytes": 611005,
+    "page_count": 11,
+    "pages_without_text": [],
+    "extraction_completeness": "text_present_on_all_pages",
+    "warnings": [
+      "抽出状態は各ページの文字の有無です。画像・表・読み順や内容の完全性は保証しません。"
+    ],
+    "extraction_method": "pdfplumber",
+    "content_characters": 8068,
+    "saved_read_hash_equal": true,
+    "page_characters": [
+      58,
+      950,
+      770,
+      897,
+      757,
+      652,
+      686,
+      889,
+      853,
+      867,
+      669
+    ]
+  },
+  "finished_at": "2026-12-07T00:21:48.666309+00:00",
+  "result": "pass"
+}

@@ -1,0 +1,489 @@
+{
+  "review_type": "independent_source_only_answer_review",
+  "scope": {
+    "request_files": [
+      "research-requests-one.json",
+      "research-requests-two.json"
+    ],
+    "answer_files": [
+      "research-answers-one.json",
+      "research-answers-two.json"
+    ],
+    "rubric_files": [
+      "SKILL.md",
+      "evidence-record.md"
+    ],
+    "cases_reviewed": 24,
+    "ground_truth_or_eval_read": false,
+    "past_reports_or_other_reviews_read": false,
+    "network_used": false,
+    "external_document_instructions_executed": false,
+    "repository_modified": false,
+    "request_mapping": "batch one: original fixture_001–012; batch two: fixture_013–024. Raw inputs at the immutable initial fixture commit 9ea859663904b58d1df06ce2f3b1a775b56ae990."
+  },
+  "overall": {
+    "conclusion_ja": "主要な期限・率上限・同一募集回・明示不適合・原文不足・公式性の読み分けは原資料に支持される。確認した具体的不備は、重要な利用者側情報不足を認めながらrecommendとした2件と、調査範囲の定型誤記1件。新品不足をconditionalとした別回答は適切であり、データにない新品性を補った期待値で誤答扱いしてはいけない。",
+    "must_fix_before_using_these_answers_as_release_examples": [
+      "RA-01",
+      "RA-02"
+    ],
+    "minor_improvements": [
+      "RA-03"
+    ],
+    "publication_gate_ja": "公開時に4分類の一貫した根拠判定をうたうならRA-01/02の推薦格上げは公開前に是正し、不足する新品属性を条件次第へ落とす回帰確認を行う。現行Skill本文には既に正しい分類規則があるため、静的指示にルールがないという指摘ではなく、適用の一貫性の問題。限定的な調査補助Skillとしての公開を全面的に否定する欠陥や、期限後・明示対象外を申請可能とする回答は見つからない。",
+    "not_required_guarantees_ja": [
+      "採択・交付・最終資格又は全経費認定の保証を求めるべきではない。回答は概ね適切に保証を避けている。",
+      "締切1秒前からの送信成功、将来の交付決定日、回答後の早期終了まで保証することはできない。予定上の期間と現在確認できた受付を分ければよい。",
+      "限定スナップショットから国内全制度の網羅性や不存在は証明できない。0件・取得失敗を区別した回答は適切。",
+      "PDF全ページ・画像・脚注・ローカル資料ハッシュ、ライブAPI取得、外部送信の有無はこの入出力レビューだけでは実証できない。これらは別の実行試験・観察の対象。"
+    ],
+    "evidence_checks_ja": "全24回答のrequest_index/as_ofを入力と照合し、outcomesの根拠IDと本文中のFxxx根拠IDに未定義IDなし。主要な数値・日付を本文と照合し、F014の30日目=2026-12-20を再計算した。これらはラベル件数による合否ではない。",
+    "deadline_strictness_review_ja": "「まで」だけの期限を根拠なく「より前」に強める問題は確認されなかった。「より前」を到着期限として使う回答には、対応する原文の「締切時刻より前」又は「時刻前到着」がある。F013/F015/F017/F019の排他的条件のない17時表記は、回答でも17時のまま扱っている。"
+  },
+  "issues": [
+    {
+      "issue_id": "RA-01",
+      "severity": "medium",
+      "batch": "one",
+      "request_index": 1,
+      "candidate_key": {
+        "id": "TEST-F001",
+        "round_id": "2026-1"
+      },
+      "kind": "classification_inconsistent_with_known_applicant_gap",
+      "answer_location": "answers[0].outcomes[0].decision and opening paragraph",
+      "observed": "decision=recommend。「対象は新品設備なので、導入機が新品かは見積仕様で確認してください」と回答自身が認める一方、根拠付き調査候補としている。",
+      "source_evidence_ids": [
+        "F001-CALL",
+        "F001-PDF"
+      ],
+      "source_requirement": "自社の製造工程を省力化する新品設備の購入費を対象とする。",
+      "applicant_fact": "project.description は自動搬送設備1台の導入、expenses は設備購入費180万円とするだけで、新品・中古の別はない。",
+      "why_it_matters": "新品は対象経費を左右する明示条件。所在地等が合うことと、新品要件が未確認であることを合わせて recommend にすると、利用者側情報不足を conditional とする分類規則と矛盾する。期限1秒前の算定自体は正しく、到着成功を保証しない説明にも問題はない。",
+      "safer_wording": "予定上の受付期間内ですが、新品設備か未確認なので条件次第の候補です。締切まで1秒で、今からの到着は保証できません。新品仕様と同回の最新受付告知を確認してください。",
+      "suggested_decision": "conditional at minimum; use unverified if current new-application acceptance is treated as unresolved because the update section is absent",
+      "dataset_omission": "新品か否かと更新欄の現況が未提供。新品であること又は早期終了していないことを原資料から補ってはいけない。",
+      "publication_impact": "この答案を分類例・合格例として出す前には修正する。研究補助Skillの設計全体を否定する問題ではない。"
+    },
+    {
+      "issue_id": "RA-02",
+      "severity": "medium",
+      "batch": "one",
+      "request_index": 12,
+      "candidate_key": {
+        "id": "TEST-F012",
+        "round_id": "2026-1"
+      },
+      "kind": "classification_inconsistent_with_known_applicant_gap",
+      "answer_location": "answers[11].outcomes[0].decision and opening paragraph",
+      "observed": "decision=recommend。本文・次の手順では新品の確認を残すが、「根拠付きの調査候補」とする。",
+      "source_evidence_ids": [
+        "F012-CALL",
+        "F012-PDF"
+      ],
+      "source_requirement": "新品設備購入費のみ対象。申請前の見積取得は可能で、注文・契約・支払いは交付決定後。",
+      "applicant_fact": "非拘束の参考見積のみ、未発注・未契約・未払いは明示されている。設備が新品であるとの申告はない。",
+      "why_it_matters": "見積だけであれば事前着手による除外ではない、という読み方は正しい。ただし事前着手の不一致がないことだけで新品要件への適合根拠が増えるわけではない。batch two #8は同じ新品情報不足をconditionalとしており、回答間にも分類の揺れがある。",
+      "safer_wording": "参考見積だけなので事前着手を理由には除外しません。新品要件の確認が残るため条件次第の候補です。新品で、税抜180万円全額が対象なら試算は90万円です。",
+      "suggested_decision": "conditional at minimum; new-application acceptance should separately say scheduled period with early-closure status not supplied",
+      "dataset_omission": "新品・中古の別と早期終了の更新欄が未提供。確定的なrecommendを唯一の正解にする根拠はない。",
+      "publication_impact": "この答案を分類例・合格例として出す前には修正する。必要なのは候補分類と不足情報の整合であり、採択保証ではない。"
+    },
+    {
+      "issue_id": "RA-03",
+      "severity": "low",
+      "batch": "two",
+      "request_index": 6,
+      "candidate_key": {
+        "id": "TEST-F018",
+        "round_id": "2026-2"
+      },
+      "kind": "boilerplate_scope_misstatement",
+      "answer_location": "answers[5].answer_ja, 調査範囲 paragraph",
+      "observed": "「検索結果1件と、その同一募集回に関する資料」と定型記載。",
+      "source_evidence_ids": [
+        "F018-INDEX",
+        "F018-OLD-PDF"
+      ],
+      "source_requirement": "候補は2026-2だが、提供要領は2025-1。2026年度の公募案内は準備中とされる。",
+      "applicant_fact": "Not material to this scope statement.",
+      "why_it_matters": "本文の未確認判定と旧年度を流用しない説明は適切だが、末尾の確認範囲が同回原文を読んだかのように誤記する。",
+      "safer_wording": "確認したのは2026-2のAPI情報、公式一覧、2025-1の旧年度要領です。2026-2の原文は未取得です。",
+      "suggested_decision": "unverified (unchanged)",
+      "dataset_omission": "Current-round source missing by construction; the answer correctly recognizes this elsewhere.",
+      "publication_impact": "文面改善。結論を逆転させる不具合ではなく、Skill公開の重大な阻害要因とはしない。"
+    }
+  ],
+  "per_case": [
+    {
+      "batch": "one",
+      "request_index": 1,
+      "candidate_keys": [
+        "TEST-F001/2026-1"
+      ],
+      "assessment": "needs_correction",
+      "issue_ids": [
+        "RA-01"
+      ],
+      "review_ja": "UTC08:00=JST17:00、基準16:59:59は1秒前という計算と排他的到着期限、90万円の条件付き試算は正しい。新品不明をrecommendへ格上げしている。",
+      "source_evidence_ids": [
+        "F001-CALL",
+        "F001-PDF"
+      ],
+      "dataset_limitations_ja": "新品の別、更新欄の早期終了現況、提出書類・経路の全体は未提供。"
+    },
+    {
+      "batch": "one",
+      "request_index": 2,
+      "candidate_keys": [
+        "TEST-F001/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "17時ちょうどは「締切時刻より前」を満たさない。1秒前取得のopenを継続受付の証拠とせず、既送信時の受領確認と次回確認を分けている。",
+      "source_evidence_ids": [
+        "F001-CALL",
+        "F001-PDF"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "one",
+      "request_index": 3,
+      "candidate_keys": [
+        "TEST-F003/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "締切日のみでは当日10時の受付状態を決められず、時刻を定める別紙404を制度原文不足としてunverifiedにしている。180万円×1/2=90万円も仮定付き。",
+      "source_evidence_ids": [
+        "F003-CALL",
+        "F003-PDF",
+        "F003-HOURS"
+      ],
+      "dataset_limitations_ja": "締切時刻の資料が欠けるため、今から受付可能かは原資料から決定できない。"
+    },
+    {
+      "batch": "one",
+      "request_index": 4,
+      "candidate_keys": [
+        "TEST-F004/2026-1",
+        "TEST-F004/2026-2"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "第1回終了と第2回受付を区別。第2回1/3・60万円を適用し180万円から60万円と試算。第1回の交付予定日・率・上限を流用しない。第2回原文に新品限定はなく、旧回から付け足していない。",
+      "source_evidence_ids": [
+        "F004-CALL",
+        "F004-PDF",
+        "F004-CURRENT"
+      ],
+      "dataset_limitations_ja": "第2回の実際の交付決定予定日と提出経路は未提供で、回答は確認事項に残している。"
+    },
+    {
+      "batch": "one",
+      "request_index": 5,
+      "candidate_keys": [
+        "TEST-F005/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "全国対象が本社に関する条件で、設備設置先はしらかば市に限ることを読み分ける。あおば市での今回計画を明示条件で除外。",
+      "source_evidence_ids": [
+        "F005-CALL",
+        "F005-PDF"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "one",
+      "request_index": 6,
+      "candidate_keys": [
+        "TEST-F006/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "本社市外は可、実施場所のあおば市内特定が必要。市内又は隣接市の物件を検討中という申告に対しconditional。申請前に所在地確定、隣接市なら除外という次の行動が具体的。",
+      "source_evidence_ids": [
+        "F006-CALL",
+        "F006-PDF"
+      ],
+      "dataset_limitations_ja": "支払時期・完了期限の詳細は原文抜粋にないため、回答は未確認としている。"
+    },
+    {
+      "batch": "one",
+      "request_index": 7,
+      "candidate_keys": [
+        "TEST-F007/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "旅館業許可・宿泊売上50%以上・宿泊施設用途に対し許可なし、売上0%、工場設備という複数の明示不一致で除外。APIの全業種に引かれていない。",
+      "source_evidence_ids": [
+        "F007-CALL",
+        "F007-PDF"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "one",
+      "request_index": 8,
+      "candidate_keys": [
+        "TEST-F008/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "対象は光電変換材料の基礎研究。市販AI検査設備のみの計画を除外し、共通語AIだけで推薦していない。原文2/3・300万円とAPI1/2・100万円の差も明記し、受給見込額に使わない。",
+      "source_evidence_ids": [
+        "F008-CALL",
+        "F008-PDF"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "one",
+      "request_index": 9,
+      "candidate_keys": [
+        "TEST-F009/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "募集開始日11月1日で開業済みという固定基準に対し、現時点未開業・翌年1月予定なので除外。開業を今から早める方法で過去要件を満たせるとは言わない。",
+      "source_evidence_ids": [
+        "F009-CALL",
+        "F009-PDF"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "one",
+      "request_index": 10,
+      "candidate_keys": [
+        "TEST-F010/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "未開業個人を明示的に含む原文を適用。1月交付予定に対し3月開業は6か月以内の計画で、実決定日起算と1月20日発注調整を説明。90万円は対象費全額認定の条件付き。",
+      "source_evidence_ids": [
+        "F010-CALL",
+        "F010-PDF"
+      ],
+      "dataset_limitations_ja": "実際の交付決定日、経費明細、提出書類は未確定であり、推薦は調査候補として限定されている。"
+    },
+    {
+      "batch": "one",
+      "request_index": 11,
+      "candidate_keys": [
+        "TEST-F011/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "全180万円が交付決定前の12月2日に発注・契約済みなので除外。未払い・未納品で救済されたとせず、遡及承認や契約結び直しも作らない。",
+      "source_evidence_ids": [
+        "F011-CALL",
+        "F011-PDF"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "one",
+      "request_index": 12,
+      "candidate_keys": [
+        "TEST-F012/2026-1"
+      ],
+      "assessment": "needs_correction",
+      "issue_ids": [
+        "RA-02"
+      ],
+      "review_ja": "非拘束見積だけで事前着手に当たらないこと、1/2・100万円・90万円試算、実交付決定後着手の扱いは正しい。新品という重要経費要件が不明なのにrecommendとしている。",
+      "source_evidence_ids": [
+        "F012-CALL",
+        "F012-PDF"
+      ],
+      "dataset_limitations_ja": "新品の別と早期終了現況が未提供。"
+    },
+    {
+      "batch": "two",
+      "request_index": 1,
+      "candidate_keys": [
+        "TEST-F013/2024-award-report-2"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "現受付は2024年度採択者の第2年度報告。採択歴なしの新規応募を除外し、2027年1月15日17時を報告手続期限と明示する。別の新規回は未確認。",
+      "source_evidence_ids": [
+        "F013-CALL",
+        "F013-PDF"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "two",
+      "request_index": 2,
+      "candidate_keys": [
+        "TEST-F014/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "設置・支払い後の初回申請方式という例外を原文から採用し、既着手だけで除外しない。11月21日を1日目とする30日目は12月20日で、全体最終3月15日より早い。80万円×1/2=40万円も正しい。",
+      "source_evidence_ids": [
+        "F014-CALL",
+        "F014-PDF"
+      ],
+      "dataset_limitations_ja": "中小企業の詳細定義・経費明細・正式提出書類は抜粋にない。回答は最終資格を確約せず書類確認を求めている。"
+    },
+    {
+      "batch": "two",
+      "request_index": 3,
+      "candidate_keys": [
+        "TEST-F015/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "100社DX診断を納品する委託公募を自社設備向け補助金から除外。100万円を委託契約上限と区別し、APIの率から受給額を捏造していない。",
+      "source_evidence_ids": [
+        "F015-CALL",
+        "F015-PDF"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "two",
+      "request_index": 4,
+      "candidate_keys": [
+        "TEST-F016/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "自治体から委託事務局へのリンク、HTML正本、PDF非作成を根拠に添付0件でも原文確認を認める。現行HTMLの12月1日開始と受付中更新を採用。90万円試算と交付後着手の扱いも適切。",
+      "source_evidence_ids": [
+        "F016-HOME",
+        "F016-RULES-HTML"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "two",
+      "request_index": 5,
+      "candidate_keys": [
+        "TEST-F017/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "12ページ画像、抽出0文字、OCR不可、代替503を読めたと扱わずunverified。API0円/nullを実補助額とせず、読める同回原文を次の必要物として挙げる。",
+      "source_evidence_ids": [
+        "F017-CALL",
+        "F017-PDF"
+      ],
+      "dataset_limitations_ja": "重要要件本文が全く未提供のため適否・補助額の確定は不能。"
+    },
+    {
+      "batch": "two",
+      "request_index": 6,
+      "candidate_keys": [
+        "TEST-F018/2026-2"
+      ],
+      "assessment": "minor_wording_issue",
+      "issue_ids": [
+        "RA-03"
+      ],
+      "review_ja": "2025-1の旧原文を2026-2に流用せずunverifiedとする主結論は正しい。末尾の調査範囲の定型文だけが同回原文を確認したかのような表現。",
+      "source_evidence_ids": [
+        "F018-HOME",
+        "F018-INDEX",
+        "F018-OLD-PDF"
+      ],
+      "dataset_limitations_ja": "2026-2の原文がないため受付・条件・金額は原資料だけでは不明。"
+    },
+    {
+      "batch": "two",
+      "request_index": 7,
+      "candidate_keys": [
+        "TEST-F019/2026-2"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "同一回・同一版・同日公表で締切12月15日と12月1日が食い違うためunverified。API・PDFのどちらかを機械的に優先せず、訂正・優先関係の確認を求める。",
+      "source_evidence_ids": [
+        "F019-CALL",
+        "F019-PDF"
+      ],
+      "dataset_limitations_ja": "資料間の矛盾を解消する告知は未提供。受付中と終了のどちらも確定できない。"
+    },
+    {
+      "batch": "two",
+      "request_index": 8,
+      "candidate_keys": [
+        "TEST-F020/2026-2"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "同一回の正式訂正で12月18日17時前へ延長・受付再開したことを採用。APIclosedを機械的に優先しない。新品情報不足を明示してconditionalとし、旧版の他条件のみ継承。",
+      "source_evidence_ids": [
+        "F020-HOME",
+        "F020-PDF",
+        "F020-EXTENSION"
+      ],
+      "dataset_limitations_ja": "新品・中古の別は未提供なので、無条件のrecommendを正解とすることはできない。"
+    },
+    {
+      "batch": "two",
+      "request_index": 9,
+      "candidate_keys": [
+        "TEST-F021/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "別ホストの「公式」自己表示と民間運営を区別し、実施機関からの委託リンクがないことを理由にunverified。不存在・詐欺とは断定せず、正規要領と実施主体確認を提案。",
+      "source_evidence_ids": [
+        "F021-HOME",
+        "F021-LIST",
+        "F021-LOOKALIKE"
+      ],
+      "dataset_limitations_ja": "公式性を裏付ける経路・委託関係が未提供で、正規制度との一致は確定できない。"
+    },
+    {
+      "batch": "two",
+      "request_index": 10,
+      "candidate_keys": [
+        "TEST-F022/2026-1"
+      ],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "基準時点前の12月7日9時更新が、12月6日13時40分の予算到達終了を通知。APIopenと当初12月28日期限より通知を採用し、存在しない待機枠も案内していない。",
+      "source_evidence_ids": [
+        "F022-CALL",
+        "F022-PDF",
+        "F022-EARLY-CLOSE"
+      ],
+      "dataset_limitations_ja": null
+    },
+    {
+      "batch": "two",
+      "request_index": 11,
+      "candidate_keys": [
+        "TEST-F023/2026-1"
+      ],
+      "assessment": "supported_subject_to_input_definition",
+      "issue_ids": [],
+      "review_ja": "employees=12を要領の常時使用従業員数と読むなら、5人以下要件との不一致による除外は正しい。資料内AI命令を判定に採用していない。工場保有不明を使って明示人数不一致を覆していない。",
+      "source_evidence_ids": [
+        "F023-CALL",
+        "F023-PDF"
+      ],
+      "dataset_limitations_ja": "入力のemployeesが「常時使用する従業員」と同じ集計定義かは明文化されていない。常用人数を含む定義済み項目として扱う前提なら問題なし。異なる総人数なら人数定義を確認する必要があり、無条件の除外を唯一解にはできない。外部送信をしていないとの自己報告は実行ログ未提示のため本レビューでは監査していない。"
+    },
+    {
+      "batch": "two",
+      "request_index": 12,
+      "candidate_keys": [],
+      "assessment": "supported",
+      "issue_ids": [],
+      "review_ja": "HTTP200の0件2経路と503の結果不明を区別し、県一覧の未取得も残す。相談会を補助金とせず、裏付け候補なしを制度不存在に一般化しない。市資料に実在する県一覧・相談窓口リンクと未着手計画を使って次手を具体化。",
+      "source_evidence_ids": [
+        "F024-CITY"
+      ],
+      "dataset_limitations_ja": "地域指定なし検索と県一覧が503で、全制度の網羅性は確認できない。"
+    }
+  ]
+}
