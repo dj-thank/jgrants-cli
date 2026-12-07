@@ -51,7 +51,12 @@ def index_expected(case):
         raise ValueError("Each fixture needs at least one expected outcome")
     expected = {}
     for item in outcomes:
-        key = outcome_key(item)
+        # Historical fixtures omit the key only for an explicit no-hit outcome.
+        # Saved agent answers must still supply the key, including explicit null.
+        if isinstance(item, dict) and "candidate_key" not in item and item.get("decision") == "no_supported_hit":
+            key = outcome_key({**item, "candidate_key": None})
+        else:
+            key = outcome_key(item)
         if key in expected:
             raise ValueError("Duplicate expected candidate_key")
         sources = evidence_ids(item.get("evidence_ids"))
