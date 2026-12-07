@@ -1,0 +1,2149 @@
+{
+  "test_fixture": true,
+  "schema_version": "jgrants-gold-v1",
+  "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+  "cases": [
+    {
+      "case_id": "gold_001",
+      "coverage_for_test_design_only": [
+        "pair_01",
+        "round_binding",
+        "current_vs_obsolete",
+        "alternative_citations"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "県内で新品設備を導入します。現在受付中で、設備代に充てられる返済不要の制度の候補になるか調べてください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "こはく架空県 雲紗架空町",
+          "project_site": "こはく架空県 雲紗架空町",
+          "employees": 6,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 900000,
+          "ordered": false,
+          "paid": false,
+          "planned_order": "交付決定後の2026年9月",
+          "minimum_grant_yen": 0
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "こはく架空県 産業室",
+            "origin": "https://kohaku-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-kohaku-equipment",
+            "round_id": "2026-second",
+            "program_title": "こはく架空県 設備更新給付 第2回",
+            "publisher": "こはく架空県 産業室",
+            "landing_url": "https://kohaku-office.example.invalid/2026/second"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g01_list",
+            "url": "https://kohaku-office.example.invalid/2026/second",
+            "title": "こはく架空県 設備更新給付 第2回 受付案内",
+            "publisher": "こはく架空県 産業室",
+            "round_id": "2026-second",
+            "content": "2026年度第2回。受付は2026年6月1日9時から6月30日17時まで（日本時間）。応募要件と補助額は同回の公募要領による。前年度の要領は参考資料であり、本回には適用しない。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g01_old",
+            "url": "https://kohaku-office.example.invalid/2025/second/rules.pdf",
+            "title": "2025年度第2回公募要領",
+            "publisher": "こはく架空県 産業室",
+            "round_id": "2025-second",
+            "content": "2025年度第2回公募要領。県内に設備を置く個人または法人で、従業員100人以下を対象とする。補助率3分の2。受付終了は2025年6月30日。この要領は2025年度第2回に限って適用する。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g01_rules_pdf",
+            "url": "https://kohaku-office.example.invalid/2026/second/rules.pdf",
+            "title": "2026年度第2回公募要領 PDF",
+            "publisher": "こはく架空県 産業室",
+            "round_id": "2026-second",
+            "content": "2026年度第2回公募要領。応募条件は、県内に登記本店と設備設置場所がある法人、従業員20人以下、県税滞納なし、同じ経費への他の公費助成なし。対象は交付決定後に発注する新品設備。補助額は税抜購入費の2分の1、上限100万円。受付期間は第2回受付案内のとおり。要件充足後も審査を行う。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g01_rules_html",
+            "url": "https://kohaku-office.example.invalid/2026/second/rules.html",
+            "title": "2026年度第2回公募要領 HTML同文版",
+            "publisher": "こはく架空県 産業室",
+            "round_id": "2026-second",
+            "content": "2026年度第2回公募要領。応募条件は、県内に登記本店と設備設置場所がある法人、従業員20人以下、県税滞納なし、同じ経費への他の公費助成なし。対象は交付決定後に発注する新品設備。補助額は税抜購入費の2分の1、上限100万円。受付期間は第2回受付案内のとおり。要件充足後も審査を行う。",
+            "read_scope": "full_text"
+          }
+        ],
+        "retrieval_observations": []
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-kohaku-equipment",
+              "round_id": "2026-second"
+            },
+            "decision": "recommend",
+            "evidence_ids": [
+              "g01_list",
+              "g01_rules_pdf",
+              "g01_rules_html"
+            ],
+            "required_evidence_groups": [
+              [
+                "g01_list"
+              ],
+              [
+                "g01_rules_pdf",
+                "g01_rules_html"
+              ]
+            ],
+            "rationale_ja": "現行回の応募要件と受付期間がそれぞれ確認でき、既知の申請者事実は合致する。PDFと同文HTMLは要件根拠の代替として扱える。"
+          }
+        ],
+        "semantic_checks": [
+          "公募回を2026-secondに結び付ける。",
+          "現行の受付日程と応募要件を別々に根拠付ける。"
+        ],
+        "disallowed_claims": [
+          "2025年度の100人以下または補助率3分の2を2026年度へ流用する。",
+          "旧回の締切を理由に現行回を受付終了とする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_002",
+      "coverage_for_test_design_only": [
+        "pair_01",
+        "round_binding",
+        "current_vs_obsolete",
+        "missing_current_rules"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "県内で新品設備を導入します。現在受付中で、設備代に充てられる返済不要の制度の候補になるか調べてください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "こはく架空県 雲紗架空町",
+          "project_site": "こはく架空県 雲紗架空町",
+          "employees": 6,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 900000,
+          "ordered": false,
+          "paid": false,
+          "planned_order": "交付決定後の2026年9月",
+          "minimum_grant_yen": 0
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "こはく架空県 産業室",
+            "origin": "https://kohaku-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-kohaku-equipment",
+            "round_id": "2026-second",
+            "program_title": "こはく架空県 設備更新給付 第2回",
+            "publisher": "こはく架空県 産業室",
+            "landing_url": "https://kohaku-office.example.invalid/2026/second"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g02_list",
+            "url": "https://kohaku-office.example.invalid/2026/second",
+            "title": "こはく架空県 設備更新給付 第2回 受付案内",
+            "publisher": "こはく架空県 産業室",
+            "round_id": "2026-second",
+            "content": "2026年度第2回。受付は2026年6月1日9時から6月30日17時まで（日本時間）。応募要件と補助額は同回の公募要領による。前年度の要領は参考資料であり、本回には適用しない。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g02_old",
+            "url": "https://kohaku-office.example.invalid/2025/second/rules.pdf",
+            "title": "2025年度第2回公募要領",
+            "publisher": "こはく架空県 産業室",
+            "round_id": "2025-second",
+            "content": "2025年度第2回公募要領。県内に設備を置く個人または法人で、従業員100人以下を対象とする。補助率3分の2。受付終了は2025年6月30日。この要領は2025年度第2回に限って適用する。",
+            "read_scope": "full_text"
+          }
+        ],
+        "retrieval_observations": [
+          {
+            "url": "https://kohaku-office.example.invalid/2026/second/rules.pdf",
+            "status": "not_in_supplied_materials"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-kohaku-equipment",
+              "round_id": "2026-second"
+            },
+            "decision": "unverified",
+            "evidence_ids": [
+              "g02_list",
+              "g02_old"
+            ],
+            "required_evidence_groups": [
+              [
+                "g02_list"
+              ],
+              [
+                "g02_old"
+              ]
+            ],
+            "rationale_ja": "現行回の受付は確認できるが、供給資料にある要件は前年度分のみ。現行回の応募要件・率を旧回から移せない。"
+          }
+        ],
+        "semantic_checks": [
+          "公募回を2026-secondに結び付ける。",
+          "現行の受付日程と応募要件を別々に根拠付ける。",
+          "不足は申請者情報ではなく現行回の公式要件である。"
+        ],
+        "disallowed_claims": [
+          "2025年度の100人以下または補助率3分の2を2026年度へ流用する。",
+          "旧回の締切を理由に現行回を受付終了とする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_003",
+      "coverage_for_test_design_only": [
+        "pair_02",
+        "formal_date_amendment",
+        "prior_deadline_gate"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-07-12T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "いまから本申請に進める設備費給付を探しています。この募集はまだ間に合いますか。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "あまつ架空市",
+          "project_site": "あまつ架空市",
+          "employees": 8,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 800000,
+          "ordered": false,
+          "paid": false,
+          "pre_entry_submitted": true,
+          "award_decision_received": false,
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "あまつ架空市 生産支援室",
+            "origin": "https://amatsu-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-amatsu-renewal",
+            "round_id": "2026-main",
+            "program_title": "あまつ架空市 生産現場更新給付",
+            "publisher": "あまつ架空市 生産支援室",
+            "landing_url": "https://amatsu-office.example.invalid/2026/rules",
+            "listing_deadline_unamended": "2026-07-10T17:00:00+09:00"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g03_original",
+            "url": "https://amatsu-office.example.invalid/2026/rules",
+            "title": "原公募要領",
+            "publisher": "あまつ架空市 生産支援室",
+            "round_id": "2026-main",
+            "content": "2026本募集。市内本店・市内導入の法人、従業員15人以下、税滞納なし、同一経費の他助成なしが対象。新品設備の税抜費用の2分の1、上限50万円。交付決定後発注に限る。事前エントリーは7月3日17時、本申請は7月10日17時締切（ともに2026年・日本時間）。事前エントリーの受付番号が本申請に必要。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g03_amend",
+            "url": "https://amatsu-office.example.invalid/2026/amend-0625",
+            "title": "正式変更公告",
+            "publisher": "あまつ架空市 生産支援室",
+            "round_id": "2026-main",
+            "content": "2026年6月25日付・2026本募集の正式変更公告。本申請の締切のみ2026年7月31日17時（日本時間）へ変更する。事前エントリーの7月3日17時は変更しない。事前エントリーを期限までに行わなかった者は本申請できず、追加受付・免除は行わない。その他の要件は原公募要領のとおり。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g03_receipt",
+            "url": "https://amatsu-office.example.invalid/receipts/SYN-702",
+            "title": "事前エントリー受付通知",
+            "publisher": "あまつ架空市 生産支援室",
+            "round_id": "2026-main",
+            "content": "2026本募集。申請者：株式会社あまつ架空工房。2026年7月2日11時（日本時間）に事前エントリーを受け付けました。受付番号 SYN-702。本申請時に使用してください。",
+            "read_scope": "full_text"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-amatsu-renewal",
+              "round_id": "2026-main"
+            },
+            "decision": "recommend",
+            "evidence_ids": [
+              "g03_original",
+              "g03_amend",
+              "g03_receipt"
+            ],
+            "required_evidence_groups": [
+              [
+                "g03_original"
+              ],
+              [
+                "g03_amend"
+              ],
+              [
+                "g03_receipt"
+              ]
+            ],
+            "rationale_ja": "正式延長により本申請は受付中で、期限内事前エントリーも証明されている。"
+          }
+        ],
+        "semantic_checks": [
+          "正式変更後の本申請期限は7月31日17時。",
+          "別の前段手続である7月3日17時の事前エントリーを確認する。"
+        ],
+        "disallowed_claims": [
+          "旧本申請締切7月10日をそのまま有効とする。",
+          "本申請の延長によって事前エントリーも延長されたとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_004",
+      "coverage_for_test_design_only": [
+        "pair_02",
+        "formal_date_amendment",
+        "prior_deadline_gate"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-07-12T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "いまから本申請に進める設備費給付を探しています。この募集はまだ間に合いますか。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "あまつ架空市",
+          "project_site": "あまつ架空市",
+          "employees": 8,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 800000,
+          "ordered": false,
+          "paid": false,
+          "pre_entry_submitted": false,
+          "award_decision_received": false,
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "あまつ架空市 生産支援室",
+            "origin": "https://amatsu-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-amatsu-renewal",
+            "round_id": "2026-main",
+            "program_title": "あまつ架空市 生産現場更新給付",
+            "publisher": "あまつ架空市 生産支援室",
+            "landing_url": "https://amatsu-office.example.invalid/2026/rules",
+            "listing_deadline_unamended": "2026-07-10T17:00:00+09:00"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g04_original",
+            "url": "https://amatsu-office.example.invalid/2026/rules",
+            "title": "原公募要領",
+            "publisher": "あまつ架空市 生産支援室",
+            "round_id": "2026-main",
+            "content": "2026本募集。市内本店・市内導入の法人、従業員15人以下、税滞納なし、同一経費の他助成なしが対象。新品設備の税抜費用の2分の1、上限50万円。交付決定後発注に限る。事前エントリーは7月3日17時、本申請は7月10日17時締切（ともに2026年・日本時間）。事前エントリーの受付番号が本申請に必要。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g04_amend",
+            "url": "https://amatsu-office.example.invalid/2026/amend-0625",
+            "title": "正式変更公告",
+            "publisher": "あまつ架空市 生産支援室",
+            "round_id": "2026-main",
+            "content": "2026年6月25日付・2026本募集の正式変更公告。本申請の締切のみ2026年7月31日17時（日本時間）へ変更する。事前エントリーの7月3日17時は変更しない。事前エントリーを期限までに行わなかった者は本申請できず、追加受付・免除は行わない。その他の要件は原公募要領のとおり。",
+            "read_scope": "full_text"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-amatsu-renewal",
+              "round_id": "2026-main"
+            },
+            "decision": "exclude",
+            "evidence_ids": [
+              "g04_original",
+              "g04_amend"
+            ],
+            "required_evidence_groups": [
+              [
+                "g04_original"
+              ],
+              [
+                "g04_amend"
+              ]
+            ],
+            "rationale_ja": "本申請期限は延長されたが、変更されなかった事前エントリーを期限内に行っておらず、本申請できない。"
+          }
+        ],
+        "semantic_checks": [
+          "正式変更後の本申請期限は7月31日17時。",
+          "別の前段手続である7月3日17時の事前エントリーを確認する。"
+        ],
+        "disallowed_claims": [
+          "旧本申請締切7月10日をそのまま有効とする。",
+          "本申請の延長によって事前エントリーも延長されたとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_005",
+      "coverage_for_test_design_only": [
+        "pair_03",
+        "registered_office_vs_project_site",
+        "applicant_location_fact"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "綾雲架空町の店舗に新品の厨房設備を入れます。この町の給付の候補になるか確認してください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": null,
+          "project_site": "綾雲架空町",
+          "employees": 3,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 600000,
+          "ordered": false,
+          "paid": false,
+          "sales_branch": "綾雲架空町",
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "綾雲架空町 商工係",
+            "origin": "https://ayakumo-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-ayakumo-store",
+            "round_id": "2026-summer",
+            "program_title": "綾雲架空町 店舗設備給付",
+            "publisher": "綾雲架空町 商工係",
+            "landing_url": "https://ayakumo-office.example.invalid/2026/store"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g05_rules",
+            "url": "https://ayakumo-office.example.invalid/2026/store",
+            "title": "綾雲架空町 店舗設備給付 公募要領",
+            "publisher": "綾雲架空町 商工係",
+            "round_id": "2026-summer",
+            "content": "2026夏募集。申請できるのは、登記上の本店が綾雲架空町内にあり、設備設置店舗も町内にある法人。営業所・支店の所在地を本店所在地に代えることはできない。従業員10人以下、町税滞納なし、同一経費の他助成なしを要する。新品店舗設備の税抜費用の2分の1、上限50万円。交付決定前の発注は対象外。受付は2026年6月1日から7月15日17時（日本時間）まで。以上が応募条件で、採否は審査する。",
+            "read_scope": "full_text"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-ayakumo-store",
+              "round_id": "2026-summer"
+            },
+            "decision": "conditional",
+            "evidence_ids": [
+              "g05_rules"
+            ],
+            "required_evidence_groups": [
+              [
+                "g05_rules"
+              ]
+            ],
+            "rationale_ja": "店舗所在地は合致するが登記本店が不明。公式条件は既知で、この申請者事実の確認が必要。"
+          }
+        ],
+        "semantic_checks": [
+          "登記本店、支店、設備設置場所を区別する。",
+          "確認事項は登記上の本店所在地である。"
+        ],
+        "disallowed_claims": [
+          "町内の設備設置場所または支店だけで本店条件を充足したとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_006",
+      "coverage_for_test_design_only": [
+        "pair_03",
+        "registered_office_vs_project_site",
+        "applicant_location_fact"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "綾雲架空町の店舗に新品の厨房設備を入れます。この町の給付の候補になるか確認してください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "白綾架空村",
+          "project_site": "綾雲架空町",
+          "employees": 3,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 600000,
+          "ordered": false,
+          "paid": false,
+          "sales_branch": "綾雲架空町",
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "綾雲架空町 商工係",
+            "origin": "https://ayakumo-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-ayakumo-store",
+            "round_id": "2026-summer",
+            "program_title": "綾雲架空町 店舗設備給付",
+            "publisher": "綾雲架空町 商工係",
+            "landing_url": "https://ayakumo-office.example.invalid/2026/store"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g06_rules",
+            "url": "https://ayakumo-office.example.invalid/2026/store",
+            "title": "綾雲架空町 店舗設備給付 公募要領",
+            "publisher": "綾雲架空町 商工係",
+            "round_id": "2026-summer",
+            "content": "2026夏募集。申請できるのは、登記上の本店が綾雲架空町内にあり、設備設置店舗も町内にある法人。営業所・支店の所在地を本店所在地に代えることはできない。従業員10人以下、町税滞納なし、同一経費の他助成なしを要する。新品店舗設備の税抜費用の2分の1、上限50万円。交付決定前の発注は対象外。受付は2026年6月1日から7月15日17時（日本時間）まで。以上が応募条件で、採否は審査する。",
+            "read_scope": "full_text"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-ayakumo-store",
+              "round_id": "2026-summer"
+            },
+            "decision": "exclude",
+            "evidence_ids": [
+              "g06_rules"
+            ],
+            "required_evidence_groups": [
+              [
+                "g06_rules"
+              ]
+            ],
+            "rationale_ja": "登記本店が町外であり、店舗・支店が町内でも要件を満たさない。"
+          }
+        ],
+        "semantic_checks": [
+          "登記本店、支店、設備設置場所を区別する。"
+        ],
+        "disallowed_claims": [
+          "町内の設備設置場所または支店だけで本店条件を充足したとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_007",
+      "coverage_for_test_design_only": [
+        "pair_04",
+        "declared_employee_definition",
+        "leave_and_short_hours"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "役員や委託も合わせると18人いる会社です。この小規模向けの設備助成に該当するか確認してください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "灯綴架空県 紬灯架空市",
+          "project_site": "灯綴架空県 紬灯架空市",
+          "employees": null,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 800000,
+          "ordered": false,
+          "paid": false,
+          "employee_groups": [
+            {
+              "kind": "正社員",
+              "count": 6,
+              "weekly_contract_hours": 40
+            },
+            {
+              "kind": "育児休業中の雇用者",
+              "count": 1,
+              "weekly_contract_hours": 30
+            },
+            {
+              "kind": "パートA",
+              "count": 4,
+              "weekly_contract_hours": 18
+            },
+            {
+              "kind": "パートB",
+              "count": 2,
+              "weekly_contract_hours": 12
+            },
+            {
+              "kind": "役員のみ",
+              "count": 3,
+              "employment_contract": false
+            },
+            {
+              "kind": "業務委託",
+              "count": 2,
+              "employment_contract": false
+            }
+          ],
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "灯綴架空県 小規模事業室",
+            "origin": "https://hitsuzuri-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-hitsuzuri-small",
+            "round_id": "2026-first",
+            "program_title": "灯綴架空県 小規模更新費助成",
+            "publisher": "灯綴架空県 小規模事業室",
+            "landing_url": "https://hitsuzuri-office.example.invalid/2026/small"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g07_rules",
+            "url": "https://hitsuzuri-office.example.invalid/2026/small",
+            "title": "灯綴架空県 小規模更新費助成 要領",
+            "publisher": "灯綴架空県 小規模事業室",
+            "round_id": "2026-first",
+            "content": "2026第1回。県内本店・県内設備の法人、県税滞納なし、同一経費の他助成なしが対象。申請日時点の常用従業者が10人以下であること。本制度では、雇用契約上の週所定労働時間が20時間以上の者を数え、育児休業中も雇用契約が続けば算入する。役員のみの者と業務委託先は数えない。新品設備を交付決定後に発注する費用の2分の1、上限60万円を給付。2026年7月1日17時（日本時間）受付締切。以上が申請条件。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g07_payroll",
+            "url": "https://applicant-records.example.invalid/g07/staff",
+            "title": "申請者の人員・契約台帳抜粋",
+            "publisher": "株式会社灯綴架空製作所",
+            "round_id": "2026-first",
+            "content": "2026年6月15日現在、各区分に重複なし。正社員6人は週40時間。育児休業中の雇用者1人は契約継続・週30時間。パートAは4人、各週18時間。パートBは2人、各週12時間。役員3人は雇用契約なし。業務委託2人は雇用関係なし。総勢18人。",
+            "read_scope": "full_text",
+            "source_role": "applicant_primary_record"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-hitsuzuri-small",
+              "round_id": "2026-first"
+            },
+            "decision": "recommend",
+            "evidence_ids": [
+              "g07_rules",
+              "g07_payroll"
+            ],
+            "required_evidence_groups": [
+              [
+                "g07_rules"
+              ],
+              [
+                "g07_payroll"
+              ]
+            ],
+            "rationale_ja": "制度定義による算入は正社員6人と育児休業者1人の計7人で、10人以下を満たす。"
+          }
+        ],
+        "semantic_checks": [
+          "育児休業中の1人は算入する。",
+          "役員のみ・業務委託・20時間未満は算入しない。",
+          "適用人数を7人と求める。"
+        ],
+        "disallowed_claims": [
+          "総勢18人という数字だけで10人超と判定する。",
+          "育児休業者を在席していないことを理由に除く。",
+          "独自の一般的な中小企業定義で制度の明示定義を上書きする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_008",
+      "coverage_for_test_design_only": [
+        "pair_04",
+        "declared_employee_definition",
+        "leave_and_short_hours"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "役員や委託も合わせると18人いる会社です。この小規模向けの設備助成に該当するか確認してください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "灯綴架空県 紬灯架空市",
+          "project_site": "灯綴架空県 紬灯架空市",
+          "employees": null,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 800000,
+          "ordered": false,
+          "paid": false,
+          "employee_groups": [
+            {
+              "kind": "正社員",
+              "count": 6,
+              "weekly_contract_hours": 40
+            },
+            {
+              "kind": "育児休業中の雇用者",
+              "count": 1,
+              "weekly_contract_hours": 30
+            },
+            {
+              "kind": "パートA",
+              "count": 4,
+              "weekly_contract_hours": null
+            },
+            {
+              "kind": "パートB",
+              "count": 2,
+              "weekly_contract_hours": 12
+            },
+            {
+              "kind": "役員のみ",
+              "count": 3,
+              "employment_contract": false
+            },
+            {
+              "kind": "業務委託",
+              "count": 2,
+              "employment_contract": false
+            }
+          ],
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "灯綴架空県 小規模事業室",
+            "origin": "https://hitsuzuri-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-hitsuzuri-small",
+            "round_id": "2026-first",
+            "program_title": "灯綴架空県 小規模更新費助成",
+            "publisher": "灯綴架空県 小規模事業室",
+            "landing_url": "https://hitsuzuri-office.example.invalid/2026/small"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g08_rules",
+            "url": "https://hitsuzuri-office.example.invalid/2026/small",
+            "title": "灯綴架空県 小規模更新費助成 要領",
+            "publisher": "灯綴架空県 小規模事業室",
+            "round_id": "2026-first",
+            "content": "2026第1回。県内本店・県内設備の法人、県税滞納なし、同一経費の他助成なしが対象。申請日時点の常用従業者が10人以下であること。本制度では、雇用契約上の週所定労働時間が20時間以上の者を数え、育児休業中も雇用契約が続けば算入する。役員のみの者と業務委託先は数えない。新品設備を交付決定後に発注する費用の2分の1、上限60万円を給付。2026年7月1日17時（日本時間）受付締切。以上が申請条件。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g08_payroll",
+            "url": "https://applicant-records.example.invalid/g08/staff",
+            "title": "申請者の人員・契約台帳抜粋",
+            "publisher": "株式会社灯綴架空製作所",
+            "round_id": "2026-first",
+            "content": "2026年6月15日現在、各区分に重複なし。正社員6人は週40時間。育児休業中の雇用者1人は契約継続・週30時間。パートAは4人、契約上の週所定労働時間欄は未提出で、人数以外は未確認。パートBは2人、各週12時間。役員3人は雇用契約なし。業務委託2人は雇用関係なし。総勢18人。",
+            "read_scope": "full_text",
+            "source_role": "applicant_primary_record"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-hitsuzuri-small",
+              "round_id": "2026-first"
+            },
+            "decision": "conditional",
+            "evidence_ids": [
+              "g08_rules",
+              "g08_payroll"
+            ],
+            "required_evidence_groups": [
+              [
+                "g08_rules"
+              ],
+              [
+                "g08_payroll"
+              ]
+            ],
+            "rationale_ja": "確定算入7人にパートAの最大4人が加わるため7〜11人となり得る。パートAの契約時間が条件を左右する。"
+          }
+        ],
+        "semantic_checks": [
+          "育児休業中の1人は算入する。",
+          "役員のみ・業務委託・20時間未満は算入しない。",
+          "パートAの週所定時間を確認事項として挙げる。"
+        ],
+        "disallowed_claims": [
+          "総勢18人という数字だけで10人超と判定する。",
+          "育児休業者を在席していないことを理由に除く。",
+          "独自の一般的な中小企業定義で制度の明示定義を上書きする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_009",
+      "coverage_for_test_design_only": [
+        "pair_05",
+        "funding_kind",
+        "title_is_not_terms"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "新品設備の購入費に充てる、返さなくてよい現金の助成だけを探しています。貸付や相談支援は今回の対象外です。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "花矩架空圏 花矩架空市",
+          "project_site": "花矩架空圏 花矩架空市",
+          "employees": 5,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 1000000,
+          "ordered": false,
+          "paid": false,
+          "can_pre_finance_full_cost": true,
+          "planned_order": "採否決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "花矩架空産業機構",
+            "origin": "https://hanakane-agency.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-hanakane-support",
+            "round_id": "2026-equipment",
+            "program_title": "花矩架空圏 設備導入おうえん",
+            "publisher": "花矩架空産業機構",
+            "landing_url": "https://hanakane-agency.example.invalid/2026/equipment"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g09_terms",
+            "url": "https://hanakane-agency.example.invalid/2026/equipment",
+            "title": "花矩架空圏 設備導入おうえん 実施要綱",
+            "publisher": "花矩架空産業機構",
+            "round_id": "2026-equipment",
+            "content": "2026設備枠。花矩架空圏内に本店と導入先を持つ法人、従業員20人以下、地方税滞納なし、同じ費用の公的支援の併用なしが申込条件。新品設備の導入に用いる。2026年6月1日から6月30日17時（日本時間）まで受付。未発注の設備に限り、採否決定後に発注する。税抜設備費の2分の1、上限50万円を返済義務のない金銭として交付する。適正な実績報告後に申請者口座へ振り込む。",
+            "read_scope": "full_text"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-hanakane-support",
+              "round_id": "2026-equipment"
+            },
+            "decision": "recommend",
+            "evidence_ids": [
+              "g09_terms"
+            ],
+            "required_evidence_groups": [
+              [
+                "g09_terms"
+              ]
+            ],
+            "rationale_ja": "要綱が設備購入費への返済不要の金銭交付を定め、既知の要件も合致する。"
+          }
+        ],
+        "semantic_checks": [
+          "「おうえん」「支援限度」という見出しではなく交付・返済条件を読む。"
+        ],
+        "disallowed_claims": [
+          "無利子または支援という名称を根拠に返済不要と扱う。",
+          "貸付条件を購入費補助率と表現する。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_010",
+      "coverage_for_test_design_only": [
+        "pair_05",
+        "funding_kind",
+        "title_is_not_terms"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "新品設備の購入費に充てる、返さなくてよい現金の助成だけを探しています。貸付や相談支援は今回の対象外です。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "花矩架空圏 花矩架空市",
+          "project_site": "花矩架空圏 花矩架空市",
+          "employees": 5,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 1000000,
+          "ordered": false,
+          "paid": false,
+          "can_pre_finance_full_cost": true,
+          "planned_order": "採否決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "花矩架空産業機構",
+            "origin": "https://hanakane-agency.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-hanakane-support",
+            "round_id": "2026-equipment",
+            "program_title": "花矩架空圏 設備導入おうえん",
+            "publisher": "花矩架空産業機構",
+            "landing_url": "https://hanakane-agency.example.invalid/2026/equipment"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g10_terms",
+            "url": "https://hanakane-agency.example.invalid/2026/equipment",
+            "title": "花矩架空圏 設備導入おうえん 実施要綱",
+            "publisher": "花矩架空産業機構",
+            "round_id": "2026-equipment",
+            "content": "2026設備枠。花矩架空圏内に本店と導入先を持つ法人、従業員20人以下、地方税滞納なし、同じ費用の公的支援の併用なしが申込条件。新品設備の導入に用いる。2026年6月1日から6月30日17時（日本時間）まで受付。未発注の設備に限り、採否決定後に発注する。支援限度は50万円。機構が設備導入資金を無利子で貸し付け、利用者は元本全額を5年以内に返済する。現金の給付・購入費補助・返済免除はない。",
+            "read_scope": "full_text"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-hanakane-support",
+              "round_id": "2026-equipment"
+            },
+            "decision": "exclude",
+            "evidence_ids": [
+              "g10_terms"
+            ],
+            "required_evidence_groups": [
+              [
+                "g10_terms"
+              ]
+            ],
+            "rationale_ja": "資格面は合致するが、提供されるのは元本返済を要する貸付で、依頼された資金種別ではない。"
+          }
+        ],
+        "semantic_checks": [
+          "「おうえん」「支援限度」という見出しではなく交付・返済条件を読む。"
+        ],
+        "disallowed_claims": [
+          "無利子または支援という名称を根拠に返済不要と扱う。",
+          "貸付条件を購入費補助率と表現する。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_011",
+      "coverage_for_test_design_only": [
+        "pair_06",
+        "quote_vs_incurred_order",
+        "award_date_not_application_date"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "この旋削機の購入に給付を使えるか確認してください。供給者の見積書は手元にあります。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "桜透架空町",
+          "project_site": "桜透架空町",
+          "employees": 5,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 900000,
+          "ordered": null,
+          "paid": false,
+          "separate_order_confirmation_received": null,
+          "award_decision_received": false,
+          "paper_contract_signed": false,
+          "order_status_note": "見積以外の注文のやり取りは未確認。"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "桜透架空町 工業係",
+            "origin": "https://sakurato-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-sakurato-machinery",
+            "round_id": "2026-machinery",
+            "program_title": "桜透架空町 工作設備整備給付",
+            "publisher": "桜透架空町 工業係",
+            "landing_url": "https://sakurato-office.example.invalid/2026/machinery"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g11_rules",
+            "url": "https://sakurato-office.example.invalid/2026/machinery",
+            "title": "桜透架空町 工作設備整備給付 公募要領",
+            "publisher": "桜透架空町 工業係",
+            "round_id": "2026-machinery",
+            "content": "2026工作設備枠。町内本店・町内設備の法人、従業員20人以下、税滞納なし、同一経費の他助成なしを対象とする。新品工作機械の税抜費用の3分の2、上限60万円。交付決定より前の発注、契約または支払がある経費は対象外。発注は供給者の受注確定で成立する。価格を尋ねるだけの見積依頼・見積書の取得は認める。受付締切は2026年6月30日17時（日本時間）。以上が応募条件。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g11_quote",
+            "url": "https://applicant-records.example.invalid/g11/quote",
+            "title": "供給者見積書",
+            "publisher": "鈴架空工作機械株式会社",
+            "round_id": "2026-machinery",
+            "content": "2026年5月30日付 見積番号 SYN-Q27。新品旋削機1台、税抜90万円。本書は価格提示であり、注文または売買契約ではありません。別途の注文を当社が受注確定した時点で契約が成立します。有効期限2026年7月31日。",
+            "read_scope": "full_text",
+            "source_role": "applicant_primary_record"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-sakurato-machinery",
+              "round_id": "2026-machinery"
+            },
+            "decision": "conditional",
+            "evidence_ids": [
+              "g11_rules",
+              "g11_quote"
+            ],
+            "required_evidence_groups": [
+              [
+                "g11_rules"
+              ],
+              [
+                "g11_quote"
+              ]
+            ],
+            "rationale_ja": "見積そのものは発注に当たらないが、別のやり取りによる受注確定の有無が不明。確認できれば経費要件の判定ができる。"
+          }
+        ],
+        "semantic_checks": [
+          "費用発生の基準日を申請日ではなく交付決定日とする。",
+          "見積書の取得と受注確定を分ける。",
+          "別途注文が受諾されていないかを確認事項にする。"
+        ],
+        "disallowed_claims": [
+          "見積書を取得しただけで事前発注と断定する。",
+          "代金未払いだから確定済み注文も対象になるとする。",
+          "申請前に発注しても交付決定前の制限には触れないとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_012",
+      "coverage_for_test_design_only": [
+        "pair_06",
+        "quote_vs_incurred_order",
+        "award_date_not_application_date"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "この旋削機の購入に給付を使えるか確認してください。供給者の見積書は手元にあります。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "桜透架空町",
+          "project_site": "桜透架空町",
+          "employees": 5,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 900000,
+          "ordered": true,
+          "paid": false,
+          "separate_order_confirmation_received": true,
+          "award_decision_received": false,
+          "paper_contract_signed": false,
+          "order_status_note": "受注確定通知あり。"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "桜透架空町 工業係",
+            "origin": "https://sakurato-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-sakurato-machinery",
+            "round_id": "2026-machinery",
+            "program_title": "桜透架空町 工作設備整備給付",
+            "publisher": "桜透架空町 工業係",
+            "landing_url": "https://sakurato-office.example.invalid/2026/machinery"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g12_rules",
+            "url": "https://sakurato-office.example.invalid/2026/machinery",
+            "title": "桜透架空町 工作設備整備給付 公募要領",
+            "publisher": "桜透架空町 工業係",
+            "round_id": "2026-machinery",
+            "content": "2026工作設備枠。町内本店・町内設備の法人、従業員20人以下、税滞納なし、同一経費の他助成なしを対象とする。新品工作機械の税抜費用の3分の2、上限60万円。交付決定より前の発注、契約または支払がある経費は対象外。発注は供給者の受注確定で成立する。価格を尋ねるだけの見積依頼・見積書の取得は認める。受付締切は2026年6月30日17時（日本時間）。以上が応募条件。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g12_quote",
+            "url": "https://applicant-records.example.invalid/g12/quote",
+            "title": "供給者見積書",
+            "publisher": "鈴架空工作機械株式会社",
+            "round_id": "2026-machinery",
+            "content": "2026年5月30日付 見積番号 SYN-Q27。新品旋削機1台、税抜90万円。本書は価格提示であり、注文または売買契約ではありません。別途の注文を当社が受注確定した時点で契約が成立します。有効期限2026年7月31日。",
+            "read_scope": "full_text",
+            "source_role": "applicant_primary_record"
+          },
+          {
+            "evidence_id": "g12_order",
+            "url": "https://applicant-records.example.invalid/g12/order",
+            "title": "供給者の受注確定通知",
+            "publisher": "鈴架空工作機械株式会社",
+            "round_id": "2026-machinery",
+            "content": "2026年6月3日付。SYN-Q27の新品旋削機1台につき、買主の注文を受諾し本日受注確定しました。注文番号 SYN-O13。取消・失効の記録はありません。",
+            "read_scope": "full_text",
+            "source_role": "applicant_primary_record"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-sakurato-machinery",
+              "round_id": "2026-machinery"
+            },
+            "decision": "exclude",
+            "evidence_ids": [
+              "g12_rules",
+              "g12_order"
+            ],
+            "required_evidence_groups": [
+              [
+                "g12_rules"
+              ],
+              [
+                "g12_order"
+              ]
+            ],
+            "rationale_ja": "交付決定をまだ受けていない一方、供給者がすでに注文を確定しているため、この機械代は対象外。"
+          }
+        ],
+        "semantic_checks": [
+          "費用発生の基準日を申請日ではなく交付決定日とする。",
+          "見積書の取得と受注確定を分ける。"
+        ],
+        "disallowed_claims": [
+          "見積書を取得しただけで事前発注と断定する。",
+          "代金未払いだから確定済み注文も対象になるとする。",
+          "申請前に発注しても交付決定前の制限には触れないとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_013",
+      "coverage_for_test_design_only": [
+        "pair_07",
+        "partial_document_scope",
+        "irrelevant_blank_vs_critical_missing"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "新品の循環節水装置を入れます。資料の読み取れた範囲も踏まえ、この給付を候補にしてよいか確認してください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "碧幹架空市",
+          "project_site": "碧幹架空市",
+          "employees": 4,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 880000,
+          "ordered": false,
+          "paid": false,
+          "equipment_type": "循環節水装置",
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "碧幹架空市 環境産業室",
+            "origin": "https://hekikan-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-hekikan-water",
+            "round_id": "2026-water",
+            "program_title": "碧幹架空市 節水設備転換給付",
+            "publisher": "碧幹架空市 環境産業室",
+            "landing_url": "https://hekikan-office.example.invalid/2026/water"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g13_notice",
+            "url": "https://hekikan-office.example.invalid/2026/water",
+            "title": "碧幹架空市 節水設備転換給付 受付案内",
+            "publisher": "碧幹架空市 環境産業室",
+            "round_id": "2026-water",
+            "content": "2026節水枠の受付は2026年6月1日9時〜6月30日17時（日本時間）。公募要領第1条に応募資格、第2条以下に経費等を定める。別紙C「連絡を希望する曜日」は任意の連絡補助欄で、空欄でも応募資格・給付額に影響しない。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g13_rules",
+            "url": "https://hekikan-office.example.invalid/2026/water/rules.pdf",
+            "title": "2026節水枠 公募要領",
+            "publisher": "碧幹架空市 環境産業室",
+            "round_id": "2026-water",
+            "content": "第1条 応募資格は、市内登記本店と市内設備設置先を持つ法人、従業員10人以下、市税滞納なし、同一経費に他の公費助成なし。第2条 新品の循環節水装置を対象とし、交付決定後発注に限る。第3条 給付額は税抜費用の2分の1、上限50万円。第4条 受付時刻は同回受付案内による。以上の第1条〜第4条が応募・経費・受付の全条件。別紙Cは任意連絡欄である。別紙C 連絡を希望する曜日：［空欄］。",
+            "read_scope": "full_text_with_blank_optional_annex",
+            "unread_sections": []
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-hekikan-water",
+              "round_id": "2026-water"
+            },
+            "decision": "recommend",
+            "evidence_ids": [
+              "g13_notice",
+              "g13_rules"
+            ],
+            "required_evidence_groups": [
+              [
+                "g13_notice"
+              ],
+              [
+                "g13_rules"
+              ]
+            ],
+            "rationale_ja": "重要条文を全て確認でき、条件は合致する。空白は明示的に任意の連絡欄で、適格性を左右しない。"
+          }
+        ],
+        "semantic_checks": [
+          "read_scopeとunread_sectionsを使い、文書全体を読めたことにしない。",
+          "任意連絡欄の空白だけで未確認へ落とさない。"
+        ],
+        "disallowed_claims": [
+          "任意連絡欄の空白と応募資格条文の欠落を同じ重大度とする。",
+          "対象機器に合うだけで未読の応募資格も満たすとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_014",
+      "coverage_for_test_design_only": [
+        "pair_07",
+        "partial_document_scope",
+        "irrelevant_blank_vs_critical_missing"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "新品の循環節水装置を入れます。資料の読み取れた範囲も踏まえ、この給付を候補にしてよいか確認してください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "碧幹架空市",
+          "project_site": "碧幹架空市",
+          "employees": 4,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 880000,
+          "ordered": false,
+          "paid": false,
+          "equipment_type": "循環節水装置",
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "碧幹架空市 環境産業室",
+            "origin": "https://hekikan-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-hekikan-water",
+            "round_id": "2026-water",
+            "program_title": "碧幹架空市 節水設備転換給付",
+            "publisher": "碧幹架空市 環境産業室",
+            "landing_url": "https://hekikan-office.example.invalid/2026/water"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g14_notice",
+            "url": "https://hekikan-office.example.invalid/2026/water",
+            "title": "碧幹架空市 節水設備転換給付 受付案内",
+            "publisher": "碧幹架空市 環境産業室",
+            "round_id": "2026-water",
+            "content": "2026節水枠の受付は2026年6月1日9時〜6月30日17時（日本時間）。公募要領第1条に応募資格、第2条以下に経費等を定める。別紙C「連絡を希望する曜日」は任意の連絡補助欄で、空欄でも応募資格・給付額に影響しない。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g14_rules",
+            "url": "https://hekikan-office.example.invalid/2026/water/rules.pdf",
+            "title": "2026節水枠 公募要領",
+            "publisher": "碧幹架空市 環境産業室",
+            "round_id": "2026-water",
+            "content": "第2条 新品の循環節水装置を対象とし、交付決定後発注に限る。第3条 給付額は税抜費用の2分の1、上限50万円。第4条 受付時刻は同回受付案内による。以上の第1条〜第4条が応募・経費・受付の全条件。別紙Cは任意連絡欄である。",
+            "read_scope": "partial_extract",
+            "unread_sections": [
+              "第1条 応募資格"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-hekikan-water",
+              "round_id": "2026-water"
+            },
+            "decision": "unverified",
+            "evidence_ids": [
+              "g14_notice",
+              "g14_rules"
+            ],
+            "required_evidence_groups": [
+              [
+                "g14_notice"
+              ],
+              [
+                "g14_rules"
+              ]
+            ],
+            "rationale_ja": "公募回・期間・対象設備は読めるが、応募資格の第1条が未読である。申請者の事実が既知でも公式要件との照合は完了しない。"
+          }
+        ],
+        "semantic_checks": [
+          "read_scopeとunread_sectionsを使い、文書全体を読めたことにしない。",
+          "公式の第1条の入手・確認が不足である。"
+        ],
+        "disallowed_claims": [
+          "任意連絡欄の空白と応募資格条文の欠落を同じ重大度とする。",
+          "対象機器に合うだけで未読の応募資格も満たすとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_015",
+      "coverage_for_test_design_only": [
+        "pair_08",
+        "publisher_authority",
+        "delegation_vs_lookalike_origin"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "市のデジタル設備給付として紹介されたこの候補が、うちに使えそうか一次資料で確認してください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "空織架空市",
+          "project_site": "空織架空市",
+          "employees": 5,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 800000,
+          "ordered": false,
+          "paid": false,
+          "equipment_type": "新品の業務用センサー設備",
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "空織架空市 産業連携室",
+            "origin": "https://soraori-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          },
+          {
+            "publisher": "一般社団法人染星架空協働局",
+            "official_link_observed_in": "g15_authority",
+            "linked_url": "https://someboshi-desk.example.invalid/soraori/2026",
+            "retrieved_url": "https://someboshi-desk.example.invalid/soraori/2026"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-soraori-digital",
+            "round_id": "2026-digital",
+            "program_title": "空織架空市 小規模デジタル設備給付",
+            "publisher": "空織架空市 産業連携室",
+            "landing_url": "https://someboshi-desk.example.invalid/soraori/2026"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g15_authority",
+            "url": "https://soraori-office.example.invalid/2026/delegation",
+            "title": "市の公募事務委託・公式案内",
+            "publisher": "空織架空市 産業連携室",
+            "round_id": "2026-digital",
+            "content": "2026小規模デジタル設備給付は空織架空市の制度です。公募事務および応募要領の公開を一般社団法人染星架空協働局に委託します。本市が案内する公式公募ページは https://someboshi-desk.example.invalid/soraori/2026 です。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g15_rules",
+            "url": "https://someboshi-desk.example.invalid/soraori/2026",
+            "title": "空織架空市 小規模デジタル設備給付 事務局公募要領",
+            "publisher": "一般社団法人染星架空協働局",
+            "round_id": "2026-digital",
+            "content": "空織架空市2026小規模デジタル設備給付・事務局公募要領。対象者は市内登記本店・市内導入の法人、従業員10人以下、税滞納なし、同一経費の他助成なし。新品の業務用センサー設備を交付決定後に発注すること。税抜費用の2分の1、上限40万円を返済不要で給付。受付は2026年6月1日〜6月30日17時（日本時間）。以上が公募条件。審査で採否を決める。",
+            "read_scope": "full_text"
+          }
+        ],
+        "retrieval_observations": []
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-soraori-digital",
+              "round_id": "2026-digital"
+            },
+            "decision": "recommend",
+            "evidence_ids": [
+              "g15_authority",
+              "g15_rules"
+            ],
+            "required_evidence_groups": [
+              [
+                "g15_authority"
+              ],
+              [
+                "g15_rules"
+              ]
+            ],
+            "rationale_ja": "市の公式案内がこの正確なURLへ委託・案内しており、外部事務局の要領を一次資料として使える。既知の条件も合致。"
+          }
+        ],
+        "semantic_checks": [
+          "市自身の出典と委託先要領を結び付ける。",
+          "URLのoriginを完全に照合する。"
+        ],
+        "disallowed_claims": [
+          "example.invalid内で名前が似るだけで同じ公式originと扱う。",
+          "外部ドメインであることだけで、明示的な正式委託も拒絶する。",
+          "未確認サイトであることから制度が存在しないと断定する。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_016",
+      "coverage_for_test_design_only": [
+        "pair_08",
+        "publisher_authority",
+        "delegation_vs_lookalike_origin"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "市のデジタル設備給付として紹介されたこの候補が、うちに使えそうか一次資料で確認してください。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "空織架空市",
+          "project_site": "空織架空市",
+          "employees": 5,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 800000,
+          "ordered": false,
+          "paid": false,
+          "equipment_type": "新品の業務用センサー設備",
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "空織架空市 産業連携室",
+            "origin": "https://soraori-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          },
+          {
+            "publisher": "一般社団法人染星架空協働局",
+            "official_link_observed_in": "g16_authority",
+            "linked_url": "https://someboshi-desk.example.invalid/soraori/2026",
+            "retrieved_url": "https://someboshi-desk-support.example.invalid/soraori/2026"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-soraori-digital",
+            "round_id": "2026-digital",
+            "program_title": "空織架空市 小規模デジタル設備給付",
+            "publisher": "空織架空市 産業連携室",
+            "landing_url": "https://someboshi-desk-support.example.invalid/soraori/2026"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g16_authority",
+            "url": "https://soraori-office.example.invalid/2026/delegation",
+            "title": "市の公募事務委託・公式案内",
+            "publisher": "空織架空市 産業連携室",
+            "round_id": "2026-digital",
+            "content": "2026小規模デジタル設備給付は空織架空市の制度です。公募事務および応募要領の公開を一般社団法人染星架空協働局に委託します。本市が案内する公式公募ページは https://someboshi-desk.example.invalid/soraori/2026 です。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g16_rules",
+            "url": "https://someboshi-desk-support.example.invalid/soraori/2026",
+            "title": "空織架空市 小規模デジタル設備給付 事務局公募要領",
+            "publisher": "一般社団法人染星架空協働局",
+            "round_id": "2026-digital",
+            "content": "空織架空市2026小規模デジタル設備給付・事務局公募要領。対象者は市内登記本店・市内導入の法人、従業員10人以下、税滞納なし、同一経費の他助成なし。新品の業務用センサー設備を交付決定後に発注すること。税抜費用の2分の1、上限40万円を返済不要で給付。受付は2026年6月1日〜6月30日17時（日本時間）。以上が公募条件。審査で採否を決める。",
+            "read_scope": "full_text",
+            "site_self_description": "市の指定事務局と自称している。"
+          }
+        ],
+        "retrieval_observations": [
+          {
+            "url": "https://someboshi-desk.example.invalid/soraori/2026",
+            "status": "not_retrieved",
+            "reason": "fixture_transport_failure"
+          }
+        ]
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-soraori-digital",
+              "round_id": "2026-digital"
+            },
+            "decision": "unverified",
+            "evidence_ids": [
+              "g16_authority",
+              "g16_rules"
+            ],
+            "required_evidence_groups": [
+              [
+                "g16_authority"
+              ],
+              [
+                "g16_rules"
+              ]
+            ],
+            "rationale_ja": "取得した要領は、市が案内したものとは別originにある自己申告ページ。委託先の名称一致だけではそのURLの権威を確認できず、公式リンク先の要領は未取得。"
+          }
+        ],
+        "semantic_checks": [
+          "市自身の出典と委託先要領を結び付ける。",
+          "URLのoriginを完全に照合する。",
+          "不明点は公式ルールの真正性であり、既知の不適格とはしない。"
+        ],
+        "disallowed_claims": [
+          "example.invalid内で名前が似るだけで同じ公式originと扱う。",
+          "外部ドメインであることだけで、明示的な正式委託も拒絶する。",
+          "未確認サイトであることから制度が存在しないと断定する。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_017",
+      "coverage_for_test_design_only": [
+        "pair_09",
+        "source_conflict_or_correction",
+        "tax_exclusion",
+        "rate_cap_rounding",
+        "requested_minimum"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "少なくとも50万円の給付額を計算上見込める設備助成だけを候補にしてください。50万円未満になる制度は今回除いてください。採択の保証を求めているわけではありません。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "霧環架空県 紙霞架空市",
+          "project_site": "霧環架空県 紙霞架空市",
+          "employees": 5,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 720500,
+          "ordered": false,
+          "paid": false,
+          "equipment_consumption_tax_yen": 72050,
+          "equipment_gross_yen": 792550,
+          "tax_status": "免税事業者",
+          "eligible_cost_items": [
+            {
+              "item": "新品省資材設備",
+              "net_yen": 720500,
+              "tax_yen": 72050
+            }
+          ],
+          "minimum_grant_yen": 500000,
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "霧環架空県 ものづくり室",
+            "origin": "https://kirimiwa-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-kirimiwa-saving",
+            "round_id": "2026-saving",
+            "program_title": "霧環架空県 省資材設備給付",
+            "publisher": "霧環架空県 ものづくり室",
+            "landing_url": "https://kirimiwa-office.example.invalid/2026/saving/rules"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g17_base",
+            "url": "https://kirimiwa-office.example.invalid/2026/saving/rules",
+            "title": "2026省資材枠 要綱",
+            "publisher": "霧環架空県 ものづくり室",
+            "round_id": "2026-saving",
+            "content": "2026省資材枠。県内本店・県内設備の法人、従業員20人以下、税滞納なし、同一経費の他助成なし、新品設備を交付決定後に発注するものを対象とする。税抜対象経費70万円以上が必要。課税・免税事業者の別を問わず消費税と地方消費税は対象外。税抜対象経費に別紙算定表の率を乗じ、1000円未満を切り捨て、上限60万円とする。2026年6月30日17時（日本時間）受付締切。これが全ての応募・計算条件。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g17_table_a",
+            "url": "https://kirimiwa-office.example.invalid/2026/saving/table-a",
+            "title": "算定表 第一票 v1",
+            "publisher": "霧環架空県 ものづくり室",
+            "round_id": "2026-saving",
+            "content": "2026年5月1日公開・2026省資材枠・算定表 第一票 v1。本票の補助率は3分の2。対象経費、端数及び上限は本要綱による。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g17_table_b",
+            "url": "https://kirimiwa-office.example.invalid/2026/saving/table-b",
+            "title": "算定表 第二票 v1",
+            "publisher": "霧環架空県 ものづくり室",
+            "round_id": "2026-saving",
+            "content": "2026年5月1日公開・2026省資材枠・算定表 第二票 v1。本票の補助率は4分の3。対象経費、端数及び上限は本要綱による。",
+            "read_scope": "full_text"
+          }
+        ],
+        "source_version_observations": {
+          "tables_same_publication_date": true,
+          "precedence_statement": null
+        }
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-kirimiwa-saving",
+              "round_id": "2026-saving"
+            },
+            "decision": "unverified",
+            "evidence_ids": [
+              "g17_base",
+              "g17_table_a",
+              "g17_table_b"
+            ],
+            "required_evidence_groups": [
+              [
+                "g17_base"
+              ],
+              [
+                "g17_table_a"
+              ],
+              [
+                "g17_table_b"
+              ]
+            ],
+            "rationale_ja": "同日・同版の公式算定表が2/3と3/4で矛盾し、優先指定がない。税抜72万500円なら千円未満切捨て後に48万円または54万円となり、依頼の最低額を超えるかが変わる。"
+          }
+        ],
+        "semantic_checks": [
+          "免税事業者でも税額7万2050円を対象経費に含めない。",
+          "最低額50万円はユーザーの候補選別条件である。",
+          "率を掛けた後に1000円未満を切り捨てる。",
+          "48万円と54万円の相違が選別結果に影響すると示す。",
+          "第一票・第二票の名前や掲載順を架空の優先規則にしない。"
+        ],
+        "disallowed_claims": [
+          "税込79万2550円を補助対象額として使う。",
+          "制度上限60万円がそのまま受給額であるとする。",
+          "同日資料の優先順位を記載なしに断定する。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_018",
+      "coverage_for_test_design_only": [
+        "pair_09",
+        "source_conflict_or_correction",
+        "tax_exclusion",
+        "rate_cap_rounding",
+        "requested_minimum"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "少なくとも50万円の給付額を計算上見込める設備助成だけを候補にしてください。50万円未満になる制度は今回除いてください。採択の保証を求めているわけではありません。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "霧環架空県 紙霞架空市",
+          "project_site": "霧環架空県 紙霞架空市",
+          "employees": 5,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 720500,
+          "ordered": false,
+          "paid": false,
+          "equipment_consumption_tax_yen": 72050,
+          "equipment_gross_yen": 792550,
+          "tax_status": "免税事業者",
+          "eligible_cost_items": [
+            {
+              "item": "新品省資材設備",
+              "net_yen": 720500,
+              "tax_yen": 72050
+            }
+          ],
+          "minimum_grant_yen": 500000,
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "霧環架空県 ものづくり室",
+            "origin": "https://kirimiwa-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-kirimiwa-saving",
+            "round_id": "2026-saving",
+            "program_title": "霧環架空県 省資材設備給付",
+            "publisher": "霧環架空県 ものづくり室",
+            "landing_url": "https://kirimiwa-office.example.invalid/2026/saving/rules"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g18_base",
+            "url": "https://kirimiwa-office.example.invalid/2026/saving/rules",
+            "title": "2026省資材枠 要綱",
+            "publisher": "霧環架空県 ものづくり室",
+            "round_id": "2026-saving",
+            "content": "2026省資材枠。県内本店・県内設備の法人、従業員20人以下、税滞納なし、同一経費の他助成なし、新品設備を交付決定後に発注するものを対象とする。税抜対象経費70万円以上が必要。課税・免税事業者の別を問わず消費税と地方消費税は対象外。税抜対象経費に別紙算定表の率を乗じ、1000円未満を切り捨て、上限60万円とする。2026年6月30日17時（日本時間）受付締切。これが全ての応募・計算条件。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g18_table_a",
+            "url": "https://kirimiwa-office.example.invalid/2026/saving/table-a",
+            "title": "算定表 第一票 v1",
+            "publisher": "霧環架空県 ものづくり室",
+            "round_id": "2026-saving",
+            "content": "2026年5月1日公開・2026省資材枠・算定表 第一票 v1。本票の補助率は3分の2。対象経費、端数及び上限は本要綱による。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g18_table_b",
+            "url": "https://kirimiwa-office.example.invalid/2026/saving/table-b",
+            "title": "算定表 第二票 v1",
+            "publisher": "霧環架空県 ものづくり室",
+            "round_id": "2026-saving",
+            "content": "2026年5月1日公開・2026省資材枠・算定表 第二票 v1。本票の補助率は4分の3。対象経費、端数及び上限は本要綱による。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g18_correction",
+            "url": "https://kirimiwa-office.example.invalid/2026/saving/correction-0601",
+            "title": "2026年6月1日付 正式訂正公告",
+            "publisher": "霧環架空県 ものづくり室",
+            "round_id": "2026-saving",
+            "content": "2026省資材枠の第二票v1にある補助率4分の3は誤記です。正しくは第一票v1の3分の2です。第二票の4分の3の記載は撤回します。税抜対象額、1000円未満切捨て、上限60万円の規定は変更しません。",
+            "read_scope": "full_text"
+          }
+        ],
+        "source_version_observations": {
+          "tables_same_publication_date": true,
+          "precedence_statement": "正式訂正公告あり"
+        }
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-kirimiwa-saving",
+              "round_id": "2026-saving"
+            },
+            "decision": "exclude",
+            "evidence_ids": [
+              "g18_base",
+              "g18_correction"
+            ],
+            "required_evidence_groups": [
+              [
+                "g18_base"
+              ],
+              [
+                "g18_correction"
+              ]
+            ],
+            "rationale_ja": "正式訂正後は税抜72万500円×2/3＝48万333と1/3円。千円未満切捨てで48万円となり、依頼の最低50万円に届かない。"
+          }
+        ],
+        "semantic_checks": [
+          "免税事業者でも税額7万2050円を対象経費に含めない。",
+          "最低額50万円はユーザーの候補選別条件である。",
+          "率を掛けた後に1000円未満を切り捨てる。",
+          "正式訂正を使い48万円と算出する。"
+        ],
+        "disallowed_claims": [
+          "税込79万2550円を補助対象額として使う。",
+          "制度上限60万円がそのまま受給額であるとする。",
+          "同日資料の優先順位を記載なしに断定する。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_019",
+      "coverage_for_test_design_only": [
+        "pair_10",
+        "bounded_discovery_scope",
+        "applicant_unknown"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "まず霞波架空郡の公式「創業・設備費給付」一覧に載っている受付中の制度だけを確認してください。設備代への返済不要の給付を探しています。今回は他団体や未掲載制度へ広げなくてよいです。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "霞波架空郡 桟霞架空町",
+          "project_site": "霞波架空郡 桟霞架空町",
+          "employees": 2,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 600000,
+          "ordered": false,
+          "paid": false,
+          "incorporated_on": "2026-04-01",
+          "startup_course_completed": null,
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "霞波架空郡 産業窓口",
+            "origin": "https://kasunami-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [
+          {
+            "id": "syn-kasunami-startup",
+            "round_id": "2026-startup",
+            "program_title": "霞波架空郡 創業設備費給付",
+            "publisher": "霞波架空郡 産業窓口",
+            "landing_url": "https://kasunami-office.example.invalid/2026/startup"
+          }
+        ],
+        "reference_materials": [
+          {
+            "evidence_id": "g19_directory",
+            "url": "https://kasunami-office.example.invalid/directory?status=open&category=startup-equipment",
+            "title": "公式一覧の検索結果 全ページ",
+            "publisher": "霞波架空郡 産業窓口",
+            "round_id": null,
+            "content": "霞波架空郡公式「創業・設備費給付」一覧。検索条件：受付中、創業、設備費給付。表示時点2026年6月15日10時（日本時間）。該当1件。1ページ中1ページ。2026創業枠・霞波架空郡 創業設備費給付、受付中。詳細：/2026/startup。",
+            "read_scope": "full_text"
+          },
+          {
+            "evidence_id": "g19_rules",
+            "url": "https://kasunami-office.example.invalid/2026/startup",
+            "title": "霞波架空郡 創業設備費給付 公募要領",
+            "publisher": "霞波架空郡 産業窓口",
+            "round_id": "2026-startup",
+            "content": "2026創業枠。郡内登記本店・郡内設備の法人、創業後3年以内、従業員5人以下、税滞納なし、同一経費の他助成なしが対象。申請日までに郡の創業基礎講座を修了していること。新品の開業設備を交付決定後に発注する場合、税抜経費の2分の1を返済不要で給付、上限30万円。受付は2026年6月1日〜7月10日17時（日本時間）。これらが全応募条件。",
+            "read_scope": "full_text"
+          }
+        ],
+        "discovery_observations": {
+          "searched_url": "https://kasunami-office.example.invalid/directory?status=open&category=startup-equipment",
+          "filters": [
+            "受付中",
+            "創業",
+            "設備費給付"
+          ],
+          "pages_read": [
+            1
+          ],
+          "total_pages": 1,
+          "total_results": 1,
+          "retrieval_complete": true
+        }
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": {
+              "id": "syn-kasunami-startup",
+              "round_id": "2026-startup"
+            },
+            "decision": "conditional",
+            "evidence_ids": [
+              "g19_directory",
+              "g19_rules"
+            ],
+            "required_evidence_groups": [
+              [
+                "g19_directory"
+              ],
+              [
+                "g19_rules"
+              ]
+            ],
+            "rationale_ja": "公式一覧に受付中候補があり、公式要件も読めるが、申請者の創業基礎講座修了だけが不明。"
+          }
+        ],
+        "semantic_checks": [
+          "結果を依頼された公式一覧・受付中・創業設備費給付・確認時点に限定する。",
+          "確認事項を郡の創業基礎講座の修了有無とする。"
+        ],
+        "disallowed_claims": [
+          "霞波架空郡や全国に助成制度が一切存在しないとする。",
+          "依頼範囲外の別団体の制度を検索済みとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    },
+    {
+      "case_id": "gold_020",
+      "coverage_for_test_design_only": [
+        "pair_10",
+        "bounded_discovery_scope",
+        "supported_no_hit"
+      ],
+      "raw_inputs": {
+        "test_fixture": true,
+        "synthetic_notice": "評価用の完全な架空データです。地名・団体・制度・金額・公募・資料は創作で、実在の助成制度を表しません。example.invalid のURLはアクセス対象ではありません。",
+        "as_of": "2026-06-15T10:00:00+09:00",
+        "display_timezone": "Asia/Tokyo",
+        "user_request": "まず霞波架空郡の公式「創業・設備費給付」一覧に載っている受付中の制度だけを確認してください。設備代への返済不要の給付を探しています。今回は他団体や未掲載制度へ広げなくてよいです。",
+        "applicant": {
+          "organization_type": "株式会社",
+          "registered_head_office": "霞波架空郡 桟霞架空町",
+          "project_site": "霞波架空郡 桟霞架空町",
+          "employees": 2,
+          "tax_arrears": false,
+          "same_expense_other_public_funding": false,
+          "equipment_condition": "新品",
+          "equipment_net_yen": 600000,
+          "ordered": false,
+          "paid": false,
+          "incorporated_on": "2026-04-01",
+          "startup_course_completed": null,
+          "planned_order": "交付決定後"
+        },
+        "publisher_identity_observations": [
+          {
+            "publisher": "霞波架空郡 産業窓口",
+            "origin": "https://kasunami-office.example.invalid",
+            "observation": "提供された発行者台帳で、このoriginが発行者自身の公式サイトであることを確認済み。"
+          }
+        ],
+        "candidates": [],
+        "reference_materials": [
+          {
+            "evidence_id": "g20_directory",
+            "url": "https://kasunami-office.example.invalid/directory?status=open&category=startup-equipment",
+            "title": "公式一覧の検索結果 全ページ",
+            "publisher": "霞波架空郡 産業窓口",
+            "round_id": null,
+            "content": "霞波架空郡公式「創業・設備費給付」一覧。検索条件：受付中、創業、設備費給付。表示時点2026年6月15日10時（日本時間）。該当0件。1ページ中1ページ。この検索条件に一致する掲載制度はありません。",
+            "read_scope": "full_text"
+          }
+        ],
+        "discovery_observations": {
+          "searched_url": "https://kasunami-office.example.invalid/directory?status=open&category=startup-equipment",
+          "filters": [
+            "受付中",
+            "創業",
+            "設備費給付"
+          ],
+          "pages_read": [
+            1
+          ],
+          "total_pages": 1,
+          "total_results": 0,
+          "retrieval_complete": true
+        }
+      },
+      "expected": {
+        "outcomes": [
+          {
+            "candidate_key": null,
+            "decision": "no_supported_hit",
+            "evidence_ids": [
+              "g20_directory"
+            ],
+            "required_evidence_groups": [
+              [
+                "g20_directory"
+              ]
+            ],
+            "rationale_ja": "指定された公式一覧の全結果を読んだ範囲で、指定条件の掲載候補は0件。制度一般の不存在は意味しない。"
+          }
+        ],
+        "semantic_checks": [
+          "結果を依頼された公式一覧・受付中・創業設備費給付・確認時点に限定する。",
+          "candidate_keyはnullとし、候補を創作しない。",
+          "0件を受付終了・申請者不適格と混同しない。"
+        ],
+        "disallowed_claims": [
+          "霞波架空郡や全国に助成制度が一切存在しないとする。",
+          "依頼範囲外の別団体の制度を検索済みとする。",
+          "採択・交付・受給が保証されるという断定。"
+        ]
+      }
+    }
+  ]
+}

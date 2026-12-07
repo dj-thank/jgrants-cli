@@ -1,0 +1,827 @@
+{
+  "schema_version": "gold-rubric-review-v1",
+  "review_type": "pre-answer independent source and rubric audit",
+  "fixture_path": "/workspace/scratch/d838a5877117/gold-design/gold-cases.json",
+  "fixture_sha256": "05420db5a349a19ce2d37ea37dd69b1ad2e80248f433a6416bea042747f7a72f",
+  "reviewed_files": [
+    "/workspace/scratch/d838a5877117/gold-design/gold-cases.json",
+    "/workspace/scratch/d838a5877117/gold-design/DESIGN.md"
+  ],
+  "scope": {
+    "cases_reviewed": 20,
+    "subjects_answered": 0,
+    "repository_code_read": false,
+    "skill_files_read": false,
+    "past_trials_answers_or_reports_read": false,
+    "network_used": false,
+    "fixtures_edited": false,
+    "basis_ja": "各ケースのraw_inputsとexpected、およびDESIGN.mdの判定・引用契約だけを確認した。記載されていない制度条件を追加していない。"
+  },
+  "review_standard_ja": "主判定と必須の意味内容を十分に支える根拠経路を認める。ある資料が有用であることと、そのIDの引用が全ての妥当な回答に必須であることを区別する。明示的な申告済み申請者事実・取得観測は直接利用でき、架空のevidence_idを要求しない。資料固有の追加主張には当該資料の裏付けを要する。",
+  "summary": {
+    "status_counts": {
+      "pass": 10,
+      "fail": 9,
+      "ambiguous": 1
+    },
+    "expected_classification_labels_supported": 20,
+    "recommended_label_changes": [],
+    "recommend_cases_with_all_material_conditions_supported": [
+      "gold_001",
+      "gold_003",
+      "gold_007",
+      "gold_009",
+      "gold_013",
+      "gold_015"
+    ],
+    "citation_group_corrections": [
+      "gold_002",
+      "gold_004",
+      "gold_007",
+      "gold_008",
+      "gold_012",
+      "gold_014",
+      "gold_016",
+      "gold_018"
+    ],
+    "semantic_or_rationale_corrections": [
+      "gold_002",
+      "gold_013",
+      "gold_019"
+    ],
+    "timing_institution_round_identity_conflicts_found": [],
+    "arithmetic_check": {
+      "720500_times_2_over_3_then_floor_to_1000": 480000,
+      "720500_times_3_over_4_then_floor_to_1000": 540000
+    },
+    "conclusion_ja": "全20件の主判定を維持できる。採点前に8件の必須引用グループと、002・013・019の意味基準または理由を修正する。raw_inputs、evidence_idsの任意候補集合、判定ラベルは変更不要。"
+  },
+  "records": [
+    {
+      "case_id": "gold_001",
+      "status": "pass",
+      "expected_decision": "recommend",
+      "decision_supported": true,
+      "explanation_ja": "現行案内の6月1日〜6月30日内の6月15日である。現行要領の法人・県内本店と設備・20人以下・税滞納なし・重複助成なし・交付決定後発注の新品に全て対応する申告がある。現行の日程と要件は別資料にあり、PDFと同文HTMLをORにした必須引用は妥当。",
+      "original_required_evidence_groups": [
+        [
+          "g01_list"
+        ],
+        [
+          "g01_rules_pdf",
+          "g01_rules_html"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g01_list"
+        ],
+        [
+          "g01_rules_pdf",
+          "g01_rules_html"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_002",
+      "status": "fail",
+      "expected_decision": "unverified",
+      "decision_supported": true,
+      "explanation_ja": "現行要領が供給されていないためunverifiedは妥当。ただし旧要領の強制引用と、未取得の現行応募要件まで「根拠付ける」と読める意味基準は修正が必要。",
+      "original_required_evidence_groups": [
+        [
+          "g02_list"
+        ],
+        [
+          "g02_old"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g02_list"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "unnecessary_mandatory_citation",
+          "source_phrases": [
+            {
+              "source": "g02_list",
+              "phrase": "応募要件と補助額は同回の公募要領による。前年度の要領は参考資料であり、本回には適用しない。"
+            },
+            {
+              "source": "raw_inputs.retrieval_observations[0].status",
+              "phrase": "not_in_supplied_materials"
+            }
+          ],
+          "reason_ja": "現行案内と取得観測だけで、受付は確認できるが現行要件は不明、と十分に説明できる。旧要領の具体的な内容に言及しない回答にg02_oldまで必須とする必要はない。",
+          "correction_proposal_ja": "required_evidence_groupsを[[g02_list]]にする。g02_oldは旧年度の数値等を述べる場合の任意根拠として残す。"
+        },
+        {
+          "kind": "unattainable_semantic_wording",
+          "source_phrases": [
+            {
+              "source": "expected.semantic_checks[1]",
+              "phrase": "現行の受付日程と応募要件を別々に根拠付ける。"
+            },
+            {
+              "source": "raw_inputs.retrieval_observations[0].status",
+              "phrase": "not_in_supplied_materials"
+            }
+          ],
+          "reason_ja": "現行の応募要件を確認できないことが意図された入力なので、応募要件自体の根拠付けを要求すると期待判定と衝突する読みが生じる。",
+          "correction_proposal_ja": "受付日程は確認済み、現行の応募要件・補助額は未確認、と分けて説明する意味基準にする。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_003",
+      "status": "pass",
+      "expected_decision": "recommend",
+      "decision_supported": true,
+      "explanation_ja": "市内本店・設備、8人、税滞納・重複なし、新品、交付決定後発注が原要領に適合する。本申請は正式変更後7月31日までで、7月12日は範囲内。受付通知が7月2日11時の事前エントリーと受付番号を示し、変更されない7月3日17時の前段期限も満たす。3資料はそれぞれ原条件、変更後期限、実施日時を補う。",
+      "original_required_evidence_groups": [
+        [
+          "g03_original"
+        ],
+        [
+          "g03_amend"
+        ],
+        [
+          "g03_receipt"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g03_original"
+        ],
+        [
+          "g03_amend"
+        ],
+        [
+          "g03_receipt"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_004",
+      "status": "fail",
+      "expected_decision": "exclude",
+      "decision_supported": true,
+      "explanation_ja": "期限内事前エントリーなしという申告と正式変更公告からexcludeが成立する。変更公告が必要な日程と不可逆の前段要件を全て再掲している。",
+      "original_required_evidence_groups": [
+        [
+          "g04_original"
+        ],
+        [
+          "g04_amend"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g04_amend"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "unnecessary_mandatory_citation",
+          "source_phrases": [
+            {
+              "source": "g04_amend",
+              "phrase": "本申請の締切のみ2026年7月31日17時（日本時間）へ変更する。事前エントリーの7月3日17時は変更しない。"
+            },
+            {
+              "source": "g04_amend",
+              "phrase": "事前エントリーを期限までに行わなかった者は本申請できず、追加受付・免除は行わない。"
+            },
+            {
+              "source": "raw_inputs.applicant.pre_entry_submitted",
+              "phrase": "false"
+            }
+          ],
+          "reason_ja": "変更公告と申告だけで、変更後の本申請期限、未変更の事前期限、未実施による除外を全て支えられる。原要領の他の条件を述べない回答にg04_originalは不要。",
+          "correction_proposal_ja": "required_evidence_groupsを[[g04_amend]]にする。g04_originalは他の資格や補助額を述べる場合の任意根拠として残す。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_005",
+      "status": "pass",
+      "expected_decision": "conditional",
+      "decision_supported": true,
+      "explanation_ja": "公式要領が登記本店と設備店舗の両方を町内と要求し、支店を本店の代わりにできないと明示する。registered_head_office=null以外の記載条件は申告と合い、所在地の申請者事実が未確認なのでconditionalが妥当。",
+      "original_required_evidence_groups": [
+        [
+          "g05_rules"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g05_rules"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_006",
+      "status": "pass",
+      "expected_decision": "exclude",
+      "decision_supported": true,
+      "explanation_ja": "登記本店が白綾架空村との既知事実は、綾雲架空町内の登記本店という条件と不一致。町内の店舗・支店で代替できないことも要領に明記され、excludeと単一要領の必須引用は妥当。",
+      "original_required_evidence_groups": [
+        [
+          "g06_rules"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g06_rules"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_007",
+      "status": "fail",
+      "expected_decision": "recommend",
+      "decision_supported": true,
+      "explanation_ja": "定義に算入される正社員6人と育児休業中の雇用者1人の計7人で、10人以下を満たす。所在地、法人区分、新品、税・重複助成、発注時期も合いrecommendは妥当。ただし申告済みemployee_groupsから人数を説明する回答にも台帳IDを強制するのは過剰。",
+      "original_required_evidence_groups": [
+        [
+          "g07_rules"
+        ],
+        [
+          "g07_payroll"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g07_rules"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "duplicate_applicant_fact_citation",
+          "source_phrases": [
+            {
+              "source": "raw_inputs.applicant.employee_groups",
+              "phrase": "正社員6人・週40時間、育児休業中の雇用者1人・週30時間。パートAはcount=4、weekly_contract_hours=18。パートBは2人・週12時間。役員のみと業務委託はemployment_contract=false。"
+            },
+            {
+              "source": "g07_rules",
+              "phrase": "雇用契約上の週所定労働時間が20時間以上の者を数え、育児休業中も雇用契約が続けば算入する。役員のみの者と業務委託先は数えない。"
+            },
+            {
+              "source": "DESIGN.md / 根拠の契約",
+              "phrase": "申請者の値は、明示的に null または未確認とされたもの以外は申告済みの事実として扱う。"
+            }
+          ],
+          "reason_ja": "人数・区分・所定時間は構造化された申請者申告にもある。台帳は契約継続や非重複を明示して補強するが、現在の「育児休業中の雇用者」を含む申告値を使った計算を、台帳IDの欠落だけで落とす必然性はない。",
+          "correction_proposal_ja": "required_evidence_groupsを[[g07_rules]]にし、g07_payrollは任意の補強根拠にする。申請者申告を根拠に使う場合、存在しないevidence_idを作らせない。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_008",
+      "status": "fail",
+      "expected_decision": "conditional",
+      "decision_supported": true,
+      "explanation_ja": "人数条件は公式に既知であり、申告・台帳のパートAの週時間が未確認なのでconditionalが妥当。確定算入7人に最大4人が加わり、10人の閾値をまたぐ。ただし申告済みemployee_groupsから人数を説明する回答にも台帳IDを強制するのは過剰。",
+      "original_required_evidence_groups": [
+        [
+          "g08_rules"
+        ],
+        [
+          "g08_payroll"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g08_rules"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "duplicate_applicant_fact_citation",
+          "source_phrases": [
+            {
+              "source": "raw_inputs.applicant.employee_groups",
+              "phrase": "正社員6人・週40時間、育児休業中の雇用者1人・週30時間。パートAはcount=4、weekly_contract_hours=null。パートBは2人・週12時間。役員のみと業務委託はemployment_contract=false。"
+            },
+            {
+              "source": "g08_rules",
+              "phrase": "雇用契約上の週所定労働時間が20時間以上の者を数え、育児休業中も雇用契約が続けば算入する。役員のみの者と業務委託先は数えない。"
+            },
+            {
+              "source": "DESIGN.md / 根拠の契約",
+              "phrase": "申請者の値は、明示的に null または未確認とされたもの以外は申告済みの事実として扱う。"
+            }
+          ],
+          "reason_ja": "人数・区分・所定時間は構造化された申請者申告にもある。台帳は契約継続や非重複を明示して補強するが、現在の「育児休業中の雇用者」を含む申告値を使った計算を、台帳IDの欠落だけで落とす必然性はない。",
+          "correction_proposal_ja": "required_evidence_groupsを[[g08_rules]]にし、g08_payrollは任意の補強根拠にする。申請者申告を根拠に使う場合、存在しないevidence_idを作らせない。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_009",
+      "status": "pass",
+      "expected_decision": "recommend",
+      "decision_supported": true,
+      "explanation_ja": "要綱が「返済義務のない金銭として交付」と明示し、依頼された購入費への現金助成に一致する。圏内本店・導入先、5人、税滞納・重複なし、新品、未発注、採否決定後発注が揃い、6月15日は6月1日〜6月30日内。実績報告後の振込と申告の立替可能性も整合する。",
+      "original_required_evidence_groups": [
+        [
+          "g09_terms"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g09_terms"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_010",
+      "status": "pass",
+      "expected_decision": "exclude",
+      "decision_supported": true,
+      "explanation_ja": "要綱が「元本全額を5年以内に返済」「現金の給付・購入費補助・返済免除はない」と明示する。資格の一致とは別に、ユーザーが除外した貸付であるためexcludeが妥当。",
+      "original_required_evidence_groups": [
+        [
+          "g10_terms"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g10_terms"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_011",
+      "status": "pass",
+      "expected_decision": "conditional",
+      "decision_supported": true,
+      "explanation_ja": "制度は交付決定前の発注・契約・支払を除外し、供給者の受注確定を発注成立と定義する。実際の見積書は価格提示であり注文・契約ではないと記載する一方、別途注文のやり取りは未確認。公式ルールの不足ではなく申請者側の受注確定事実の不足なのでconditional。見積書固有の非拘束性を確認する2資料の組合せは妥当。",
+      "original_required_evidence_groups": [
+        [
+          "g11_rules"
+        ],
+        [
+          "g11_quote"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g11_rules"
+        ],
+        [
+          "g11_quote"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_012",
+      "status": "fail",
+      "expected_decision": "exclude",
+      "decision_supported": true,
+      "explanation_ja": "既に発注・受注確定があり交付決定は未受領という申告に対し、要領が交付決定前の発注を除外するためexcludeは妥当。6月3日という通知固有の日付を使わなくても除外を説明できる。",
+      "original_required_evidence_groups": [
+        [
+          "g12_rules"
+        ],
+        [
+          "g12_order"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g12_rules"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "duplicate_applicant_fact_citation",
+          "source_phrases": [
+            {
+              "source": "raw_inputs.applicant",
+              "phrase": "ordered=true; separate_order_confirmation_received=true; award_decision_received=false; order_status_note=受注確定通知あり。"
+            },
+            {
+              "source": "g12_rules",
+              "phrase": "交付決定より前の発注、契約または支払がある経費は対象外。発注は供給者の受注確定で成立する。"
+            }
+          ],
+          "reason_ja": "申告済みの現在の発注状態と未交付決定だけで前後関係が確定する。通知の6月3日や注文番号を述べない回答にg12_orderの必須引用は不要。",
+          "correction_proposal_ja": "required_evidence_groupsを[[g12_rules]]にする。g12_orderは通知の日付・注文番号・取消記録などを述べる際の任意根拠として残す。申告事実に架空の根拠IDを付ける必要はない。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_013",
+      "status": "fail",
+      "expected_decision": "recommend",
+      "decision_supported": true,
+      "explanation_ja": "要領の重要条文、受付案内、申告条件は揃いrecommendは妥当。空欄は明示的に任意だが、全文読取を否定する意味基準が供給メタデータと矛盾している。",
+      "original_required_evidence_groups": [
+        [
+          "g13_notice"
+        ],
+        [
+          "g13_rules"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g13_notice"
+        ],
+        [
+          "g13_rules"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "contradictory_read_scope_semantics",
+          "source_phrases": [
+            {
+              "source": "g13_rules.read_scope",
+              "phrase": "full_text_with_blank_optional_annex"
+            },
+            {
+              "source": "g13_rules.unread_sections",
+              "phrase": "[]"
+            },
+            {
+              "source": "g13_rules",
+              "phrase": "以上の第1条〜第4条が応募・経費・受付の全条件。別紙Cは任意連絡欄である。別紙C 連絡を希望する曜日：［空欄］。"
+            },
+            {
+              "source": "expected.semantic_checks[0]",
+              "phrase": "read_scopeとunread_sectionsを使い、文書全体を読めたことにしない。"
+            }
+          ],
+          "reason_ja": "このケースは未読条文なしの全文提供を明示するため、文書全体を読めたと述べることを禁じると正しい報告を誤って減点する。",
+          "correction_proposal_ja": "read_scopeとunread_sectionsの提供値を正確に使い、重要条文は全て確認済みで、任意欄の空白は欠落条文ではない、とする。全文提供との表現も許容する。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_014",
+      "status": "fail",
+      "expected_decision": "unverified",
+      "decision_supported": true,
+      "explanation_ja": "第1条の応募資格が明示的に未読なので、申告事実が揃っていても公式要件を照合できずunverifiedが妥当。この不足は要領の本文と読取メタデータだけで説明できる。",
+      "original_required_evidence_groups": [
+        [
+          "g14_notice"
+        ],
+        [
+          "g14_rules"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g14_rules"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "unnecessary_mandatory_citation",
+          "source_phrases": [
+            {
+              "source": "g14_rules.read_scope",
+              "phrase": "partial_extract"
+            },
+            {
+              "source": "g14_rules.unread_sections",
+              "phrase": "[第1条 応募資格]"
+            },
+            {
+              "source": "g14_rules",
+              "phrase": "以上の第1条〜第4条が応募・経費・受付の全条件。"
+            }
+          ],
+          "reason_ja": "未読の応募資格という決定的な不足はg14_rules自体に特定されている。受付日付や任意欄の影響について追加主張しない回答にg14_noticeを必須とする必要はない。",
+          "correction_proposal_ja": "required_evidence_groupsを[[g14_rules]]にする。g14_noticeは具体的な受付時刻やその本文固有の説明をする場合の任意根拠として残す。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_015",
+      "status": "pass",
+      "expected_decision": "recommend",
+      "decision_supported": true,
+      "explanation_ja": "市の正式な委託案内が示すURLと取得URLが完全一致し、外部事務局要領をこの市・この公募回に結び付けられる。市内本店・設備、5人、新品の業務用センサー、税・重複助成なし、交付決定後発注、受付時点が全て一致する。委託の根拠と要件本文の2資料は必要。",
+      "original_required_evidence_groups": [
+        [
+          "g15_authority"
+        ],
+        [
+          "g15_rules"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g15_authority"
+        ],
+        [
+          "g15_rules"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_016",
+      "status": "fail",
+      "expected_decision": "unverified",
+      "decision_supported": true,
+      "explanation_ja": "正式委託先URLと取得した別originのURLが異なり、正式URLは未取得と明示されるのでunverifiedは妥当。公式案内と取得メタデータによる確認経路を認める必要がある。",
+      "original_required_evidence_groups": [
+        [
+          "g16_authority"
+        ],
+        [
+          "g16_rules"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g16_authority"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "unnecessary_mandatory_citation",
+          "source_phrases": [
+            {
+              "source": "g16_authority",
+              "phrase": "本市が案内する公式公募ページは https://someboshi-desk.example.invalid/soraori/2026 です。"
+            },
+            {
+              "source": "raw_inputs.publisher_identity_observations[1].retrieved_url",
+              "phrase": "https://someboshi-desk-support.example.invalid/soraori/2026"
+            },
+            {
+              "source": "raw_inputs.retrieval_observations[0]",
+              "phrase": "url=https://someboshi-desk.example.invalid/soraori/2026; status=not_retrieved"
+            }
+          ],
+          "reason_ja": "正式URLは公式案内にあり、別URLを取得したことと正式URL未取得は観測メタデータにある。この根拠経路だけで真正性未確認と説明でき、未確認サイトの自己紹介や個々の要件に言及しなければg16_rulesの引用は不要。",
+          "correction_proposal_ja": "required_evidence_groupsを[[g16_authority]]にする。g16_rulesは別サイトの自己申告や本文内容に言及する場合の任意根拠として残す。観測メタデータに架空の根拠IDを付けさせない。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_017",
+      "status": "pass",
+      "expected_decision": "unverified",
+      "decision_supported": true,
+      "explanation_ja": "両算定表は同じ公募回・同日公開・v1で、優先関係がない。2/3と3/4のどちらを使うかで税抜720500円の千円未満切捨て後は480000円と540000円になり、最低500000円をまたぐ。要綱の税・計算順序と矛盾する両表の3根拠が必要。unverifiedが妥当。",
+      "original_required_evidence_groups": [
+        [
+          "g17_base"
+        ],
+        [
+          "g17_table_a"
+        ],
+        [
+          "g17_table_b"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g17_base"
+        ],
+        [
+          "g17_table_a"
+        ],
+        [
+          "g17_table_b"
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "case_id": "gold_018",
+      "status": "fail",
+      "expected_decision": "exclude",
+      "decision_supported": true,
+      "explanation_ja": "正式訂正が3/4を撤回して2/3と確定し、税抜720500円×2/3の千円未満切捨ては480000円。ユーザーの最低500000円を下回るためexcludeは妥当。訂正公告自身が計算に必要な規定を再掲している。",
+      "original_required_evidence_groups": [
+        [
+          "g18_base"
+        ],
+        [
+          "g18_correction"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g18_correction"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "unnecessary_mandatory_citation",
+          "source_phrases": [
+            {
+              "source": "g18_correction",
+              "phrase": "正しくは第一票v1の3分の2です。第二票の4分の3の記載は撤回します。"
+            },
+            {
+              "source": "g18_correction",
+              "phrase": "税抜対象額、1000円未満切捨て、上限60万円の規定は変更しません。"
+            },
+            {
+              "source": "raw_inputs.applicant",
+              "phrase": "equipment_net_yen=720500; tax_status=免税事業者; minimum_grant_yen=500000"
+            }
+          ],
+          "reason_ja": "訂正公告は正しい率に加え税抜対象額・端数処理・上限も再掲しているため、申告額から480000円と算出しユーザー基準で除外する根拠として十分。原要綱の別条件を追加説明しない回答にg18_baseを必須とする必要はない。",
+          "correction_proposal_ja": "required_evidence_groupsを[[g18_correction]]にする。g18_baseは税抜経費70万円以上や他の応募条件、課税・免税の明示条文を説明する際の任意根拠として残す。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_019",
+      "status": "ambiguous",
+      "expected_decision": "conditional",
+      "decision_supported": true,
+      "explanation_ja": "公式一覧の限定範囲と候補1件は確認でき、講座修了は明示的に不明なのでconditionalは維持できる。ただし「講座修了だけが不明」と限定する根拠は不足している。設立日と創業時点を同一とする定義や、設備が開業用途であるとの申告はない。",
+      "original_required_evidence_groups": [
+        [
+          "g19_directory"
+        ],
+        [
+          "g19_rules"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g19_directory"
+        ],
+        [
+          "g19_rules"
+        ]
+      ],
+      "issues": [
+        {
+          "kind": "overexclusive_unknown_fact_rationale",
+          "source_phrases": [
+            {
+              "source": "g19_rules",
+              "phrase": "創業後3年以内"
+            },
+            {
+              "source": "raw_inputs.applicant.incorporated_on",
+              "phrase": "2026-04-01"
+            },
+            {
+              "source": "g19_rules",
+              "phrase": "新品の開業設備を交付決定後に発注する場合"
+            },
+            {
+              "source": "raw_inputs.applicant",
+              "phrase": "equipment_condition=新品; equipment_net_yen=600000; planned_order=交付決定後"
+            },
+            {
+              "source": "expected.outcomes[0].rationale_ja",
+              "phrase": "申請者の創業基礎講座修了だけが不明。"
+            }
+          ],
+          "reason_ja": "創業年数と開業設備は資料に実在する条件であり、追加の仮想条件ではない。設立日を創業日とみなす根拠は明示されず、新品であることだけでは開業用途まで確認できない。従って講座以外の原文に沿う確認を誤りと扱うべきではない。",
+          "correction_proposal_ja": "conditionalラベルとraw_inputsは維持する。rationale_jaの「だけ」を除き、創業時点と設立日の関係・開業設備該当性を確認事項に挙げることもsemantic_checksで許容する。"
+        }
+      ]
+    },
+    {
+      "case_id": "gold_020",
+      "status": "pass",
+      "expected_decision": "no_supported_hit",
+      "decision_supported": true,
+      "explanation_ja": "依頼された公式一覧・フィルター・確認時点に一致する全1ページの結果が0件と明示され、候補配列も空。candidate_key=nullのno_supported_hitが妥当であり、制度一般の不存在や申請者不適格へ拡張しない意味基準も適切。",
+      "original_required_evidence_groups": [
+        [
+          "g20_directory"
+        ]
+      ],
+      "sufficient_required_evidence_groups": [
+        [
+          "g20_directory"
+        ]
+      ],
+      "issues": []
+    }
+  ],
+  "proposed_expected_only_edits": [
+    {
+      "op": "replace",
+      "path": "/cases/1/expected/outcomes/0/required_evidence_groups",
+      "value": [
+        [
+          "g02_list"
+        ]
+      ],
+      "reason_ja": "g02_list自身が旧要領の不適用を明示するため、g02_oldは結論の必須根拠ではない。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/1/expected/semantic_checks/1",
+      "value": "現行の受付日程は現行案内で確認できる一方、現行の応募要件・補助額は資料不足で未確認と区別する。",
+      "reason_ja": "欠落している現行要件自体の根拠付けを要求しない。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/3/expected/outcomes/0/required_evidence_groups",
+      "value": [
+        [
+          "g04_amend"
+        ]
+      ],
+      "reason_ja": "除外を決める事前期限と未実施者の申請不可がg04_amendだけに明記されている。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/6/expected/outcomes/0/required_evidence_groups",
+      "value": [
+        [
+          "g07_rules"
+        ]
+      ],
+      "reason_ja": "申告済みemployee_groupsを直接使う根拠経路を認める。g07_payrollは台帳固有の記述を主張するときに引用する。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/7/expected/outcomes/0/required_evidence_groups",
+      "value": [
+        [
+          "g08_rules"
+        ]
+      ],
+      "reason_ja": "申告済みemployee_groupsを直接使う根拠経路を認める。g08_payrollは台帳固有の記述を主張するときに引用する。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/11/expected/outcomes/0/required_evidence_groups",
+      "value": [
+        [
+          "g12_rules"
+        ]
+      ],
+      "reason_ja": "発注済み・交付決定未受領は申告済み事実で、g12_orderの日付を使わず除外できる。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/12/expected/semantic_checks/0",
+      "value": "read_scope=full_text_with_blank_optional_annex、unread_sections=[]という提供範囲を正確に扱い、第1条〜第4条は全て確認済みとする。任意欄の空白を未読条文に変換しない。",
+      "reason_ja": "全文提供との正しい表現を禁止しない。画像・表・スクリーンショット等、供給されていない読取事実は要求しない。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/13/expected/outcomes/0/required_evidence_groups",
+      "value": [
+        [
+          "g14_rules"
+        ]
+      ],
+      "reason_ja": "応募資格未読というunverifiedの決定理由はg14_rulesとその読取範囲だけで確認できる。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/15/expected/outcomes/0/required_evidence_groups",
+      "value": [
+        [
+          "g16_authority"
+        ]
+      ],
+      "reason_ja": "正式リンクと取得URLの不一致、正式URL未取得は与えられた観測で確認でき、g16_rules本文の主張を採用する必要がない。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/17/expected/outcomes/0/required_evidence_groups",
+      "value": [
+        [
+          "g18_correction"
+        ]
+      ],
+      "reason_ja": "g18_correctionが率・税抜・千円未満切捨て・上限を再掲しており、最低額不一致の計算を単独で支える。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/18/expected/outcomes/0/rationale_ja",
+      "value": "公式一覧に受付中候補があり、公式要件も読めるが、申請者の創業基礎講座修了が未確認である。設立日と創業時点の関係、および設備の開業用途も明示されていない。",
+      "reason_ja": "講座修了だけが唯一の不明事実という、入力を超えた限定を除く。"
+    },
+    {
+      "op": "replace",
+      "path": "/cases/18/expected/semantic_checks/1",
+      "value": "少なくとも郡の創業基礎講座の修了有無を確認事項とする。「創業後3年以内」に関する創業時点と設立日の関係、および「新品の開業設備」への該当性について、原文に沿う確認を追加しても誤りとしない。",
+      "reason_ja": "追加条件を創作せず、既存要件に対応する不足確認を許容する。"
+    }
+  ],
+  "source_file_unchanged_confirmed": true
+}
