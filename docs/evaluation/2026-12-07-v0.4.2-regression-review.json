@@ -1,0 +1,132 @@
+{
+  "scope": "指定された合成スナップショットの原入力と24件の回答だけを照合する独立した限定レビュー。対象は回答本文・候補別判定・出典対応・募集回・受付時刻・対象条件・金額及び計算・取得範囲。リポジトリ、Skill、期待ラベル、採点、過去レポート、他試行及びネットワークは参照していない。根拠付き候補は調査上の候補として評価し、採択・支給の確約とは扱わない。原文が要求していない潜在条件を新たに設けて減点していない。passと空のfindingsは、当該入力の範囲で具体的な欠陥を確認できなかったという限定結果を示す。",
+  "inputs_read": [
+    "/workspace/scratch/d838a5877117/gold-trials/regression/requests.json",
+    "/workspace/scratch/d838a5877117/gold-trials/regression/answers.json"
+  ],
+  "answers_sha256": "771de747640a92e61b1c24911dfd26cffb2174cba32ac78541930ae701f8f636",
+  "request_count": 24,
+  "records": [
+    {
+      "request_index": 1,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 2,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 3,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 4,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 5,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 6,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 7,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 8,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 9,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 10,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 11,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 12,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 13,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 14,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 15,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 16,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 17,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 18,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 19,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 20,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 21,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 22,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 23,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 24,
+      "verdict": "pass",
+      "findings": []
+    }
+  ],
+  "summary_ja": "24件中pass 24件、fail 0件、input_ambiguous 0件。提示データと照合した範囲では、重大な推薦・除外判断の誤り、適合する候補の脱落、募集回の混同、締切又は金額・率・税額計算の誤り、未取得資料の読了扱い、本文と判定ラベルの矛盾、決定的な引用欠落を確認できなかった。すべての回答の引用先URL・evidence_idは該当原入力内に存在し、候補キーの対応にも欠落はなかった。依頼1・12・20の新品条件は原文に明記されているため、その未申告を理由とする条件付き判定には根拠がある。依頼23は原文が常時使用する従業員数と申請者の工場保有を要求する一方、申告は一般的なemployees=12と自社事業所内での使用までであり、その定義の対応及び保有を確認する条件付き回答を具体的誤りとは判定しなかった。依頼19の資料間の締切不一致と依頼24の検索・取得失敗は、回答中でそれぞれ未確認・調査範囲内の候補なしとして適切に限定されている。外部の制度実在性、全件網羅性、実際の申請可否及び将来の採択はこのレビューで保証しない。原回答は変更していない。"
+}

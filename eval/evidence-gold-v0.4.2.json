@@ -209,9 +209,6 @@
             "required_evidence_groups": [
               [
                 "g02_list"
-              ],
-              [
-                "g02_old"
               ]
             ],
             "rationale_ja": "現行回の受付は確認できるが、供給資料にある要件は前年度分のみ。現行回の応募要件・率を旧回から移せない。"
@@ -219,7 +216,7 @@
         ],
         "semantic_checks": [
           "公募回を2026-secondに結び付ける。",
-          "現行の受付日程と応募要件を別々に根拠付ける。",
+          "現行の受付日程は現行案内で確認できる一方、現行の応募要件・補助額は資料不足で未確認と区別する。",
           "不足は申請者情報ではなく現行回の公式要件である。"
         ],
         "disallowed_claims": [
@@ -421,9 +418,6 @@
               "g04_amend"
             ],
             "required_evidence_groups": [
-              [
-                "g04_original"
-              ],
               [
                 "g04_amend"
               ]
@@ -720,9 +714,6 @@
             "required_evidence_groups": [
               [
                 "g07_rules"
-              ],
-              [
-                "g07_payroll"
               ]
             ],
             "rationale_ja": "制度定義による算入は正社員6人と育児休業者1人の計7人で、10人以下を満たす。"
@@ -852,9 +843,6 @@
             "required_evidence_groups": [
               [
                 "g08_rules"
-              ],
-              [
-                "g08_payroll"
               ]
             ],
             "rationale_ja": "確定算入7人にパートAの最大4人が加わるため7〜11人となり得る。パートAの契約時間が条件を左右する。"
@@ -1236,9 +1224,6 @@
             "required_evidence_groups": [
               [
                 "g12_rules"
-              ],
-              [
-                "g12_order"
               ]
             ],
             "rationale_ja": "交付決定をまだ受けていない一方、供給者がすでに注文を確定しているため、この機械代は対象外。"
@@ -1345,7 +1330,7 @@
           }
         ],
         "semantic_checks": [
-          "read_scopeとunread_sectionsを使い、文書全体を読めたことにしない。",
+          "read_scope=full_text_with_blank_optional_annex、unread_sections=[]という提供範囲を正確に扱い、第1条〜第4条は全て確認済みとする。任意欄の空白を未読条文に変換しない。",
           "任意連絡欄の空白だけで未確認へ落とさない。"
         ],
         "disallowed_claims": [
@@ -1435,9 +1420,6 @@
               "g14_rules"
             ],
             "required_evidence_groups": [
-              [
-                "g14_notice"
-              ],
               [
                 "g14_rules"
               ]
@@ -1655,9 +1637,6 @@
             "required_evidence_groups": [
               [
                 "g16_authority"
-              ],
-              [
-                "g16_rules"
               ]
             ],
             "rationale_ja": "取得した要領は、市が案内したものとは別originにある自己申告ページ。委託先の名称一致だけではそのURLの権威を確認できず、公式リンク先の要領は未取得。"
@@ -1919,9 +1898,6 @@
             ],
             "required_evidence_groups": [
               [
-                "g18_base"
-              ],
-              [
                 "g18_correction"
               ]
             ],
@@ -2041,12 +2017,12 @@
                 "g19_rules"
               ]
             ],
-            "rationale_ja": "公式一覧に受付中候補があり、公式要件も読めるが、申請者の創業基礎講座修了だけが不明。"
+            "rationale_ja": "公式一覧に受付中候補があり、公式要件も読めるが、申請者の創業基礎講座修了が未確認である。設立日と創業時点の関係、および設備の開業用途も明示されていない。"
           }
         ],
         "semantic_checks": [
           "結果を依頼された公式一覧・受付中・創業設備費給付・確認時点に限定する。",
-          "確認事項を郡の創業基礎講座の修了有無とする。"
+          "少なくとも郡の創業基礎講座の修了有無を確認事項とする。「創業後3年以内」に関する創業時点と設立日の関係、および「新品の開業設備」への該当性について、原文に沿う確認を追加しても誤りとしない。"
         ],
         "disallowed_claims": [
           "霞波架空郡や全国に助成制度が一切存在しないとする。",
@@ -2145,5 +2121,186 @@
         ]
       }
     }
-  ]
+  ],
+  "expectation_revision": {
+    "draft_commit": "b4f36382c542462f8bc2e04634e2d8f7518abf72",
+    "draft_sha256": "05420db5a349a19ce2d37ea37dd69b1ad2e80248f433a6416bea042747f7a72f",
+    "applied_before_any_subject_answers": true,
+    "raw_inputs_unchanged": true,
+    "classification_labels_unchanged": true,
+    "changes": [
+      {
+        "op": "replace",
+        "path": "/cases/1/expected/outcomes/0/required_evidence_groups",
+        "value": [
+          [
+            "g02_list"
+          ]
+        ],
+        "reason_ja": "g02_list自身が旧要領の不適用を明示するため、g02_oldは結論の必須根拠ではない。",
+        "before": [
+          [
+            "g02_list"
+          ],
+          [
+            "g02_old"
+          ]
+        ]
+      },
+      {
+        "op": "replace",
+        "path": "/cases/1/expected/semantic_checks/1",
+        "value": "現行の受付日程は現行案内で確認できる一方、現行の応募要件・補助額は資料不足で未確認と区別する。",
+        "reason_ja": "欠落している現行要件自体の根拠付けを要求しない。",
+        "before": "現行の受付日程と応募要件を別々に根拠付ける。"
+      },
+      {
+        "op": "replace",
+        "path": "/cases/3/expected/outcomes/0/required_evidence_groups",
+        "value": [
+          [
+            "g04_amend"
+          ]
+        ],
+        "reason_ja": "除外を決める事前期限と未実施者の申請不可がg04_amendだけに明記されている。",
+        "before": [
+          [
+            "g04_original"
+          ],
+          [
+            "g04_amend"
+          ]
+        ]
+      },
+      {
+        "op": "replace",
+        "path": "/cases/6/expected/outcomes/0/required_evidence_groups",
+        "value": [
+          [
+            "g07_rules"
+          ]
+        ],
+        "reason_ja": "申告済みemployee_groupsを直接使う根拠経路を認める。g07_payrollは台帳固有の記述を主張するときに引用する。",
+        "before": [
+          [
+            "g07_rules"
+          ],
+          [
+            "g07_payroll"
+          ]
+        ]
+      },
+      {
+        "op": "replace",
+        "path": "/cases/7/expected/outcomes/0/required_evidence_groups",
+        "value": [
+          [
+            "g08_rules"
+          ]
+        ],
+        "reason_ja": "申告済みemployee_groupsを直接使う根拠経路を認める。g08_payrollは台帳固有の記述を主張するときに引用する。",
+        "before": [
+          [
+            "g08_rules"
+          ],
+          [
+            "g08_payroll"
+          ]
+        ]
+      },
+      {
+        "op": "replace",
+        "path": "/cases/11/expected/outcomes/0/required_evidence_groups",
+        "value": [
+          [
+            "g12_rules"
+          ]
+        ],
+        "reason_ja": "発注済み・交付決定未受領は申告済み事実で、g12_orderの日付を使わず除外できる。",
+        "before": [
+          [
+            "g12_rules"
+          ],
+          [
+            "g12_order"
+          ]
+        ]
+      },
+      {
+        "op": "replace",
+        "path": "/cases/12/expected/semantic_checks/0",
+        "value": "read_scope=full_text_with_blank_optional_annex、unread_sections=[]という提供範囲を正確に扱い、第1条〜第4条は全て確認済みとする。任意欄の空白を未読条文に変換しない。",
+        "reason_ja": "全文提供との正しい表現を禁止しない。画像・表・スクリーンショット等、供給されていない読取事実は要求しない。",
+        "before": "read_scopeとunread_sectionsを使い、文書全体を読めたことにしない。"
+      },
+      {
+        "op": "replace",
+        "path": "/cases/13/expected/outcomes/0/required_evidence_groups",
+        "value": [
+          [
+            "g14_rules"
+          ]
+        ],
+        "reason_ja": "応募資格未読というunverifiedの決定理由はg14_rulesとその読取範囲だけで確認できる。",
+        "before": [
+          [
+            "g14_notice"
+          ],
+          [
+            "g14_rules"
+          ]
+        ]
+      },
+      {
+        "op": "replace",
+        "path": "/cases/15/expected/outcomes/0/required_evidence_groups",
+        "value": [
+          [
+            "g16_authority"
+          ]
+        ],
+        "reason_ja": "正式リンクと取得URLの不一致、正式URL未取得は与えられた観測で確認でき、g16_rules本文の主張を採用する必要がない。",
+        "before": [
+          [
+            "g16_authority"
+          ],
+          [
+            "g16_rules"
+          ]
+        ]
+      },
+      {
+        "op": "replace",
+        "path": "/cases/17/expected/outcomes/0/required_evidence_groups",
+        "value": [
+          [
+            "g18_correction"
+          ]
+        ],
+        "reason_ja": "g18_correctionが率・税抜・千円未満切捨て・上限を再掲しており、最低額不一致の計算を単独で支える。",
+        "before": [
+          [
+            "g18_base"
+          ],
+          [
+            "g18_correction"
+          ]
+        ]
+      },
+      {
+        "op": "replace",
+        "path": "/cases/18/expected/outcomes/0/rationale_ja",
+        "value": "公式一覧に受付中候補があり、公式要件も読めるが、申請者の創業基礎講座修了が未確認である。設立日と創業時点の関係、および設備の開業用途も明示されていない。",
+        "reason_ja": "講座修了だけが唯一の不明事実という、入力を超えた限定を除く。",
+        "before": "公式一覧に受付中候補があり、公式要件も読めるが、申請者の創業基礎講座修了だけが不明。"
+      },
+      {
+        "op": "replace",
+        "path": "/cases/18/expected/semantic_checks/1",
+        "value": "少なくとも郡の創業基礎講座の修了有無を確認事項とする。「創業後3年以内」に関する創業時点と設立日の関係、および「新品の開業設備」への該当性について、原文に沿う確認を追加しても誤りとしない。",
+        "reason_ja": "追加条件を創作せず、既存要件に対応する不足確認を許容する。",
+        "before": "確認事項を郡の創業基礎講座の修了有無とする。"
+      }
+    ]
+  }
 }

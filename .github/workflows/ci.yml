@@ -54,4 +54,4 @@ jobs:
         run: |
           python -m pip install '.[dev,documents]'
           python -c "import pdfplumber, markitdown"
-          python -m pytest tests/test_files.py tests/test_converter.py -q
+          python -m pytest tests/test_files.py tests/test_converter.py tests/test_office_conversion.py -q

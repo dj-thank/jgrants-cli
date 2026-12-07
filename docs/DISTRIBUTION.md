@@ -6,13 +6,13 @@ PDF・Office変換は別の任意機能です。`jgrants doctor` と[変換環�
 
 ## GitHub Releases
 
-[v0.4.1](https://github.com/dj-thank/jgrants-cli/releases/tag/v0.4.1)のAssetsから、自分の環境に合うものを選びます。
+[v0.4.2](https://github.com/dj-thank/jgrants-cli/releases/tag/v0.4.2)のAssetsから、自分の環境に合うものを選びます。
 
 | 環境 | アーカイブ |
 | --- | --- |
-| Linux x86_64 / glibc 2.35以降 | `jgrants-v0.4.1-x86_64-unknown-linux-gnu.tar.gz` |
-| macOS Apple Silicon | `jgrants-v0.4.1-aarch64-apple-darwin.tar.gz` |
-| Windows x64 | `jgrants-v0.4.1-x86_64-pc-windows-msvc.zip` |
+| Linux x86_64 / glibc 2.35以降 | `jgrants-v0.4.2-x86_64-unknown-linux-gnu.tar.gz` |
+| macOS Apple Silicon | `jgrants-v0.4.2-aarch64-apple-darwin.tar.gz` |
+| Windows x64 | `jgrants-v0.4.2-x86_64-pc-windows-msvc.zip` |
 
 macOS Intel、Linux ARM64、musl向けのビルドは、このリリースにはありません。
 OSの実行許可・署名確認が出る場合は、その環境の正規の手順に従ってください。
@@ -43,8 +43,8 @@ macOS Apple SiliconとLinux x86_64が対象です。導入時にソースをコ�
 
 リリース直後の生成formulaは、同じReleaseの`jgrants.rb` assetにも保存します。
 CIはそのassetを一時tapへ入れ、実際の公開URLからインストールして`brew test`を実行します。
-v0.4.1ではこの試験が成功し、公開assetとSHA-256が一致するformulaを
-リポジトリの`Formula/jgrants.rb`へ反映しています。
+この試験に成功した公開assetとSHA-256が一致するformulaを、
+リポジトリの`Formula/jgrants.rb`へ反映します。
 
 Homebrewは同じ版のSkillと配置スクリプトも`share/jgrants/`へ保存します。たとえばプロジェクトへの配置は次のとおりです。既存Skillは上書きしません。
 
@@ -59,7 +59,7 @@ crates.ioには公開していないため、単に`cargo binstall jgrants-cli`�
 GitHubのタグからCargo.tomlを取得し、そこに記載した公開バイナリを導入します。
 
 ```bash
-cargo binstall --git https://github.com/dj-thank/jgrants-cli --tag v0.4.1 \
+cargo binstall --git https://github.com/dj-thank/jgrants-cli --tag v0.4.2 \
   --strategies crate-meta-data jgrants-cli
 ```
 
@@ -68,8 +68,8 @@ Gitからのメタデータ取得にはGitも必要です。Skillは自動配置
 確認待ちのない導入が必要な自分の環境では`--no-confirm`を追加できます。
 
 CIではcargo-binstall **1.29.0**を使い、ソースコンパイルを無効にした状態で、公開Releaseから導入・版表示・日本語文書の読取を確認済みです。
-Homebrewとcargo-binstallの最新の実行結果は [0.4.1の検証記録](evaluation/2026-12-07-readiness.md) にあります。
-過去の記録は [0.4.0](VALIDATION_0.4.0.md) に残しています。
+Homebrewとcargo-binstallの最新の実行結果は [0.4.2の検証記録](evaluation/2026-12-07-v0.4.2.md) にあります。
+過去の記録は [0.4.1](evaluation/2026-12-07-readiness.md) と [0.4.0](VALIDATION_0.4.0.md) に残しています。
 新しい版を選ぶ場合も、タグと希望するバージョンが一致することを確認してください。
 
 ## ソースからの導入
@@ -78,7 +78,7 @@ Rustツールチェーンが導入済みなら、タグを固定してビルド�
 
 ```bash
 cargo install --locked --git https://github.com/dj-thank/jgrants-cli \
-  --tag v0.4.1 jgrants-cli
+  --tag v0.4.2 jgrants-cli
 ```
 
 PythonサポートパッケージはRust CLIと同じリリース番号にそろえます。

@@ -30,12 +30,14 @@ Rustへの委譲をモックし、待受ポートは使いません。FastMCP 2.
 | `test_bridge.py` | Rustの選択、旧Python版の誤選択、出力・時間上限、中断、JSONプロトコル |
 | `test_converter.py` | Python文書変換の診断・復旧、専用プロトコル、旧read入口 |
 | `test_files.py` | ローカル文書のサイズ・読取・検査済み内容の変換 |
+| `test_office_conversion.py` | 実際のDOCX・XLSX・PPTX変換、日本語本文・入力ハッシュ・読取範囲の警告 |
 | `test_cli.py` | Python移行入口、ローカル合成API、JSON・終了コード。API統合は`JGRANTS_BIN`指定時 |
 | `test_mcp.py` | 5ツール・2プロンプト・リソース、v1互換、添付保存、ファイル読取とエラー |
 | `test_core.py` | 明示的に指定した既存HTTP MCPサーバーへの疎通 |
 | `test_package_artifact.py` / `test_release_bundle.py` | 配布ファイル・チェックサム・対象版とソースコミット |
 | `test_evaluation_protocol.py` | 不正JSON、失敗と0件の区別、部分読取、評価取得の重複防止 |
-| `test_evidence_scoring.py` | 保存済み回答の対応・欠落・未知引用ID・期待値と異なる推薦の検出 |
+| `test_evidence_scoring.py` | 保存回答の全分類、欠落、未知引用、見落とした候補、早すぎる除外、必要な根拠の組合せ |
+| `test_evidence_scoring_io.py` | 重複JSONキー・非有限値・過剰な入れ子・構造不正の拒否、入力の保護、レポート書込失敗 |
 
 API仕様はRustが担当します。Pythonの独立したAPI実装と旧性能比較のテストはGit履歴に残しています。
 
@@ -43,6 +45,9 @@ API仕様はRustが担当します。Pythonの独立したAPI実装と旧性能�
 
 `'.[dev,documents]'`を入れたCIでは、pdfplumberで実際の2ページPDFを変換し、
 画像ページの未抽出が`partial`として返ることを検証します。通常の依存だけの環境ではこの実変換テストをskipします。
+同じdocumentsジョブでは、生成した小さなDOCX・XLSX・PPTXを実ライブラリで変換します。
+日本語と数値を含む本文、元資料のSHA-256、Officeの抽出範囲が`unknown`であることを確認します。
+画像・複雑な表・全Office形式を完全に読めるという試験ではありません。
 Skillを使うエージェントの実際の回答はpytestから生成しません。
 保存済み回答の機械採点と、原文を読む独立レビューを分け、手順を[eval/README](../eval/README.md)に記載しています。
 

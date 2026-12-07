@@ -74,6 +74,15 @@ def test_nonfinite_json_is_rejected_even_in_optional_metadata(trial_files, name,
     assert_invalid(trial_files)
 
 
+@pytest.mark.parametrize("name", ["fixtures", "answers"])
+def test_excessive_json_nesting_has_a_controlled_input_error(trial_files, name):
+    path = trial_files[name]
+    original = path.read_text(encoding="utf-8")
+    path.write_text('{"nested":' + '[' * 20000 + '0' + ']' * 20000 + ',' + original[1:],
+                    encoding="utf-8")
+    assert_invalid(trial_files)
+
+
 @pytest.mark.parametrize("mutation", [
     "fixture_root", "cases_missing", "case_type", "case_id_missing", "raw_inputs_type",
     "expected_type", "materials_type", "material_type", "evidence_id_missing",

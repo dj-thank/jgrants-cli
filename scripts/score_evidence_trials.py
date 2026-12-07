@@ -200,8 +200,11 @@ def reject_constant(_text):
 def read_json_snapshot(path):
     """Parse and fingerprint the very same bytes; never re-read for provenance."""
     raw = path.read_bytes()
-    document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
-                          parse_float=finite_float, parse_constant=reject_constant)
+    try:
+        document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                              parse_float=finite_float, parse_constant=reject_constant)
+    except RecursionError as error:
+        raise ValueError("JSON nesting is too deep") from error
     if not isinstance(document, dict):
         raise ValueError("Input documents must be JSON objects")
     return document, hashlib.sha256(raw).hexdigest()

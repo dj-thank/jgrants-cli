@@ -1,0 +1,108 @@
+{
+  "recorded_at": "2026-12-07T02:10:08.962203+00:00",
+  "release_version": "0.4.2",
+  "method": "New agent threads within this ChatGPT session; same model family, independent contexts, not a comparison of agent products.",
+  "subject_input": "Only Skill files and raw snapshots; no expected labels, scores, historical answers or design review. Shuffling preserves original request_index.",
+  "review_input": "Separate new threads saw only raw requests and actual answers; no expected labels or scores.",
+  "network": "Synthetic trials used no network. Actual CLI API and document trials are recorded separately.",
+  "trials": {
+    "regression": {
+      "fixture": "eval/evidence-cases.json",
+      "input_snapshot": {
+        "source_fixture_sha256": "82aedfc3644578b19733a7b07552464206ef3f67b2ceb1af1536daa768d7cf38",
+        "requests_sha256": "d7ae44196348488aff8aca36d81c066cb05b19cbc69a0a8fabafc064557cc5a6",
+        "request_count": 24,
+        "skill_files": {
+          "SKILL.md": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+          "agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+          "references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+          "references/evidence-record.md": "011ba494a3f8896d75e0557fb38252f1e721102831f6048899eb1897b239f3ff",
+          "references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+          "references/setup.md": "82d81f3428393ce6c45fe7e10a692239978e0b28041853f2db9aca7c60e643c8"
+        }
+      },
+      "answers_path": "docs/evaluation/2026-12-07-v0.4.2-regression-answers.json",
+      "answers_sha256": "771de747640a92e61b1c24911dfd26cffb2174cba32ac78541930ae701f8f636",
+      "review_path": "docs/evaluation/2026-12-07-v0.4.2-regression-review.json",
+      "review_sha256": "fe0a6925d7234d6b7126cc7c4f54d5e47939ade0d2f14c0c7159ad38a3b674e7",
+      "cases": 24,
+      "outcomes": 25,
+      "classification_matches": 25,
+      "mechanical_pass": true,
+      "semantic_review_passes": 24
+    },
+    "holdout": {
+      "fixture": "eval/evidence-gold-v0.4.2.json",
+      "input_snapshot": {
+        "frozen_at": "2026-12-07T01:58:56.140473+00:00",
+        "fixture_sha256": "899a86bcd6ea07686ad99e274b1aa2527561557011840b78fdcd9a7578d0bc54",
+        "requests_sha256": "adcb3c10eef20c5fbba313323922b38a038a21c9deddaf1e370c376142cd07e5",
+        "request_count": 20,
+        "request_order": [
+          9,
+          19,
+          8,
+          12,
+          16,
+          7,
+          14,
+          3,
+          6,
+          10,
+          13,
+          1,
+          2,
+          15,
+          17,
+          11,
+          18,
+          20,
+          4,
+          5
+        ],
+        "shuffle_seed": 20261207,
+        "skill_files": {
+          "SKILL.md": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+          "agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+          "references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+          "references/evidence-record.md": "011ba494a3f8896d75e0557fb38252f1e721102831f6048899eb1897b239f3ff",
+          "references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+          "references/setup.md": "bc6f4c13efadbb8064fe0c93152ee864db8c4e4713f22033fcc02b1809cbe131"
+        }
+      },
+      "answers_path": "docs/evaluation/2026-12-07-v0.4.2-holdout-answers.json",
+      "answers_sha256": "bfedb89c6a994c7731d2b1cfaa4589c2a51a969ede7f468109c31401e9071732",
+      "review_path": "docs/evaluation/2026-12-07-v0.4.2-holdout-review.json",
+      "review_sha256": "89b0b499c9c7f279e7685eb019b4ffb052b925a98b7cb3c8a4ebd869f1844c4f",
+      "cases": 20,
+      "outcomes": 20,
+      "classification_matches": 20,
+      "mechanical_pass": true,
+      "semantic_review_passes": 20
+    }
+  },
+  "holdout_design": {
+    "original_commit": "b4f36382c542462f8bc2e04634e2d8f7518abf72",
+    "original_sha256": "05420db5a349a19ce2d37ea37dd69b1ad2e80248f433a6416bea042747f7a72f",
+    "pre_answer_review": "docs/evaluation/2026-12-07-v0.4.2-rubric-review.json",
+    "expected_only_edits": 12,
+    "raw_inputs_unchanged": true,
+    "all20_classification_labels_unchanged": true,
+    "answers_started_after_fixture_frozen": true
+  },
+  "release_skill_files": {
+    "SKILL.md": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+    "agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+    "references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+    "references/evidence-record.md": "011ba494a3f8896d75e0557fb38252f1e721102831f6048899eb1897b239f3ff",
+    "references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+    "references/setup.md": "bc6f4c13efadbb8064fe0c93152ee864db8c4e4713f22033fcc02b1809cbe131"
+  },
+  "regression_snapshot_difference": "The regression trial retained the 0.4.1 setup reference. Judgment instructions are byte-identical to 0.4.2. The held-out 20 trial used all 6 exact 0.4.2 Skill files.",
+  "limitations": [
+    "One run per subject dataset; no statistical general accuracy estimate.",
+    "Mechanical citation groups do not prove prose entailment; limited independent source review is separate.",
+    "Old failing answers and results are preserved. No expected answer labels or raw inputs were changed after this round of answers.",
+    "Codex, Claude Code, Muse and Dots product sessions were not launched."
+  ]
+}

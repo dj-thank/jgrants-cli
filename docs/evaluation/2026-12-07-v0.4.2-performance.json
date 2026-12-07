@@ -1,0 +1,965 @@
+{
+  "started_at": "2026-12-07T01:52:44.256000+00:00",
+  "finished_at": "2026-12-07T01:52:47.393914+00:00",
+  "result": "completed",
+  "scope": "Warm-cache end-to-end subprocess regression observation; no speed guarantee or public API/model inference measurement.",
+  "platform": {
+    "system": "Linux",
+    "release": "6.18.64",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "logical_cpu_count": 9,
+    "process_affinity_cpu_count": 9
+  },
+  "binaries": {
+    "baseline": {
+      "version": "jgrants 0.4.1 (Rust)",
+      "executable_sha256": "453315bfbfb3cde8c85554de00e0c959de280fbd64e9b18f8b65f7d2b1f50bb8",
+      "archive_sha256": "3e6fee20015309e04ff1b06ea4a051b9593b269bd7eccd57a8fac727c2d66c8c",
+      "build_metadata": {
+        "version": "0.4.1",
+        "target": "x86_64-unknown-linux-gnu",
+        "source_commit": "89227b3493d62df2c8c898be56d1cd138db99f91",
+        "binary_sha256": "453315bfbfb3cde8c85554de00e0c959de280fbd64e9b18f8b65f7d2b1f50bb8",
+        "skill_files": {
+          "scripts/install_skill.py": "2ad6bfa0fb56504b7cf473fa96438fa089ac7c4cd1c0343d145a901767ebd00f",
+          "skills/jgrants/SKILL.md": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+          "skills/jgrants/agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+          "skills/jgrants/references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+          "skills/jgrants/references/evidence-record.md": "011ba494a3f8896d75e0557fb38252f1e721102831f6048899eb1897b239f3ff",
+          "skills/jgrants/references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+          "skills/jgrants/references/setup.md": "82d81f3428393ce6c45fe7e10a692239978e0b28041853f2db9aca7c60e643c8"
+        }
+      }
+    },
+    "candidate": {
+      "version": "jgrants 0.4.2 (Rust)",
+      "executable_sha256": "a00f0256c367fb9950ed741595e5b3f50823ebabf0b3de2e490606f7c8ffbec4",
+      "reported_source_commit": "4743e18141c75299f8031a84c4ee0251249cfb60"
+    }
+  },
+  "method": {
+    "clock": "time.perf_counter_ns",
+    "sample_count_per_binary_and_workload": 20,
+    "warmup_per_binary_and_workload": 3,
+    "seed": 20261207,
+    "order": "Seeded first executable, alternating order within consecutive paired samples",
+    "measurement_includes": [
+      "process creation",
+      "native CLI startup",
+      "loopback HTTP for search",
+      "JSON parsing and result transformation for search",
+      "stdout pipe capture"
+    ],
+    "measurement_excludes": [
+      "Python output comparison",
+      "public internet",
+      "model inference"
+    ],
+    "command_timeout_seconds": 10,
+    "http_timeout_seconds": 5,
+    "retries": 0,
+    "environment_variables_removed": [
+      "ALL_PROXY",
+      "HTTPS_PROXY",
+      "HTTP_PROXY",
+      "NO_PROXY",
+      "REQUESTS_CA_BUNDLE",
+      "SSL_CERT_FILE",
+      "all_proxy",
+      "http_proxy",
+      "https_proxy",
+      "no_proxy"
+    ]
+  },
+  "fixture": {
+    "test_fixture": true,
+    "row_count": 1000,
+    "utf8_body_bytes": 756058,
+    "body_sha256": "da0813f3fc989b5eb3e875f940ea023743def09e578fd503c4526e273f7e44c0",
+    "loopback_request_count": 46,
+    "external_api_calls": 0
+  },
+  "equivalence": {
+    "help": {
+      "equivalent": true,
+      "canonical_output_sha256": "b31598ee1b45768672b30e0c459ce991c127a92b31219672db3d4818ea8594fa",
+      "ignored_fields": []
+    },
+    "search_1000_rows": {
+      "equivalent": true,
+      "canonical_output_sha256": "09a66e369644c68073b61685794c234751712a027b9a27581e1d7e06d0f4a8b4",
+      "ignored_fields": [
+        "source.retrieved_at"
+      ]
+    }
+  },
+  "summary": {
+    "help": {
+      "baseline": {
+        "sample_count": 20,
+        "median_ms": 1.988312,
+        "min_ms": 1.715327,
+        "max_ms": 3.014896
+      },
+      "candidate": {
+        "sample_count": 20,
+        "median_ms": 1.9437885000000001,
+        "min_ms": 1.650403,
+        "max_ms": 2.978514
+      },
+      "candidate_to_baseline_median_ratio": 0.9776073875729765,
+      "median_delta_ms": -0.04452349999999994
+    },
+    "search_1000_rows": {
+      "baseline": {
+        "sample_count": 20,
+        "median_ms": 39.31282,
+        "min_ms": 34.54207,
+        "max_ms": 69.685068
+      },
+      "candidate": {
+        "sample_count": 20,
+        "median_ms": 38.8432865,
+        "min_ms": 35.513034,
+        "max_ms": 71.770712
+      },
+      "candidate_to_baseline_median_ratio": 0.988056478777152,
+      "median_delta_ms": -0.46953350000000427
+    }
+  },
+  "samples": [
+    {
+      "workload": "help",
+      "sample_index": 1,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 2.020505,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 1,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 1.910212,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 2,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 1.757221,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 2,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 2.095846,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 3,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 3.014896,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 3,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 1.650403,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 4,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 2.383691,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 4,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 1.980758,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 5,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 2.50676,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 5,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 1.977365,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 6,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 2.978514,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 6,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 2.385237,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 7,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 1.854704,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 7,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 1.835038,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 8,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 2.584536,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 8,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 1.747113,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 9,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 2.090716,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 9,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 2.383642,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 10,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 2.021716,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 10,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 2.885171,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 11,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 1.764417,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 11,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 1.825975,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 12,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 1.745763,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 12,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 2.123948,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 13,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 2.000709,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 13,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 2.236597,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 14,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 1.814764,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 14,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 1.962075,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 15,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 1.995866,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 15,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 2.157324,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 16,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 1.65345,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 16,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 1.717878,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 17,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 1.954679,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 17,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 1.996947,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 18,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 1.819842,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 18,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 1.911661,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 19,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 1.715327,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 19,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 1.998114,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 20,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 1.795223,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "help",
+      "sample_index": 20,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 1.96383,
+      "stdout_bytes": 1110,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 1,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 38.385078,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 1,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 67.575509,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 2,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 71.770712,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 2,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 60.860419,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 3,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 56.179073,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 3,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 47.61034,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 4,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 39.298103,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 4,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 55.344914,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 5,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 39.566354,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 5,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 49.590132,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 6,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 36.658419,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 6,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 38.934714,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 7,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 35.831707,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 7,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 55.848787,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 8,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 43.41423,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 8,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 54.274209,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 9,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 46.217775,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 9,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 37.051151,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 10,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 38.38847,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 10,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 39.059286,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 11,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 38.257358,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 11,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 51.493541,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 12,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 40.572145,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 12,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 69.685068,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 13,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 40.23143,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 13,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 37.839227,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 14,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 37.45851,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 14,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 37.27221,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 15,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 38.365881,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 15,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 35.513034,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 16,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 36.577566,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 16,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 35.484827,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 17,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 47.132266,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 17,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 38.246472,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 18,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 58.887546,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 18,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 63.35294,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 19,
+      "order_within_pair": 1,
+      "binary": "baseline",
+      "elapsed_ms": 37.144919,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 19,
+      "order_within_pair": 2,
+      "binary": "candidate",
+      "elapsed_ms": 35.82622,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 20,
+      "order_within_pair": 1,
+      "binary": "candidate",
+      "elapsed_ms": 37.499046,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    },
+    {
+      "workload": "search_1000_rows",
+      "sample_index": 20,
+      "order_within_pair": 2,
+      "binary": "baseline",
+      "elapsed_ms": 34.54207,
+      "stdout_bytes": 1027879,
+      "exit_code": 0,
+      "semantic_equivalence": true
+    }
+  ],
+  "limitations": [
+    "One shared Linux host; scheduler and co-running work can affect timings.",
+    "Warmups warm the executable, filesystem and server; this is not a cold-start test.",
+    "Baseline is the published Linux build; candidate is a local release build, so compiler/build differences are not isolated.",
+    "The complete CLI command is measured, not parser CPU time alone.",
+    "Reported min/max are observed ranges, not confidence intervals or service guarantees."
+  ],
+  "performance_gate": {
+    "enforced": false,
+    "reason": "Descriptive paired observations; no statistical speedup or latency guarantee is inferred."
+  },
+  "post_measurement_harness_validation": {
+    "timing_samples_rerun": false,
+    "timed_command_and_comparison_code_unchanged": true,
+    "changes": [
+      "Reject output aliases of either input before extraction or sampling",
+      "Atomically replace the completed report",
+      "Extract the checksum-verified archive byte snapshot using the safe data filter",
+      "Label performance results as descriptive observations without a formal speed gate"
+    ],
+    "manual_regression": {
+      "input_alias_rejections": 6,
+      "alias_kinds": [
+        "same path",
+        "symlink",
+        "hardlink"
+      ],
+      "inputs_unchanged": true,
+      "atomic_failure_preserves_previous_report": true
+    },
+    "note": "These checks were added after the recorded measurement; all original timing samples and executable identities are retained."
+  }
+}

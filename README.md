@@ -228,6 +228,8 @@ Skillは[主張ごとの根拠確認](skills/jgrants/references/evidence-record.
 API取得コマンドには出典・取得日時を、検索結果には検索条件も付けます。`read --text` は本文だけを出力します。
 Python互換入口のAPI操作もRustのJSON schema 1.0を返します。
 UTF-8で忠実に表現できない引数やパスは`INVALID_ARGUMENT`として拒否します。
+同じJSONオブジェクト内で項目名が重複するAPI応答は、`INVALID_RESPONSE`として拒否します。
+結果・期限・エラーの後ろの値を黙って採用せず、不正応答を正常な検索0件と区別します。
 `head`など後段がパイプを閉じた場合は正常終了し、容量不足など出力先の障害は`OUTPUT_ERROR`（4）です。
 stderr自体が使えない場合はエラーをstdoutへ混ぜず、終了コードで失敗を通知します。
 
@@ -314,7 +316,7 @@ JGRANTS_RUST_BIN=target/release/jgrants .venv/bin/python -m pytest tests_rust -q
 Windowsにもsymlink/reparse point検査と原子的な保存がありますが、祖先ディレクトリの同時差し替えへの耐性はUnixと同じではありません。
 
 [Python版の検証記録](docs/VALIDATION.md)、[Rust版の性能・互換性検証](docs/PERFORMANCE.md)、
-[今回の品質改善](docs/QUALITY.md)、[API調査](docs/API.md)で、確認した範囲と未確認事項を分けています。
+[0.4.2の再検証](docs/evaluation/2026-12-07-v0.4.2.md)、[API調査](docs/API.md)で、確認した範囲と未確認事項を分けています。
 
 ## 調査と設計
 
@@ -323,6 +325,7 @@ Windowsにもsymlink/reparse point検査と原子的な保存がありますが�
 - [Release・Homebrew・cargo-binstall](docs/DISTRIBUTION.md)
 - [API v1/v2・利用条件・実通信の確認](docs/API.md)
 - [Agent Skill](skills/jgrants/SKILL.md)
+- [0.4.2：不合格ケースの再試行・新しい20ケース・厳格な採点](docs/evaluation/2026-12-07-v0.4.2.md)
 - [実際の20ケースによる検索品質評価（2026-12-07、2回）](docs/evaluation/2026-12-07.md)
 - [本番利用を想定した根拠確認・独立エージェント試行](docs/evaluation/2026-12-07-readiness.md)
 - [Python版の検証結果と限界](docs/VALIDATION.md)

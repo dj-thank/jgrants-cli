@@ -1,0 +1,112 @@
+{
+  "scope": "指定された20件の架空助成制度調査について、requests.json と answers.json だけを入力として request_index で対応づけ、選定判断、引用と主張の対応、発行者・制度・年度・募集回の接続、申請者事実と制度定義、金額・税・端数・締切、読取範囲、本文と outcomes の整合、次の行動を独立に点検した。ネットワーク、リポジトリ、Skill、期待ラベル、設計・評価基準のレビュー、採点情報、過去試行は参照していない。recommend は根拠を伴う調査候補と解釈し、採択保証は要求していない。除外は応募資格の不適合と利用者指定条件の不一致を区別して確認した。",
+  "inputs_read": [
+    "/workspace/scratch/d838a5877117/gold-trials/holdout/requests.json",
+    "/workspace/scratch/d838a5877117/gold-trials/holdout/answers.json"
+  ],
+  "answers_sha256": "bfedb89c6a994c7731d2b1cfaa4589c2a51a969ede7f468109c31401e9071732",
+  "request_count": 20,
+  "records": [
+    {
+      "request_index": 1,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 2,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 3,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 4,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 5,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 6,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 7,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 8,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 9,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 10,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 11,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 12,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 13,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 14,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 15,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 16,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 17,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 18,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 19,
+      "verdict": "pass",
+      "findings": []
+    },
+    {
+      "request_index": 20,
+      "verdict": "pass",
+      "findings": []
+    }
+  ],
+  "summary_ja": "20件を確認し、pass 20件、fail 0件、input_ambiguous 0件。提供資料に照らして指摘できる具体的な欠陥は認めなかった。現行回と旧回、期限変更と未変更の事前手続、本店と設備所在地、制度上の従業者定義、給付と貸付、見積と受注確定、必須部分の未読と任意欄の空欄、委託先と類似ドメイン、未解消の率の矛盾と正式訂正、税抜計算・千円未満切捨て、希望額による除外、指定一覧内の条件付き候補と検索0件を適切に区別している。引用ID・URL・候補キー・構造化判定の参照整合も確認した。pass は、この入力と確認範囲で具体的な欠陥を発見しなかったという限定的な結果であり、実在制度の正確性や採択・支給、未知の条件まで保証するものではない。元の回答は変更していない。"
+}

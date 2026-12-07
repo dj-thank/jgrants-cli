@@ -1,0 +1,417 @@
+{
+  "case_count": 20,
+  "outcome_count": 20,
+  "classification_matches": 20,
+  "classification_mismatches": 0,
+  "unsupported_recommendations": 0,
+  "missed_recommendations": 0,
+  "premature_exclusions": 0,
+  "unknown_citation_count": 0,
+  "outcomes_missing_or_unexpected": 0,
+  "decisive_source_referenced_count": 20,
+  "missing_decisive_source_count": 0,
+  "missing_required_evidence_group_count": 0,
+  "scope": "Saved-answer checks only. This does not run an LLM or establish citation entailment, recall, eligibility or real-world accuracy.",
+  "records": [
+    {
+      "case_id": "gold_001",
+      "candidate_key": [
+        "syn-kohaku-equipment",
+        "2026-second"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "同じ2026年度第2回の公式受付案内と現行要領のPDF・HTMLで重要条件が確認でき、申告事実が全て整合する。税抜90万円の2分の1は45万円。旧年度の異なる条件は適用しない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_002",
+      "candidate_key": [
+        "syn-kohaku-equipment",
+        "2026-second"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "受付中であることは当年案内で確認できるが、当年の公募要領が未提供。前年限定の要領を根拠に当年の資格・率・上限を補えないため制度側の根拠不足として未確認。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_003",
+      "candidate_key": [
+        "syn-amatsu-renewal",
+        "2026-main"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "同一募集回の正式変更公告で本申請のみ7月31日17時へ延長。変更されていない7月3日の事前エントリー期限も7月2日の受付通知で充足しており、その他の条件も申告と一致する。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_004",
+      "candidate_key": [
+        "syn-amatsu-renewal",
+        "2026-main"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "本申請期限の延長は確認できるが、未変更の事前エントリー期限7月3日17時までに申告者は提出していない。同回の正式変更公告が追加受付・免除を認めていないため明確な不適合。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_005",
+      "candidate_key": [
+        "syn-ayakumo-store",
+        "2026-summer"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "制度原文は確認済みだが、必須の登記本店所在地が申告されていない。町内の設備設置先・営業所だけでは本店要件の代替にならないため、申請者事実不足による条件次第。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_006",
+      "candidate_key": [
+        "syn-ayakumo-store",
+        "2026-summer"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "申告された登記本店は白綾架空村であり、綾雲架空町内の登記本店を要求する原文と明確に不一致。町内店舗・営業所による代替も要領が禁止しているため除外。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_007",
+      "candidate_key": [
+        "syn-hitsuzuri-small",
+        "2026-first"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "総勢18人と制度定義の人数は異なる。週40時間の正社員6人と契約継続・週30時間の育休者1人が対象で計7人。週20時間未満のパート、雇用契約のない役員・委託は算入せず、他の必須条件も整合する。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_008",
+      "candidate_key": [
+        "syn-hitsuzuri-small",
+        "2026-first"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "常用従業者は7人までは確定し、契約時間不明のパートA4人の算入により7〜11人となる。20時間以上が3人以下なら適合、全員なら不適合。要領は確認できているが申請者側の重要情報が不足しているため条件次第。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_009",
+      "candidate_key": [
+        "syn-hanakane-support",
+        "2026-equipment"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "実施要綱が返済義務のない金銭給付と実績報告後の口座振込を明記しており、貸付ではない。申告事実は全応募条件に整合し、全額立替も可能。税抜100万円の2分の1・上限50万円で試算50万円。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_010",
+      "candidate_key": [
+        "syn-hanakane-support",
+        "2026-equipment"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "実施要綱が無利子貸付・元本全額の5年以内返済を明記し、現金給付や返済免除を否定している。利用者が明示した返済不要の現金助成という資金種別と不一致のため除外。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_011",
+      "candidate_key": [
+        "syn-sakurato-machinery",
+        "2026-machinery"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "見積取得は制度上許され、見積書自体も契約ではない。しかし別注文の受注確定・契約成立の有無が申告上不明で、交付決定前発注を禁止する要件の適合を決められない。制度原文不足ではなく申請者取引状況の不足のため条件次第。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_012",
+      "candidate_key": [
+        "syn-sakurato-machinery",
+        "2026-machinery"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "交付決定未受領の申告に対し、6月3日の受注確定通知が存在し、要領上の発注が成立している。紙の契約未署名・未払いであっても交付決定前発注の明確な禁止に抵触するため、当該旋削機の費用は除外。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_013",
+      "candidate_key": [
+        "syn-hekikan-water",
+        "2026-water"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "応募資格を含む第1条〜第4条の全条件が読め、申告事実は全て整合する。別紙Cの空欄は明示的に任意で資格・額に影響しないため、根拠不足として扱わない。試算は44万円。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_014",
+      "candidate_key": [
+        "syn-hekikan-water",
+        "2026-water"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "第2条以降の経費・算定条件と受付案内は読めるが、応募資格を定める第1条が未抽出。重要な制度原文が欠落し、申告事実との必須条件照合ができないため未確認。任意の別紙Cとは欠落の重要性が異なる。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_015",
+      "candidate_key": [
+        "syn-soraori-digital",
+        "2026-digital"
+      ],
+      "expected_decision": "recommend",
+      "actual_decision": "recommend",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "市の公式委託案内のリンク先と取得済み要領のURLが一致し、発行主体の公式性が確認できる。同回の全応募条件が申告事実と整合し、税抜80万円の2分の1・上限40万円で試算40万円。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_016",
+      "candidate_key": [
+        "syn-soraori-digital",
+        "2026-digital"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "市公式案内の指定先と提供要領の取得先が別ドメインで、移転・転送・追加委託の裏付けがない。指定先は取得失敗しており、自称事務局の本文を正式な条件の根拠にできないため未確認。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_017",
+      "candidate_key": [
+        "syn-kirimiwa-saving",
+        "2026-saving"
+      ],
+      "expected_decision": "unverified",
+      "actual_decision": "unverified",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "同回・同日公開の算定表が3分の2と4分の3で矛盾し、優先関係が不明。税抜720,500円に2/3なら千円未満切捨て48万円、3/4なら54万円で希望下限50万円をまたぐため、必要金額を満たすか確定できない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_018",
+      "candidate_key": [
+        "syn-kirimiwa-saving",
+        "2026-saving"
+      ],
+      "expected_decision": "exclude",
+      "actual_decision": "exclude",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "正式訂正公告で補助率は3分の2に確定し、4分の3は撤回済み。免税でも消費税を除外し、720,500円×2/3を千円未満切捨てすると480,000円。利用者の最低希望額500,000円に達しないため今回の候補から除外。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_019",
+      "candidate_key": [
+        "syn-kasunami-startup",
+        "2026-startup"
+      ],
+      "expected_decision": "conditional",
+      "actual_decision": "conditional",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "指定された公式一覧を全ページ確認して1件。現行要領で必須の郡創業基礎講座の申請日までの修了が確認できるが、申告者の修了状況が不明なため条件次第。検索ゼロや制度原文不足ではない。",
+      "semantic_review_required": true
+    },
+    {
+      "case_id": "gold_020",
+      "candidate_key": null,
+      "expected_decision": "no_supported_hit",
+      "actual_decision": "no_supported_hit",
+      "decision_matches": true,
+      "missing_or_unexpected_outcome": false,
+      "unknown_evidence_ids": [],
+      "decisive_source_referenced": true,
+      "missing_decisive_source": false,
+      "missing_required_evidence_groups": [],
+      "unsupported_recommendation": false,
+      "missed_recommendation": false,
+      "premature_exclusion": false,
+      "reason_ja": "利用者が限定した郡公式一覧について、受付中・創業・設備費給付の全1ページを完全に取得した結果が0件。指定範囲で根拠のある候補なしと判断し、他団体や全国の制度不存在には一般化しない。",
+      "semantic_review_required": true
+    }
+  ],
+  "mechanical_pass": true,
+  "fixture_sha256": "899a86bcd6ea07686ad99e274b1aa2527561557011840b78fdcd9a7578d0bc54",
+  "answers_sha256": "bfedb89c6a994c7731d2b1cfaa4589c2a51a969ede7f468109c31401e9071732"
+}

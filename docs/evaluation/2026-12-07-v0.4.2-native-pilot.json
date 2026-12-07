@@ -1,0 +1,71 @@
+{
+  "checked_at": "2026-12-07T01:49:06.480422+00:00",
+  "version": "jgrants 0.4.2 (Rust)",
+  "build_source_commit": "4743e18141c75299f8031a84c4ee0251249cfb60",
+  "binary_sha256": "a00f0256c367fb9950ed741595e5b3f50823ebabf0b3de2e490606f7c8ffbec4",
+  "api_calls": 2,
+  "retries": 0,
+  "search": {
+    "source": {
+      "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+      "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+      "name": "Jグランツ（jGrants）",
+      "retrieved_at": "2026-12-07T01:47:30.379621+00:00"
+    },
+    "query": {
+      "keyword": "宿泊",
+      "area": "東京都",
+      "limit": 3
+    },
+    "returned_rows": 3,
+    "response_sha256": "50b1b2a4bf4a0434086e83e4aa628398a6b8ceca5ae61498a0a9504fecd3987e"
+  },
+  "files_source": {
+    "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WfQ000003wLYbUAM",
+    "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+    "name": "Jグランツ（jGrants）",
+    "retrieved_at": "2026-12-07T01:49:05.698933+00:00"
+  },
+  "candidate": {
+    "id": "a0WfQ000003wLYbUAM",
+    "title": "令和８年度　宿泊事業者向け省力化推進事業補助金"
+  },
+  "attachments": [
+    {
+      "name": "宿泊事業者向け先進的省力化推進事業_補助金募集要領.pdf",
+      "kind": "application_guidelines",
+      "size_bytes": 611005,
+      "sha256": "ebfd34c60405862249762c4ab9f6097664c43fa7f2bf4526cda5b904ee98f8e7",
+      "hash_matches": true
+    },
+    {
+      "name": "宿泊事業者向け省力化推進事業_補助金交付要綱.pdf",
+      "kind": "outline_of_grant",
+      "size_bytes": 567460,
+      "sha256": "ee17937748832d514242c7cd1b9ce31e03db8817b164d5bf1430f8ca502967e1",
+      "hash_matches": true
+    },
+    {
+      "name": "宿泊事業者向け省力化推進事業補助金_様式一式.zip",
+      "kind": "application_form",
+      "size_bytes": 201565,
+      "sha256": "233b5014790373f1834bf66f660c8d125a3b03275253ee73a116a11a5e1fa3e5",
+      "hash_matches": true
+    }
+  ],
+  "read": {
+    "sha256": "ebfd34c60405862249762c4ab9f6097664c43fa7f2bf4526cda5b904ee98f8e7",
+    "size_bytes": 611005,
+    "format": "text",
+    "extraction_method": "pdfplumber",
+    "page_count": 11,
+    "pages_without_text": [],
+    "extraction_completeness": "text_present_on_all_pages",
+    "warnings": [
+      "抽出状態は各ページの文字の有無です。画像・表・読み順や内容の完全性は保証しません。"
+    ]
+  },
+  "characters": 8068,
+  "result": "pass",
+  "scope": "Actual CLI search, attachment retrieval, byte identity and PDF extraction. This is not an eligibility or recommendation test. Archives were not extracted."
+}
