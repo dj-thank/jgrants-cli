@@ -482,6 +482,19 @@ def test_invalid_response_is_not_an_empty_success(implementation, invoke, local_
     assert len(local_api.requests) == 1
 
 
+@pytest.mark.parametrize("body", [
+    b'{"result":[{"id":"hidden"}],"result":[]}',
+    b'{"result":[],"error":"upstream failure","error":null}',
+    b'{"result":[{"id":"fixture1","title":"old","title":"new"}]}',
+    b'{"result":[{"id":"fixture1","workflow":[{"acceptance_end_datetime":"2020-01-01","acceptance_end_datetime":"2099-01-01"}]}]}',
+    br'{"result":[{"id":"fixture1","title":"old","\u0074itle":"new"}]}',
+])
+def test_ambiguous_json_keys_are_rejected_before_candidate_selection(implementation, invoke, local_api, body):
+    local_api.routes[SEARCH_PATH] = Reply(body)
+    failure(invoke(implementation, "search", "--keyword", "研究", base_url=local_api.url), 3, "INVALID_RESPONSE", retryable=False)
+    assert len(local_api.requests) == 1
+
+
 @pytest.mark.parametrize("status", [429, 502, 503, 504])
 def test_transient_http_errors_retry_then_succeed(implementation, invoke, local_api, status):
     local_api.routes[SEARCH_PATH] = [Reply({"message": "private backend data"}, status, {"Retry-After": "0"}), Reply()]

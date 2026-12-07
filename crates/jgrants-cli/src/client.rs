@@ -544,7 +544,7 @@ fn read_envelope(response: &mut Response, limit: usize) -> Result<Value> {
         return Err(too_large());
     }
     let bytes = body.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&body);
-    let envelope: Value = serde_json::from_slice(bytes)
+    let envelope = crate::json::parse(bytes)
         .map_err(|_| AppError::new("INVALID_RESPONSE", "JGrants API returned invalid JSON.", 3))?;
     let valid = envelope.as_object().is_some_and(|object| {
         object

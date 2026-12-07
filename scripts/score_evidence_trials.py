@@ -9,6 +9,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import os
+import sys
+import tempfile
 from pathlib import Path
 
 DECISIONS = {"recommend", "conditional", "exclude", "unverified", "no_supported_hit"}
@@ -44,9 +48,14 @@ def outcome_key(outcome):
 
 
 def index_expected(case):
-    materials = case["raw_inputs"]["reference_materials"]
-    known = evidence_ids([item["evidence_id"] for item in materials])
-    outcomes = case["expected"]["outcomes"]
+    raw_inputs, expected_block = case.get("raw_inputs"), case.get("expected")
+    if not isinstance(raw_inputs, dict) or not isinstance(expected_block, dict):
+        raise ValueError("Each fixture needs raw_inputs and expected objects")
+    materials = raw_inputs.get("reference_materials")
+    if not isinstance(materials, list) or any(not isinstance(item, dict) for item in materials):
+        raise ValueError("reference_materials must be a list of objects")
+    known = evidence_ids([item.get("evidence_id") for item in materials])
+    outcomes = expected_block.get("outcomes")
     if not isinstance(outcomes, list) or not outcomes:
         raise ValueError("Each fixture needs at least one expected outcome")
     expected = {}
@@ -62,8 +71,8 @@ def index_expected(case):
         sources = evidence_ids(item.get("evidence_ids"))
         if not sources <= known:
             raise ValueError("Expected evidence IDs must occur in the supplied materials")
-        if item["decision"] == "recommend" and not sources:
-            raise ValueError("A recommended outcome needs decisive source IDs")
+        if item["decision"] in {"recommend", "conditional", "exclude"} and not sources:
+            raise ValueError("A verified condition or exclusion needs decisive source IDs")
         groups = item.get("required_evidence_groups", [])
         if not isinstance(groups, list):
             raise ValueError("required_evidence_groups must be a list of lists")
@@ -76,11 +85,17 @@ def index_expected(case):
 
 
 def index_answers(document, count):
+    if not isinstance(document, dict):
+        raise ValueError("Answers must be a JSON object")
+    if type(count) is not int or count < 1:
+        raise ValueError("At least one answer must be requested")
     answers = document.get("answers")
     if not isinstance(answers, list) or len(answers) != count:
         raise ValueError("All requested cases must have exactly one answer")
     indexed = {}
     for answer in answers:
+        if not isinstance(answer, dict):
+            raise ValueError("Each answer must be a JSON object")
         index = answer.get("request_index")
         if type(index) is not int or not 1 <= index <= count or index in indexed:
             raise ValueError("Missing, duplicated or out-of-range request_index")
@@ -105,7 +120,9 @@ def index_answers(document, count):
 def score(cases, answers):
     if not isinstance(cases, list) or not cases:
         raise ValueError("At least one fixture is required")
-    evidence_ids([case["case_id"] for case in cases])
+    if any(not isinstance(case, dict) for case in cases):
+        raise ValueError("Each fixture must be a JSON object")
+    evidence_ids([case.get("case_id") for case in cases])
     indexed = index_answers(answers, len(cases))
     records = []
     for index, case in enumerate(cases, 1):
@@ -160,19 +177,76 @@ def score(cases, answers):
     return result
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("Non-finite JSON number")
+    return value
+
+
+def reject_constant(_text):
+    raise ValueError("Non-finite JSON number")
+
+
+def read_json_snapshot(path):
+    """Parse and fingerprint the very same bytes; never re-read for provenance."""
+    raw = path.read_bytes()
+    document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                          parse_float=finite_float, parse_constant=reject_constant)
+    if not isinstance(document, dict):
+        raise ValueError("Input documents must be JSON objects")
+    return document, hashlib.sha256(raw).hexdigest()
+
+
+def protect_inputs(output, inputs):
+    for source in inputs:
+        if output.resolve() == source.resolve() or (
+                output.exists() and source.exists() and output.samefile(source)):
+            raise ValueError("Output must not overwrite a fixture or saved-answer input")
+
+
+def write_report(output, result):
+    """Keep the previous report intact if writing the replacement fails."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                         dir=output.parent, prefix=".evidence-score-",
+                                         suffix=".tmp", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+        os.replace(temporary, output)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, required=True)
     parser.add_argument("--answers", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    fixtures = json.loads(args.fixtures.read_text(encoding="utf-8"))
-    answers = json.loads(args.answers.read_text(encoding="utf-8"))
-    result = score(fixtures["cases"], answers)
-    result["fixture_sha256"] = hashlib.sha256(args.fixtures.read_bytes()).hexdigest()
-    result["answers_sha256"] = hashlib.sha256(args.answers.read_bytes()).hexdigest()
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:
+        protect_inputs(args.output, [args.fixtures, args.answers])
+        fixtures, fixture_digest = read_json_snapshot(args.fixtures)
+        answers, answer_digest = read_json_snapshot(args.answers)
+        result = score(fixtures.get("cases"), answers)
+        result["fixture_sha256"] = fixture_digest
+        result["answers_sha256"] = answer_digest
+        write_report(args.output, result)
+    except (OSError, ValueError) as error:
+        print(f"Evidence scoring error: {error}", file=sys.stderr)
+        return 2
     print(json.dumps({k: v for k, v in result.items() if k != "records"}, ensure_ascii=False))
     return int(not result["mechanical_pass"])
 

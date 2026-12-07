@@ -15,7 +15,7 @@ CLIが見つからない、別の実装が起動する、文書変換に必要�
 Rust版は版表示に `(Rust)` が付く。0.4.0のPython補助機能は`jgrants-support`という別名で、
 Rustのコマンドを上書きしない。旧Python版が残っているなど意図しない版ならPOSIXシェルの `command -v jgrants`、PowerShellの
 `Get-Command jgrants -All` で実行先を確認する。PATHにある別の実装を無断で削除しない。
-このSkillの根拠確認手順はCLI／変換補助0.4.1と組み合わせる。0.4.0以前では読取SHA-256や
+このSkillの根拠確認手順はCLI／変換補助0.4.2と組み合わせる。0.4.0以前では読取SHA-256や
 ページ別抽出情報が不足するので、情報がないことを完全な読取の証拠にしない。
 更新時は同じタグのCLI・Skill・変換補助を使い、既存のSkillへの独自変更を確認してから配置する。
 
@@ -44,7 +44,7 @@ brew install dj-thank/jgrants/jgrants
 次を実行する。既に取得したリポジトリがあればそのルートを使う。
 
 ```sh
-git clone --branch v0.4.1 --depth 1 https://github.com/dj-thank/jgrants-cli.git
+git clone --branch v0.4.2 --depth 1 https://github.com/dj-thank/jgrants-cli.git
 cd jgrants-cli
 cargo install --locked --path crates/jgrants-cli
 jgrants --version

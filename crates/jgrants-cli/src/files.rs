@@ -763,8 +763,7 @@ fn parse_converter_output(
     stderr: &[u8],
 ) -> Result<Value> {
     if success {
-        let mut result: Value =
-            serde_json::from_slice(stdout).map_err(|_| converter_output_error())?;
+        let mut result = crate::json::parse(stdout).map_err(|_| converter_output_error())?;
         let object = result.as_object_mut().ok_or_else(converter_output_error)?;
         if !object.get("content").is_some_and(Value::is_string)
             || !object
@@ -776,7 +775,7 @@ fn parse_converter_output(
         object.remove("schema_version");
         return Ok(result);
     }
-    if let Ok(value) = serde_json::from_slice::<Value>(stderr) {
+    if let Ok(value) = crate::json::parse(stderr) {
         if let Some(error) = value.get("error").and_then(Value::as_object) {
             if let (Some(code), Some(message)) = (
                 error.get("code").and_then(Value::as_str),
@@ -1081,7 +1080,7 @@ fn diagnostic_output_error() -> AppError {
 }
 
 fn parse_diagnostic_output(stdout: &[u8]) -> Result<Value> {
-    let result: Value = serde_json::from_slice(stdout).map_err(|_| diagnostic_output_error())?;
+    let result = crate::json::parse(stdout).map_err(|_| diagnostic_output_error())?;
     if result.get("converter_protocol").and_then(Value::as_str) != Some(CONVERTER_PROTOCOL) {
         return Err(AppError::new(
             "CONVERTER_PROTOCOL_MISMATCH",
@@ -1842,6 +1841,34 @@ mod tests {
                 .unwrap_err()
                 .code,
             "DOCUMENT_READ_ERROR"
+        );
+    }
+
+    #[test]
+    fn ambiguous_converter_and_diagnostic_fields_are_not_trusted() {
+        for body in [
+            br#"{"content":"old","content":"new","extraction_method":"pdfplumber"}"#.as_slice(),
+            br#"{"content":"text","extraction_method":"pdfplumber","pages":[{"page_number":2,"page_number":1,"content":"text"}],"page_count":1}"#,
+        ] {
+            assert_eq!(
+                parse_converter_output(true, Some(0), body, b"").unwrap_err().code,
+                "DOCUMENT_READ_ERROR"
+            );
+        }
+        let error = br#"{"error":{"code":"DOCUMENT_READ_ERROR","code":"MISSING_DEPENDENCY","message":"ambiguous"}}"#;
+        assert_eq!(
+            parse_converter_output(false, Some(5), b"", error)
+                .unwrap_err()
+                .code,
+            "DOCUMENT_READ_ERROR"
+        );
+        let valid = serde_json::to_string(&diagnostic_fixture()).unwrap();
+        let duplicate = valid.replacen('{', r#"{"helper_version":"old","#, 1);
+        assert_eq!(
+            parse_diagnostic_output(duplicate.as_bytes())
+                .unwrap_err()
+                .code,
+            "CONVERTER_DIAGNOSTIC_ERROR"
         );
     }
 

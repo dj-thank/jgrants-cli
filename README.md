@@ -62,14 +62,14 @@ Homebrew本体が導入済みである必要があります。公式Homebrew/cor
 使用するツールチェーンは`rust-toolchain.toml`で固定しています。初回はコンパイルが必要です。
 
 ```bash
-git clone --branch v0.4.1 --depth 1 https://github.com/dj-thank/jgrants-cli.git
+git clone --branch v0.4.2 --depth 1 https://github.com/dj-thank/jgrants-cli.git
 cd jgrants-cli
 cargo install --locked --path crates/jgrants-cli
 jgrants --version
 jgrants --help
 ```
 
-`jgrants --version`が`jgrants 0.4.1 (Rust)`を返すことを確認してください。
+`jgrants --version`が`jgrants 0.4.2 (Rust)`を返すことを確認してください。
 0.4系のPython補助パッケージは`jgrants-support`を使い、Rustの`jgrants`を上書きしません。
 0.2系のPython版が別の環境に残っている場合は、PATHで先に見つかる方が使われるため、
 実行先を確認してから [移行手順](docs/PYTHON.md) に従ってください。
@@ -189,7 +189,7 @@ PDFは`page_count`、`pages`（ファイル内1始まり）、`pages_without_tex
 このSkillによる検索手順を使う場合は、**CLI本体とSkillを導入します。** CLIは単体でも利用できます。
 SkillはCLI本体やネットワーク権限を用意するものではありません。
 
-**CLIとSkillは同じ公開タグの組み合わせを使ってください。** v0.4.1のネイティブアーカイブには
+**CLIとSkillは同じ公開タグの組み合わせを使ってください。** v0.4.2のネイティブアーカイブには
 `skills/jgrants`と配置スクリプトを同梱し、各ファイルのSHA-256を`BUILD.json`に記録しています。
 Homebrewでは`$(brew --prefix jgrants)/share/jgrants/`の下に同じ内容を配置します。
 `cargo-binstall`はバイナリのみを配置するので、Skillは同じタグのアーカイブかソースから取得してください。

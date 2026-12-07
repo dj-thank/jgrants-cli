@@ -1,6 +1,7 @@
 mod client;
 mod error;
 mod files;
+mod json;
 mod service;
 
 use std::io::{self, Write};
