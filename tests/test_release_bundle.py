@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -113,3 +114,69 @@ def test_self_consistent_but_wrong_skill_is_rejected(archives):
     assert result.returncode != 0
     assert "Bundled Skill does not match release source" in result.stderr
     assert not (archives / "release.json").exists()
+
+
+def test_windows_autocrlf_checkout_can_assemble_with_unix_release_sources(archives, tmp_path):
+    """Exercise real Git checkout conversion across independently built archives."""
+    checkout = tmp_path / "windows-checkout"
+    checkout.mkdir()
+    paths = ["LICENSE", "crates/jgrants-cli/Cargo.toml", "scripts/package_artifact.py",
+             "scripts/install_skill.py"]
+    paths += [path.relative_to(REPOSITORY).as_posix()
+              for path in (REPOSITORY / "skills/jgrants").rglob("*") if path.is_file()]
+    for name in paths:
+        destination = checkout / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPOSITORY / name, destination)
+
+    def git(*arguments):
+        result = subprocess.run([
+            "git", "-C", str(checkout), "-c", "core.autocrlf=true", "-c", "core.eol=crlf",
+            *arguments,
+        ], capture_output=True, text=True, encoding="utf-8", timeout=20)
+        assert result.returncode == 0, result.stderr
+
+    git("init")
+    git("add", ".")
+    for name in paths:
+        (checkout / name).unlink()
+    git("checkout-index", "--force", "--all")
+    skill = checkout / "skills/jgrants/SKILL.md"
+    reference = (REPOSITORY / "skills/jgrants/SKILL.md").read_bytes()
+    assert b"\r\n" in skill.read_bytes()
+    assert skill.read_bytes().replace(b"\r\n", b"\n") == reference
+
+    binary = tmp_path / "windows-binary"
+    binary.write_bytes(b"synthetic PE bytes\x00\xff\r\n")
+
+    def repackage_windows():
+        name = f"jgrants-v{VERSION}-x86_64-pc-windows-msvc.zip"
+        (archives / name).unlink()
+        (archives / (name + ".sha256")).unlink()
+        result = subprocess.run([
+            sys.executable, str(checkout / "scripts/package_artifact.py"),
+            "--binary", str(binary), "--output", str(archives),
+            "--target", "x86_64-pc-windows-msvc", "--commit", COMMIT,
+        ], capture_output=True, text=True, encoding="utf-8", timeout=20)
+        assert result.returncode == 0, result.stderr
+
+    # Reproduce the actual publication failure, without weakening source checks.
+    repackage_windows()
+    result = assemble(archives)
+    assert result.returncode != 0
+    assert "Bundled Skill does not match release source" in result.stderr
+    assert not (archives / "release.json").exists()
+
+    # The checked-in policy changes checkout bytes, not validation semantics.
+    shutil.copyfile(REPOSITORY / ".gitattributes", checkout / ".gitattributes")
+    binary_resource = checkout / "binary-resource.bin"
+    binary_resource.write_bytes(binary.read_bytes())
+    git("add", ".gitattributes", "binary-resource.bin")
+    for name in [*paths, "binary-resource.bin"]:
+        (checkout / name).unlink()
+    git("checkout-index", "--force", "--all")
+    assert all((checkout / name).read_bytes() == (REPOSITORY / name).read_bytes()
+               for name in paths)
+    assert binary_resource.read_bytes() == binary.read_bytes()
+    repackage_windows()
+    assert assemble(archives).returncode == 0

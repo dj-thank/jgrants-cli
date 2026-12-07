@@ -1,0 +1,14 @@
+{
+  "workflow_run": 47723975194,
+  "commit": "94f7aac38acc1306466682dcfe98a1461158b3b7",
+  "target": "x86_64-pc-windows-msvc",
+  "file": "skills/jgrants/SKILL.md",
+  "source_sha256": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+  "bundled_sha256": "152a9dfd7d6e3eef3e20935516e420b0cf1bf2e0ff12377dd9df5d6d42438de7",
+  "source_crlf_count": 0,
+  "bundled_crlf_count": 115,
+  "source_lf_count": 115,
+  "bundled_lf_count": 115,
+  "equal_after_crlf_to_lf": true,
+  "publication": "blocked before release was created"
+}
