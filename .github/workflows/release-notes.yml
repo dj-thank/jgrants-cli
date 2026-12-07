@@ -1,0 +1,67 @@
+name: Sync published release notes
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/releases/v*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notes:
+    if: github.repository == 'dj-thank/jgrants-cli' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Update only the existing release body from the current notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          version = subprocess.check_output(
+              ["python", "scripts/check_versions.py", "--print-version"], text=True
+          ).strip()
+          tag = f"v{version}"
+          body = Path(f"docs/releases/{tag}.md").read_text(encoding="utf-8")
+          base = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/releases"
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+              "X-GitHub-Api-Version": "2026-03-10",
+          }
+          try:
+              with urllib.request.urlopen(
+                  urllib.request.Request(f"{base}/tags/{tag}", headers=headers), timeout=30
+              ) as response:
+                  release = json.load(response)
+          except urllib.error.HTTPError as error:
+              if error.code == 404:
+                  print(f"{tag} is not published yet; notes will be supplied by the release workflow.")
+                  raise SystemExit(0)
+              raise
+          if release["draft"] or release["tag_name"] != tag:
+              raise RuntimeError("Refusing to edit a draft or a different release")
+          request = urllib.request.Request(
+              f"{base}/{release['id']}", headers={**headers, "Content-Type": "application/json"},
+              data=json.dumps({"body": body}).encode("utf-8"), method="PATCH",
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              updated = json.load(response)
+          if updated["body"] != body or updated["tag_name"] != tag:
+              raise RuntimeError("Release body update did not match the requested notes")
+          print(f"Updated {tag} notes; release assets and tags were not changed.")
+          PY

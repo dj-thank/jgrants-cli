@@ -1,0 +1,94 @@
+{
+  "source_commit": "89227b3493d62df2c8c898be56d1cd138db99f91",
+  "workflow_run": 47725046838,
+  "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47725046838",
+  "status": "completed",
+  "conclusion": "success",
+  "job_count": 13,
+  "jobs": [
+    {
+      "id": 146321246040,
+      "name": "validate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286142,
+      "name": "rust / rust (macos-latest, aarch64-apple-darwin, jgrants)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286190,
+      "name": "python / support (3.11)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286193,
+      "name": "rust / rust (ubuntu-22.04, x86_64-unknown-linux-gnu, jgrants)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286195,
+      "name": "python / documents",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286208,
+      "name": "python / mcp (fastmcp>=3,<4)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286224,
+      "name": "python / support (3.13)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286252,
+      "name": "python / mcp (fastmcp==2.12.4)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286277,
+      "name": "python / support (3.12)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146321286282,
+      "name": "rust / rust (windows-latest, x86_64-pc-windows-msvc, jgrants.exe)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146322421384,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146322489393,
+      "name": "binstall-install",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146322489423,
+      "name": "homebrew-install",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "earlier_attempt": {
+    "workflow_run": 47723975194,
+    "published": false,
+    "cause": "Windows checkout CRLF changed bundled Skill bytes; stopped before release creation",
+    "correction": "Set text=auto eol=lf in .gitattributes and reproduce rejection and success with actual Git checkout conversion"
+  }
+}

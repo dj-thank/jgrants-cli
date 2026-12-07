@@ -21,9 +21,9 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/jgrants-eval-bin"
           cd "$RUNNER_TEMP/jgrants-eval-bin"
-          archive=jgrants-v0.4.0-x86_64-unknown-linux-gnu.tar.gz
-          curl --fail --location --retry 2 --max-time 60 "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.0/$archive" -o "$archive"
-          echo "711bb4278733199eab58bec59d2a221e7d169275a9a67e3ca840197bbac36b66  $archive" | sha256sum --check
+          archive=jgrants-v0.4.1-x86_64-unknown-linux-gnu.tar.gz
+          curl --fail --location --retry 2 --max-time 60 "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.1/$archive" -o "$archive"
+          echo "3e6fee20015309e04ff1b06ea4a051b9593b269bd7eccd57a8fac727c2d66c8c  $archive" | sha256sum --check
           tar -xzf "$archive"
           bin="$(find . -type f -name jgrants -print -quit)"
           test -n "$bin"

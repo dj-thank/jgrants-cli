@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-12-07T00:54:53.569946+00:00",
+  "release": "https://github.com/dj-thank/jgrants-cli/releases/tag/v0.4.1",
+  "source_commit": "89227b3493d62df2c8c898be56d1cd138db99f91",
+  "scope": "Published Linux archive, bundled installer and Skill verification. The release workflow separately builds all three OS archives and installs Homebrew and cargo-binstall.",
+  "downloaded_archive": "jgrants-v0.4.1-x86_64-unknown-linux-gnu.tar.gz",
+  "archive_sha256": "3e6fee20015309e04ff1b06ea4a051b9593b269bd7eccd57a8fac727c2d66c8c",
+  "formula_matches_generated_metadata": true,
+  "outer_checksums_match": true,
+  "archive_contents_checksums_and_source_skill_match": true,
+  "skill_placements": [
+    {
+      "agent_directory_convention": "codex",
+      "files_matched": 6,
+      "scope": "temporary project only; no agent product invoked"
+    },
+    {
+      "agent_directory_convention": "claude",
+      "files_matched": 6,
+      "scope": "temporary project only; no agent product invoked"
+    }
+  ],
+  "observed_version": "jgrants 0.4.1 (Rust)",
+  "utf8_read_content_and_sha256_match": true,
+  "result": "pass"
+}

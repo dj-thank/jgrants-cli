@@ -43,7 +43,7 @@ macOS Apple SiliconとLinux x86_64が対象です。導入時にソースをコ�
 
 リリース直後の生成formulaは、同じReleaseの`jgrants.rb` assetにも保存します。
 CIはそのassetを一時tapへ入れ、実際の公開URLからインストールして`brew test`を実行します。
-v0.4.0ではこの試験が成功し、公開assetとSHA-256が一致するformulaを
+v0.4.1ではこの試験が成功し、公開assetとSHA-256が一致するformulaを
 リポジトリの`Formula/jgrants.rb`へ反映しています。
 
 Homebrewは同じ版のSkillと配置スクリプトも`share/jgrants/`へ保存します。たとえばプロジェクトへの配置は次のとおりです。既存Skillは上書きしません。
@@ -68,7 +68,8 @@ Gitからのメタデータ取得にはGitも必要です。Skillは自動配置
 確認待ちのない導入が必要な自分の環境では`--no-confirm`を追加できます。
 
 CIではcargo-binstall **1.29.0**を使い、ソースコンパイルを無効にした状態で、公開Releaseから導入・版表示・日本語文書の読取を確認済みです。
-Homebrewとcargo-binstallの実行結果は [0.4.0の検証記録](VALIDATION_0.4.0.md) にあります。
+Homebrewとcargo-binstallの最新の実行結果は [0.4.1の検証記録](evaluation/2026-12-07-readiness.md) にあります。
+過去の記録は [0.4.0](VALIDATION_0.4.0.md) に残しています。
 新しい版を選ぶ場合も、タグと希望するバージョンが一致することを確認してください。
 
 ## ソースからの導入
@@ -93,9 +94,14 @@ Pythonを導入しても`jgrants`という実行ファイルを作らず、PATH�
 6. 公開後のHomebrew・cargo-binstall導入試験を確認します。この試験は公開後に実際のURLを使うため、事前のビルド試験と区別して表示されます。
 7. 公開した`jgrants.rb`を取得して、検査済みの内容を`Formula/jgrants.rb`へ反映します。
 
-通常のmainへのpushやPull Requestでは公開しません。Releaseの書込権限は公開ジョブだけに与えています。
+通常のmainへのpushやPull Requestでは新規公開しません。書込権限は公開ジョブと既存本文の同期ジョブだけに与えています。
 既存Releaseを上書きしません。途中失敗でdraftやtagが残った場合は、状態を確認してから復旧してください。
 公開済みバイナリに修正が必要な場合は、新しいパッチ版を発行します。
+
+公開済みの現行版で説明やリンクだけを訂正する場合は、mainの`docs/releases/vX.Y.Z.md`を更新します。
+`Sync published release notes`が既存Releaseの本文だけを同期し、アーカイブやタグは変更しません。
+未公開版のノートをmainに追加しても、この同期処理から新規Releaseは作りません。
+Releaseページは相対リンクの基準がMarkdownファイルと異なるため、ノート内のリンクは絶対URLにします。
 
 ## 仕様の一次情報
 
