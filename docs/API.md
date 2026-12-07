@@ -98,6 +98,27 @@ curl --get 'https://api.jgrants-portal.go.jp/exp/v1/public/subsidies' \
 
 **設計判断:** 「受付中」を推定する場合は開始日時と終了日時の両方を確認し、開始前・期間内・終了・判定不能を区別する。日時の解析失敗を受付中扱いにしない。日付の範囲内であることだけから、申請資格や募集枠が残っていることまで断定しない。
 
+0.4.1のCLIはAPI取得結果のトップレベルに次の`interpretation`も付ける。
+これは公式APIのフィールドではなく、CLIの出力の意味を明示するメタデータである。
+
+```json
+{
+  "acceptance_basis": "api_procedure_dates",
+  "new_application_status": "unverified",
+  "eligibility_status": "unverified",
+  "workflow_scope": "each_workflow_separately",
+  "subsidy_status_scope": "summary_only"
+}
+```
+
+`subsidy.computed_acceptance_status`は全募集回の要約にすぎない。
+別地域の募集回がopenでも、利用者が対象とする募集回の受付がopenとは限らない。
+新規公募の状態は同じ募集回の公式案内・訂正・早期終了通知で別途確認する。
+
+文書の`read.sha256`は正規化前の入力バイトを識別する。保存結果のSHA-256と一致しない資料を、
+同じ出典として引用しない。PDFの`extraction_completeness`は各ページの文字の有無
+（`text_present_on_all_pages` / `partial` / `no_text` / `unknown`）で、内容の完全性の判定ではない。
+
 ### 添付ファイルのobject/array不整合
 
 `application_guidelines`、`outline_of_grant`、`application_form`は、v1/v2ともYAMLの型定義では配列で、各要素が`name`とBase64の`data`を持つ。一方、同じYAML内の`example`とHTMLの表示例は単体objectになっている。

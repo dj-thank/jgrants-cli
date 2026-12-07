@@ -12,7 +12,7 @@ import tarfile
 import zipfile
 from pathlib import Path
 
-from package_artifact import SOURCE_URL, TARGETS, archive_name, project_version, sha256
+from package_artifact import SOURCE_URL, TARGETS, archive_name, project_version, sha256, skill_files
 
 MAX_MEMBER_BYTES = 128 * 1024 * 1024
 
@@ -46,28 +46,34 @@ def verify_archive(path: Path, version: str, target: str, commit: str) -> dict:
     root = f"jgrants-v{version}-{target}"
     binary = "jgrants.exe" if target.endswith("-windows-msvc") else "jgrants"
     members = archive_contents(path)
-    expected = {f"{root}/{name}" for name in (
-        binary, "LICENSE", "INSTALL.txt", "BUILD.json", "SHA256SUMS",
-    )}
+    resources = skill_files()
+    content_names = {binary, "LICENSE", "INSTALL.txt", "BUILD.json", *resources}
+    expected = {f"{root}/{name}" for name in content_names | {"SHA256SUMS"}}
     if set(members) != expected:
         raise ValueError(f"Unexpected archive contents: {path.name}")
     checksums = members[f"{root}/SHA256SUMS"].decode("utf-8").splitlines()
     seen = set()
     for line in checksums:
         digest, name = line.split("  ", 1)
-        if name in seen or name not in {binary, "LICENSE", "INSTALL.txt", "BUILD.json"}:
+        if name in seen or name not in content_names:
             raise ValueError("Unexpected archive checksum entry")
         seen.add(name)
         if digest != hashlib.sha256(members[f"{root}/{name}"]).hexdigest():
             raise ValueError(f"Inner checksum mismatch: {path.name}/{name}")
-    if len(seen) != 4:
+    if seen != content_names:
         raise ValueError("Archive checksums are incomplete")
+    # Matching inner hashes alone cannot establish that the Skill came from the
+    # tested source. Compare each bundled reference and installer with checkout.
+    for name, source in resources.items():
+        if members[f"{root}/{name}"] != source.read_bytes():
+            raise ValueError(f"Bundled Skill does not match release source: {name}")
     metadata = json.loads(members[f"{root}/BUILD.json"])
     expected_metadata = {
         "version": version,
         "target": target,
         "source_commit": commit,
         "binary_sha256": hashlib.sha256(members[f"{root}/{binary}"]).hexdigest(),
+        "skill_files": {name: sha256(source) for name, source in sorted(resources.items())},
     }
     if metadata != expected_metadata:
         raise ValueError(f"Build metadata does not match release source: {path.name}")
@@ -104,18 +110,21 @@ class Jgrants < Formula
   def install
     bin.install "jgrants"
     doc.install "INSTALL.txt", "BUILD.json", "SHA256SUMS"
+    pkgshare.install "skills", "scripts"
   end
 
   def caveats
     <<~EOS
       PDF/Office conversion is optional: run `jgrants doctor` for setup guidance.
       Linux binaries require glibc 2.35 or later.
-      Agent Skill setup: {SOURCE_URL}#readme
+      Matching Agent Skill: #{{pkgshare}}/skills/jgrants
+      Project installer: python3 #{{pkgshare}}/scripts/install_skill.py --agent codex --scope project --project-dir /path/to/project
     EOS
   end
 
   test do
     assert_match "jgrants #{{version}} (Rust)", shell_output("#{{bin}}/jgrants --version")
+    assert_path_exists pkgshare/"skills/jgrants/references/evidence-record.md"
     (testpath/"sample.txt").write("JGrants 日本語 read test\\n")
     output = shell_output("#{{bin}}/jgrants read #{{testpath}}/sample.txt --text")
     assert_match "JGrants 日本語 read test", output

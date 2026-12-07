@@ -13,8 +13,63 @@ ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT / "eval/scenarios.json").read_text(encoding="utf-8"))
 API = "https://api.jgrants-portal.go.jp/exp"
 QUERY_CACHE = {}
+DETAIL_CACHE = {}
 REQUESTS = 0
 REQUEST_BUDGET = 64
+
+
+def reset_session():
+    """Keep consecutive audits/version comparisons independent in one process."""
+    global REQUESTS
+    REQUESTS = 0
+    QUERY_CACHE.clear()
+    DETAIL_CACHE.clear()
+
+
+def valid_success(args, value):
+    """A successful process is not necessarily a valid CLI response."""
+    if not isinstance(value, dict) or value.get("schema_version") != "1.0" or "error" in value:
+        return False
+    command = args[0]
+    if command in {"search", "detail", "files"}:
+        source = value.get("source")
+        if not isinstance(source, dict) or not isinstance(source.get("api_url"), str) or not utc(source.get("retrieved_at")):
+            return False
+    if command == "search":
+        subsidies = value.get("subsidies")
+        returned, total = value.get("returned_count"), value.get("total_count")
+        return (isinstance(subsidies, list)
+                and all(isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"] for row in subsidies)
+                and type(returned) is int and type(total) is int
+                and returned == len(subsidies) and total >= returned
+                and type(value.get("limited")) is bool and value["limited"] == (returned < total))
+    if command == "detail":
+        subsidy = value.get("subsidy")
+        return isinstance(subsidy, dict) and subsidy.get("id") == args[1] and isinstance(value.get("attachments"), list)
+    if command == "files":
+        files = value.get("files")
+        return (value.get("subsidy_id") == args[1] and isinstance(files, list)
+                and type(value.get("file_count")) is int and value["file_count"] == len(files)
+                and all(isinstance(item, dict) and isinstance(item.get("path"), str)
+                        and isinstance(item.get("sha256"), str) and type(item.get("size_bytes")) is int for item in files))
+    if command == "read":
+        return isinstance(value.get("content"), str) and isinstance(value.get("path"), str)
+    if command == "doctor":
+        return type(value.get("ready")) is bool
+    return False
+
+
+def unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("Duplicate JSON key")
+        obj[key] = value
+    return obj
+
+
+def reject_constant(_):
+    raise ValueError("Non-finite JSON number")
 
 def utc(value):
     try:
@@ -35,21 +90,33 @@ def run(binary, args, *, live=False, env=None):
     t = time.monotonic()
     try:
         p = subprocess.run(command, capture_output=True, timeout=75, env=env)
+        elapsed = round(1000 * (time.monotonic() - t))
         try:
-            obj = json.loads(p.stdout if p.returncode == 0 else p.stderr)
+            obj = json.loads(p.stdout if p.returncode == 0 else p.stderr,
+                             object_pairs_hook=unique_object, parse_constant=reject_constant)
         except (ValueError, UnicodeError):
-            obj = {}
-        return {"exit": p.returncode, "elapsed_ms": round(1000*(time.monotonic()-t)),
-                "data": obj, "error": obj.get("error", {}).get("code") if isinstance(obj,dict) else "INVALID_JSON"}
+            return {"exit": -1, "process_exit": p.returncode, "elapsed_ms": elapsed,
+                    "data": {}, "error": "INVALID_CLI_JSON"}
+        if p.returncode == 0:
+            valid = valid_success(args, obj)
+            code = None if valid else "INVALID_CLI_RESPONSE"
+        else:
+            error = obj.get("error") if isinstance(obj, dict) else None
+            valid = isinstance(error, dict) and isinstance(error.get("code"), str) and bool(error["code"])
+            code = error["code"] if valid else "INVALID_CLI_RESPONSE"
+        return {"exit": p.returncode if valid else -1, "process_exit": p.returncode,
+                "elapsed_ms": elapsed, "data": obj if valid else {}, "error": code}
     except subprocess.TimeoutExpired:
         return {"exit": -1, "error": "PROCESS_TIMEOUT", "data": {}}
+    except OSError:
+        return {"exit": -1, "error": "PROCESS_START_ERROR", "data": {}}
 
 def search(binary, keyword, area=None, industry=None, employees=None, purpose=None, acceptance=1):
     args = ["search", "--keyword", keyword, "--acceptance", str(acceptance), "--json"]
     for flag, value in [("--area",area),("--industry",industry),("--employees",employees),("--purpose",purpose)]:
         if value is not None:
             args += [flag,value]
-    key = tuple(args)
+    key = (str(binary), *args)
     if key not in QUERY_CACHE:
         result = run(binary,args,live=True)
         result["arguments"] = args
@@ -61,6 +128,24 @@ def rows(result):
     if result["exit"] != 0 or not isinstance(data,dict):
         return []
     return data.get("subsidies", [])
+
+
+def detail(binary, subsidy_id):
+    key = (str(binary), subsidy_id)
+    if key not in DETAIL_CACHE:
+        DETAIL_CACHE[key] = run(binary, ["detail", subsidy_id, "--json"], live=True)
+    return DETAIL_CACHE[key]
+
+
+def execution_status(cases):
+    """Report collector failure separately from unavailable document evidence."""
+    if any(case.get("status") in {"fail", "retrieval_error", "unexpected_or_unavailable"}
+           or (case.get("v2_evidence") and case["v2_evidence"].get("exit") != 0)
+           for case in cases):
+        return "failed"
+    if any(case.get("status") == "unavailable_or_partial" for case in cases):
+        return "partial"
+    return "complete"
 
 def summary(result):
     data = result["data"]
@@ -99,6 +184,7 @@ def sort_key(row):
             row["id"])
 
 def audit(binary, out):
+    reset_session()
     results=[]
     selected={}
     for id_,prompt,keyword,area,industry,employees,purpose,alternative,terms in CASES:
@@ -199,10 +285,13 @@ def audit(binary, out):
                "deadline_inversion_cases":sum(x.get("deadline_order_inversions",0)>0 for x in results),
                "retrieval_error_cases":sum(x["status"]=="retrieval_error" for x in results)}
     report={"started_with_cli":subprocess.check_output([binary,"--version"],text=True).strip(),
-            "finished_at":datetime.now(timezone.utc).isoformat(),"aggregate":aggregate,"cases":results}
+            "finished_at":datetime.now(timezone.utc).isoformat(),"aggregate":aggregate,"cases":results,
+            "execution_status":execution_status(results),
+            "scope":"Retrieval experiment only; complete does not mean suitable grants or verified eligibility."}
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("SUMMARY "+json.dumps(aggregate,ensure_ascii=False),flush=True)
+    return 1 if report["execution_status"] == "failed" else 0
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
@@ -210,4 +299,4 @@ if __name__=="__main__":
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--live",action="store_true",required=True,help="Explicitly authorize public API read-only calls")
     args=parser.parse_args()
-    audit(args.binary,args.output)
+    raise SystemExit(audit(args.binary,args.output))

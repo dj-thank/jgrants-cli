@@ -51,9 +51,14 @@ def test_package_checksums_metadata_and_binstall_paths(tmp_path, target):
             members = [member for member in archive.getmembers() if member.isfile()]
             contents = {member.name: archive.extractfile(member).read() for member in members}
             assert archive.getmember(f"{name}/{executable}").mode & 0o111 == 0o111
-    assert set(contents) == {f"{name}/{filename}" for filename in (
-        executable, "LICENSE", "INSTALL.txt", "BUILD.json", "SHA256SUMS",
-    )}
+    resources = {path.relative_to(REPOSITORY).as_posix(): path.read_bytes()
+                 for path in (REPOSITORY / "skills/jgrants").rglob("*") if path.is_file()}
+    resources["scripts/install_skill.py"] = (REPOSITORY / "scripts/install_skill.py").read_bytes()
+    assert set(contents) == {f"{name}/{filename}" for filename in [
+        executable, "LICENSE", "INSTALL.txt", "BUILD.json", "SHA256SUMS", *resources,
+    ]}
+    for filename, content in resources.items():
+        assert contents[f"{name}/{filename}"] == content
     assert contents[f"{name}/{executable}"] == binary.read_bytes()
     assert contents[f"{name}/LICENSE"] == (REPOSITORY / "LICENSE").read_bytes()
     note = contents[f"{name}/INSTALL.txt"].decode("utf-8")
@@ -61,9 +66,10 @@ def test_package_checksums_metadata_and_binstall_paths(tmp_path, target):
     assert "https://github.com/dj-thank/jgrants-cli" in note
     metadata = json.loads(contents[f"{name}/BUILD.json"])
     assert metadata == {"version": VERSION, "target": target, "source_commit": COMMIT,
-                        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
+                        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+                        "skill_files": {key: hashlib.sha256(value).hexdigest() for key, value in resources.items()}}
     checksums = contents[f"{name}/SHA256SUMS"].decode("utf-8").splitlines()
-    assert len(checksums) == 4
+    assert len(checksums) == 4 + len(resources)
     for line in checksums:
         digest, filename = line.split("  ", 1)
         assert digest == hashlib.sha256(contents[f"{name}/{filename}"]).hexdigest()
@@ -80,6 +86,23 @@ def test_package_checksums_metadata_and_binstall_paths(tmp_path, target):
     assert config["pkg-url"].endswith("/releases/download/v" + VERSION + "/" + archive_path.name)
     assert config["bin-dir"] in contents
     assert config["pkg-fmt"] == ("zip" if windows else "tgz")
+
+    # Exercise the shipped copy independently of the Git checkout. References
+    # and the installer must work even when only the release archive is present.
+    unpacked = tmp_path / "unpacked"
+    for relative, content in contents.items():
+        destination = unpacked / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(content)
+    project = tmp_path / "consumer-project"
+    installed = subprocess.run([
+        sys.executable, str(unpacked / name / "scripts/install_skill.py"),
+        "--agent", "codex", "--scope", "project", "--project-dir", str(project),
+    ], cwd=tmp_path, capture_output=True, timeout=10)
+    assert installed.returncode == 0, installed.stderr
+    copied = project / ".agents/skills/jgrants"
+    assert (copied / "references/evidence-record.md").read_bytes() == resources[
+        "skills/jgrants/references/evidence-record.md"]
 
 
 @pytest.mark.parametrize("suffix", [".tar.gz", ".tar.gz.sha256"])

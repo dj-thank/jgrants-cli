@@ -104,6 +104,19 @@ fn provenance(client: &Client, path: &str, now: DateTime<Utc>) -> Value {
     })
 }
 
+/// Keep API date calculations separate from claims requiring current official
+/// guidance and an applicant's circumstances. This metadata belongs to the CLI
+/// envelope, not the API record, so it cannot be mistaken for a source field.
+fn interpretation() -> Value {
+    json!({
+        "acceptance_basis": "api_procedure_dates",
+        "new_application_status": "unverified",
+        "eligibility_status": "unverified",
+        "workflow_scope": "each_workflow_separately",
+        "subsidy_status_scope": "summary_only",
+    })
+}
+
 fn unpack(mut envelope: Value) -> Result<(Vec<Value>, Value)> {
     let object = envelope.as_object_mut().ok_or_else(|| {
         AppError::new(
@@ -147,6 +160,7 @@ pub fn search_result(client: &Client, params: SearchParams, limit: Option<usize>
         "subsidies": subsidies,
         "metadata": metadata,
         "source": provenance(client, "v1/public/subsidies", now),
+        "interpretation": interpretation(),
     }))
 }
 
@@ -179,6 +193,7 @@ pub fn detail_result(client: &Client, subsidy_id: &str, version: u8) -> Result<V
         "subsidy": annotate_periods(&subsidy, now)?,
         "attachments": attachments,
         "source": provenance(client, &format!("v{version}/public/subsidies/id/{subsidy_id}"), now),
+        "interpretation": interpretation(),
     }))
 }
 
@@ -211,6 +226,7 @@ pub fn files_result(
         "file_count": saved.len(),
         "files": saved,
         "source": provenance(client, &format!("v{version}/public/subsidies/id/{subsidy_id}"), now),
+        "interpretation": interpretation(),
     });
     if let Some(detail) = detail {
         result["subsidy"] = detail;

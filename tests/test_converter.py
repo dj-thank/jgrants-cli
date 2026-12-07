@@ -1,6 +1,7 @@
 """Converter protocol stays independent of the Rust executable and API."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from types import SimpleNamespace
@@ -50,6 +51,7 @@ def test_dedicated_and_legacy_converter_have_identical_results(tmp_path, monkeyp
     compatibility = json.loads(capsys.readouterr().out)
     assert direct == compatibility
     assert direct["content"] == "対象者の条件\n"
+    assert direct["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 @pytest.mark.parametrize("arguments", [["--version"], ["--help"]])

@@ -43,7 +43,7 @@ OSのキャッシュが温まった新規プロセスでの比較であり、本
 
 [GitHub Releases](https://github.com/dj-thank/jgrants-cli/releases/latest)から、OS・CPUに合うアーカイブを取得します。
 Linux x64、Apple SiliconのmacOS、Windows x64が対象です。検索等の基本機能にはPythonも不要です。
-アーカイブには実行ファイル、`LICENSE`、`INSTALL.txt`、`SHA256SUMS`を同梱し、配布ファイル自体の
+アーカイブには実行ファイル、同じ版のSkill一式、`LICENSE`、`INSTALL.txt`、`SHA256SUMS`を同梱し、配布ファイル自体の
 SHA-256も公開します。検証・配置方法、対応OS、`cargo-binstall`は [配布・導入ガイド](docs/DISTRIBUTION.md) を参照してください。
 
 Homebrewを利用する場合は、このリポジトリをtapとして登録します。
@@ -62,15 +62,15 @@ Homebrew本体が導入済みである必要があります。公式Homebrew/cor
 使用するツールチェーンは`rust-toolchain.toml`で固定しています。初回はコンパイルが必要です。
 
 ```bash
-git clone https://github.com/dj-thank/jgrants-cli.git
+git clone --branch v0.4.1 --depth 1 https://github.com/dj-thank/jgrants-cli.git
 cd jgrants-cli
 cargo install --locked --path crates/jgrants-cli
 jgrants --version
 jgrants --help
 ```
 
-`jgrants --version`が`jgrants 0.4.0 (Rust)`を返すことを確認してください。
-0.4.0のPython補助パッケージは`jgrants-support`を使い、Rustの`jgrants`を上書きしません。
+`jgrants --version`が`jgrants 0.4.1 (Rust)`を返すことを確認してください。
+0.4系のPython補助パッケージは`jgrants-support`を使い、Rustの`jgrants`を上書きしません。
 0.2系のPython版が別の環境に残っている場合は、PATHで先に見つかる方が使われるため、
 実行先を確認してから [移行手順](docs/PYTHON.md) に従ってください。
 Rustの標準インストール先は`~/.cargo/bin`（Windowsでは`%USERPROFILE%\.cargo\bin`）です。
@@ -98,7 +98,7 @@ python3 -m venv .venv-docs
 .venv-docs/bin/python -m pip install '.[documents]'
 export JGRANTS_PYTHON="$PWD/.venv-docs/bin/python"
 jgrants doctor --format pdf --json
-jgrants read ./jgrants-files/補助金ID/公募要領.pdf --text
+jgrants read --json -- ./jgrants-files/補助金ID/公募要領.pdf
 ```
 
 PDFだけなら`'.[pdf]'`を指定できます。Windows PowerShellでは次のように設定します。
@@ -116,6 +116,7 @@ Rust版は文書変換時だけ指定したPythonを分離モードで起動し�
 別の内容を変換しません。中断時は起動した変換プロセスを終了・回収し、一時ファイルを削除します。
 DOCX・XLSX・PPTXなど変換ライブラリの対応形式が対象で、旧式のDOC・PPT等は変換できない場合があります。
 OCRは実装していません。画像だけのPDFや変換に失敗した資料は未確認として扱います。
+部分的に読めたPDFもページごとの情報と警告を返します。全ページに文字があっても、画像・表の完全な読取を保証しません。
 
 ## 基本の使い方
 
@@ -153,6 +154,7 @@ jgrants detail "<検索結果のID>" --api-version 1 --json
 既定は詳細API **v2** です。`subsidy.workflow[]` に募集回ごとの地域・開始・終了などを保持します。
 一つの代表締切へ勝手に集約せず、nullも保持します。
 `computed_acceptance_status` は日時から計算した `open / upcoming / closed / unknown` で、申請資格や予算残高を保証しません。
+`interpretation`にも、API掲載手続の日時判定であり、新規応募の受付と資格は`unverified`であると明示します。
 元のタイムゾーン付き日時を残し、欠落・解析失敗を受付中として扱いません。
 
 詳細JSONから添付のBase64本文を除き、`attachments` に名前などのメタデータを返します。
@@ -162,7 +164,7 @@ APIからの受信自体に添付本文が含まれることはあります。�
 
 ```bash
 jgrants files "<検索結果のID>" --output ./jgrants-files --json
-jgrants read --text -- "<files[].pathで返された保存先>"
+jgrants read --json -- "<files[].pathで返された保存先>"
 ```
 
 `files` は `保存先/補助金ID/` の下に保存します。既存ファイルは上書きしません。
@@ -174,8 +176,11 @@ jgrants read --text -- "<files[].pathで返された保存先>"
 APIのJSON応答上限は展開後64 MiBです。Python互換入口とMCPも同じRustの通信・保存処理を利用します。
 添付データを実行したり、ZIPを自動展開したりしません。
 `read` の既定出力はJSON、`--text` を付けた場合だけ本文をそのまま出します。
+初回はJSONで`sha256`を保存時の値と照合し、`warnings`と抽出範囲を確認してください。
+PDFは`page_count`、`pages`（ファイル内1始まり）、`pages_without_text`、`extraction_completeness`を返します。
+`--text`はこの情報を省くため、根拠確認後の本文加工向けです。
 
-エージェントは返されたパスを、できるだけ`["jgrants", "read", "--text", "--", path]`のような
+エージェントは返されたパスを、できるだけ`["jgrants", "read", "--json", "--", path]`のような
 引数配列で渡してください。シェルのコマンド文字列へそのまま埋め込むと、ファイル名に含まれる
 `$()`などが命令として展開される場合があります。シェル別の引用方法は[Skill](skills/jgrants/SKILL.md)にあります。
 
@@ -183,6 +188,11 @@ APIのJSON応答上限は展開後64 MiBです。Python互換入口とMCPも同�
 
 このSkillによる検索手順を使う場合は、**CLI本体とSkillを導入します。** CLIは単体でも利用できます。
 SkillはCLI本体やネットワーク権限を用意するものではありません。
+
+**CLIとSkillは同じ公開タグの組み合わせを使ってください。** v0.4.1のネイティブアーカイブには
+`skills/jgrants`と配置スクリプトを同梱し、各ファイルのSHA-256を`BUILD.json`に記録しています。
+Homebrewでは`$(brew --prefix jgrants)/share/jgrants/`の下に同じ内容を配置します。
+`cargo-binstall`はバイナリのみを配置するので、Skillは同じタグのアーカイブかソースから取得してください。
 
 このリポジトリ内では `.agents/skills/jgrants` と `.claude/skills/jgrants` が共通の
 [Skill](skills/jgrants/SKILL.md) を参照します。リポジトリでエージェントを起動し、CLIをPATHに通してください。
@@ -205,6 +215,11 @@ python scripts/install_skill.py --agent claude --scope user
 Windows等でリポジトリのシンボリックリンクが利用できない場合も、上記スクリプトで個人用配置先へコピーできます。
 別のプロジェクトに置く場合は `--scope project --project-dir /path/to/project` を指定します。
 Muse・Dotsの個別環境への自動登録や、ローカルSkillのクラウドへの自動同期は行いません。
+
+Skillは[主張ごとの根拠確認](skills/jgrants/references/evidence-record.md)に従い、
+所在地・対象者・経費・申請段階・新規公募期限・金額を、同じ募集回の原文と対応させます。
+利用者の条件不足は「条件次第」、原文不足や矛盾未解消は「未確認」として残します。
+最終的な申請資格・採択・支給を自動判定する機能ではありません。
 
 ## JSON・終了コード・通信設定
 
@@ -309,6 +324,7 @@ Windowsにもsymlink/reparse point検査と原子的な保存がありますが�
 - [API v1/v2・利用条件・実通信の確認](docs/API.md)
 - [Agent Skill](skills/jgrants/SKILL.md)
 - [実際の20ケースによる検索品質評価（2026-12-07、2回）](docs/evaluation/2026-12-07.md)
+- [本番利用を想定した根拠確認・独立エージェント試行](docs/evaluation/2026-12-07-readiness.md)
 - [Python版の検証結果と限界](docs/VALIDATION.md)
 - [Rust版の性能・互換性検証](docs/PERFORMANCE.md)
 - [Rust 0.3.1 / Python 0.2.1の品質改善と検証](docs/QUALITY.md)

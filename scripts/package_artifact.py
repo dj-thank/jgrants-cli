@@ -29,6 +29,21 @@ def sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def skill_files() -> dict[str, Path]:
+    """Ship the complete project Skill from the same source as the executable."""
+    root = REPOSITORY / "skills/jgrants"
+    paths = {}
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("Skill distribution must not contain symlinks")
+        if path.is_file():
+            paths[path.relative_to(REPOSITORY).as_posix()] = path
+    if "skills/jgrants/SKILL.md" not in paths:
+        raise ValueError("Project Skill is missing")
+    paths["scripts/install_skill.py"] = REPOSITORY / "scripts/install_skill.py"
+    return paths
+
+
 def project_version() -> str:
     with (REPOSITORY / "crates/jgrants-cli/Cargo.toml").open("rb") as stream:
         version = tomllib.load(stream)["package"]["version"]
@@ -52,7 +67,7 @@ def install_note(target: str, executable: str, version: str) -> str:
         verify = ("shasum -a 256 -c SHA256SUMS" if platform_name == "macOS"
                   else "sha256sum -c SHA256SUMS")
         launch = "./jgrants --version"
-        verify_note = "SHA256SUMS は実行ファイル・LICENSE・導入メモ・ビルド情報を検証します。"
+        verify_note = "SHA256SUMS は実行ファイル・Skill一式・LICENSE・導入メモ・ビルド情報を検証します。"
     return f"""Jグランツ CLI {version} — コミュニティ版
 
 配布元: {SOURCE_URL}/releases/tag/v{version}
@@ -73,7 +88,11 @@ Rustターゲット: {target}
 検索・詳細・資料保存・UTF-8読取にはRustやPythonの導入は不要です。
 API取得にはHTTPS通信が必要です。PDF・Office変換には任意のPython変換環境を使います。
 Linux版はglibc 2.35以降のx86_64向けです。musl環境やLinux ARM64向けではありません。
-Agent Skillはリポジトリの skills/jgrants にあります。SkillのコピーだけではCLIは導入されません。
+同じ版のAgent Skill一式を skills/jgrants に同梱しています。SkillのコピーだけではCLIは導入されません。
+プロジェクトへ置く場合はPython 3.11以上で、展開先から次を実行できます（既存Skillは上書きしません）。
+  python3 scripts/install_skill.py --agent codex --scope project --project-dir /path/to/project
+Claude Codeは --agent claude を選びます。Pythonがない場合は skills/jgrants ディレクトリ全体を
+対象プロジェクトの .agents/skills/jgrants または .claude/skills/jgrants へ、既存内容を確認してコピーしてください。
 変換環境とSkillの導入手順: {SOURCE_URL}/blob/v{version}/README.md
 """
 
@@ -89,6 +108,7 @@ def package(binary: Path, output: Path, target: str, commit: str | None = None) 
     if not license_path.is_file():
         raise ValueError("Repository LICENSE is missing")
     version = project_version()
+    resources = skill_files()
     name = f"jgrants-v{version}-{target}"
     windows = TARGETS[target][0] == "Windows"
     archive_path = output / archive_name(version, target)
@@ -107,6 +127,10 @@ def package(binary: Path, output: Path, target: str, commit: str | None = None) 
             if not windows:
                 (bundle / executable).chmod(0o755)
             shutil.copyfile(license_path, bundle / "LICENSE")
+            for relative, source in resources.items():
+                destination = bundle / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, destination)
             (bundle / "INSTALL.txt").write_text(
                 install_note(target, executable, version), encoding="utf-8", newline="\n",
             )
@@ -115,18 +139,20 @@ def package(binary: Path, output: Path, target: str, commit: str | None = None) 
                 "target": target,
                 "source_commit": commit,
                 "binary_sha256": sha256(bundle / executable),
+                "skill_files": {name: sha256(bundle / name) for name in sorted(resources)},
             }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
             checksums = "".join(
                 f"{sha256(bundle / filename)}  {filename}\n"
-                for filename in (executable, "LICENSE", "INSTALL.txt", "BUILD.json")
+                for filename in sorted([executable, "LICENSE", "INSTALL.txt", "BUILD.json", *resources])
             )
             (bundle / "SHA256SUMS").write_text(checksums, encoding="utf-8", newline="\n")
             with archive_path.open("xb") as stream:
                 created.append(archive_path)
                 if windows:
                     with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                        for path in sorted(bundle.iterdir()):
-                            archive.write(path, arcname=f"{name}/{path.name}")
+                        for path in sorted(bundle.rglob("*")):
+                            if path.is_file():
+                                archive.write(path, arcname=f"{name}/{path.relative_to(bundle).as_posix()}")
                 else:
                     with tarfile.open(fileobj=stream, mode="w:gz") as archive:
                         archive.add(bundle, arcname=name)

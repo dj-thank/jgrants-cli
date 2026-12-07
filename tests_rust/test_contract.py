@@ -208,6 +208,16 @@ def assert_source(result, api_url):
     assert result["source"]["documentation_url"] == "https://developers.digital.go.jp/documents/jgrants/api/"
     timestamp = datetime.fromisoformat(result["source"]["retrieved_at"].replace("Z", "+00:00"))
     assert timestamp.tzinfo is not None
+    assert_api_interpretation(result)
+
+
+def assert_api_interpretation(result):
+    interpretation = result["interpretation"]
+    assert interpretation["acceptance_basis"] == "api_procedure_dates"
+    assert interpretation["new_application_status"] == "unverified"
+    assert interpretation["eligibility_status"] == "unverified"
+    assert interpretation["workflow_scope"] == "each_workflow_separately"
+    assert interpretation["subsidy_status_scope"] == "summary_only"
 
 
 def detail_fixture():
@@ -318,6 +328,7 @@ def test_requested_detail_version_and_null_workflow(implementation, invoke, loca
     assert result["api_version"] == version
     assert result["subsidy"]["workflow"] is None
     assert result["subsidy"]["computed_acceptance_status"] == "closed"
+    assert_api_interpretation(result)
     assert [request["path"] for request in local_api.requests] == [path]
 
 
@@ -345,6 +356,7 @@ def test_files_hashes_duplicate_names_no_clobber_and_explicit_overwrite(implemen
     args = ["files", "fixture1", "--output", str(output)]
     result = success(invoke(implementation, *args, base_url=local_api.url))
     assert result["file_count"] == 2
+    assert_api_interpretation(result)
     assert [item["name"] for item in result["files"]] == ["資料.txt", "資料_2.txt"]
     for item, expected in zip(result["files"], [first, second]):
         path = Path(item["path"])
@@ -374,6 +386,7 @@ def test_files_can_include_sanitized_detail_from_one_api_response(
     ))
     assert len(local_api.requests) == 1
     assert result["api_version"] == version
+    assert_api_interpretation(result)
     assert result["subsidy"]["id"] == "fixture1"
     assert result["subsidy"]["workflow"][0]["computed_acceptance_status"] == "closed"
     assert "data" not in result["subsidy"]["application_guidelines"]
@@ -412,12 +425,40 @@ def test_local_utf8_read_and_plain_text_mode_do_not_call_api(implementation, inv
     result = success(invoke(implementation, "read", str(path), base_url=local_api.url))
     assert result["content"] == content
     assert result["format"] == "text"
+    assert result["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
     plain = invoke(implementation, "read", str(path), "--text", base_url=local_api.url)
     assert plain.returncode == 0
     assert plain.stdout == content + "\n"
     assert plain.stderr == ""
     failure(invoke(implementation, "--json", "read", str(path), "--text", base_url=local_api.url), 2, "INVALID_ARGUMENT")
     assert local_api.requests == []
+
+
+def test_saved_and_read_document_identities_detect_same_size_replacement(
+    implementation, invoke, local_api, tmp_path,
+):
+    original = b"original document\r\n"
+    replacement = b"different content\r\n"
+    assert len(original) == len(replacement)
+    local_api.routes[DETAIL_PATH] = Reply({"result": [{
+        "id": "fixture1", "application_guidelines": {
+            "name": "evidence.txt", "data": base64.b64encode(original).decode(),
+        },
+    }]})
+    saved = success(invoke(
+        implementation, "files", "fixture1", "--output", str(tmp_path / "evidence"),
+        base_url=local_api.url,
+    ))["files"][0]
+    read = success(invoke(implementation, "read", saved["path"], base_url=local_api.url))
+    assert read["sha256"] == saved["sha256"]
+    assert read["size_bytes"] == saved["size_bytes"]
+    assert read["content"] == "original document\n"
+    Path(saved["path"]).write_bytes(replacement)
+    changed = success(invoke(implementation, "read", saved["path"], base_url=local_api.url))
+    assert changed["size_bytes"] == saved["size_bytes"]
+    assert changed["sha256"] != saved["sha256"]
+    assert changed["sha256"] == hashlib.sha256(replacement).hexdigest()
+    assert len(local_api.requests) == 1
 
 
 @pytest.mark.parametrize("arguments", [

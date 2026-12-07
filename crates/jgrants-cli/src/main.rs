@@ -47,7 +47,7 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    #[command(about = "補助金を検索する（既定: 受付期間で絞り込む）")]
+    #[command(about = "補助金を検索。既定はAPI手続の期間内。新規応募の受付は別途確認")]
     Search(SearchArgs),
     #[command(about = "詳細v2と募集回を取得。添付Base64は出力しない")]
     Detail(DetailArgs),
@@ -76,7 +76,7 @@ struct SearchArgs {
     employees: Option<String>,
     #[arg(long, help = "制度名")]
     institution: Option<String>,
-    #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(0..=1), help = "1:募集期間で絞り込む、0:期間で絞り込まない")]
+    #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(0..=1), help = "1:API手続の期間で絞り込む、0:期間で絞り込まない。新規応募受付の保証ではない")]
     acceptance: u8,
     #[arg(long, default_value = "acceptance_end_datetime", value_parser = ["created_date", "acceptance_start_datetime", "acceptance_end_datetime"])]
     sort: String,

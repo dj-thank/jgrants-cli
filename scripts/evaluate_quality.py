@@ -64,7 +64,7 @@ def plain(value):
     return " ".join(html.unescape(re.sub(r"<[^>]*>"," ",str(value or ""))).split())
 
 def examine(binary, row, area, industry):
-    detail=base.run(binary,["detail",row["id"],"--json"],live=True)
+    detail=base.detail(binary,row["id"])
     data=detail["data"]
     sub=data.get("subsidy",{})
     workflows=sub.get("workflow") or []
@@ -88,13 +88,16 @@ def examine(binary, row, area, industry):
             "official_url":sub.get("front_subsidy_detail_page_url"),"industry":sub.get("industry"),
             "purpose":sub.get("use_purpose"),"employees":sub.get("target_number_of_employees"),
             "rate":sub.get("subsidy_rate"),"max_limit":sub.get("subsidy_max_limit"),
-            "description_excerpt":plain(sub.get("detail"))[:650],"workflows":rounds,
+            "description":plain(sub.get("detail")),
+            "description_excerpt":plain(sub.get("detail"))[:650],
+            "description_excerpt_truncated":len(plain(sub.get("detail")))>650,"workflows":rounds,
             "matching_open_rounds":len(matching),"attachment_count":len(data.get("attachments",[]))}
 
 def emit(item):
     print("QUALITY_CASE "+json.dumps(item,ensure_ascii=False,separators=(",",":")),flush=True)
 
 def audit(binary,out):
+    base.reset_session()
     base.REQUEST_BUDGET=80
     cases=[]
     picks=[]
@@ -190,10 +193,12 @@ def audit(binary,out):
         "retrieval_error_cases":sum(c["status"]=="retrieval_error" for c in cases),
         "eligibility_confirmed_cases":0}
     report={"finished_at":datetime.now(timezone.utc).isoformat(),"aggregate":aggregate,"cases":cases,
+            "execution_status":base.execution_status(cases),
             "scope":"Deterministic scenario-specific review rubric, not an autonomous LLM benchmark; no eligibility claims."}
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("QUALITY_SUMMARY "+json.dumps(aggregate,ensure_ascii=False),flush=True)
+    return 1 if report["execution_status"] == "failed" else 0
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
@@ -201,4 +206,4 @@ if __name__=="__main__":
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--live",action="store_true",required=True)
     args=parser.parse_args()
-    audit(args.binary,args.output)
+    raise SystemExit(audit(args.binary,args.output))

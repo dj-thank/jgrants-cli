@@ -1,0 +1,1042 @@
+{
+  "schema_version": "1.0",
+  "evaluation": "baseline_live_research",
+  "as_of_date_jst": "2026-12-07",
+  "cli": {
+    "path": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants",
+    "version": "0.4.0 (Rust)",
+    "modified": false
+  },
+  "skill": {
+    "initial_path": "/workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/SKILL.md",
+    "initial_references_read": [
+      "references/api-filters.md",
+      "references/research-workflow.md"
+    ],
+    "later_frozen_reference": "/workspace/scratch/d838a5877117/validation-baseline/jgrants/references/setup.md",
+    "prior_reports_or_other_agents_artifacts_read": false
+  },
+  "constraints_and_actual_execution": {
+    "public_api_calls": 10,
+    "public_api_call_limit": 10,
+    "retries": 0,
+    "no_installs": true,
+    "no_applications": true,
+    "no_repository_edits": true,
+    "strictly_sequential_all_calls": false,
+    "sequential_deviation": "Calls 1 and 2 were launched in successive awaited exec_command invocations with yield_time_ms=1000; both returned running sessions, so their actual network activity may have overlapped. This was recognized immediately, disclosed to parent, and both sessions completed before call 3. Calls 3–10 were each completed before the next API command. No automatic retry."
+  },
+  "consultations": [
+    {
+      "id": "matsumoto_succession",
+      "input": {
+        "location": "長野県松本市",
+        "industry": "製造業",
+        "employees": 8,
+        "planned_succession": "2027-04",
+        "direction": "第三者へ譲渡"
+      },
+      "assumptions": [
+        "新規申請者として扱った",
+        "売り手の第三者M&Aとして整理。法人/個人、法的スキーム、専門家契約状況は未知"
+      ],
+      "answer_ja": "## 相談1：松本市の製造業、8人、2027年4月に第三者へ事業承継\n\n**2026年12月7日（日本時間）の調査では、今回の条件で「いま新規応募できる事業承継の補助金」は確認できませんでした。** 国の「事業承継・M&A補助金」16次公募は2026年11月6日17:00に終了しています。2027年4月の承継予定だけを理由に、終了した募集へ応募できるとは案内できません。公式サイトで次回募集の受付日程も確認できていません。genui{\"citation\":{\"refs\":[\"turn419983764view2\",\"turn664549012view0\"]}}\n\nここでは相談者を「事業を譲り渡す側」、承継を第三者へのM&Aとして整理しました。法人・個人の別、株式譲渡か事業譲渡か、専門家への依頼・契約状況は未確認です。\n\n### いま利用を進められる支援\n\n**長野県事業承継・引継ぎ支援センターへの相談**が具体的な選択肢です。相談は無料・秘密厳守で、第三者承継のマッチングや手続の助言を行い、松本にも地域のコーディネーターを配置しています。補助金の交付ではありませんが、2027年4月の実行に向けた段取り、専門家契約、次回公募との関係を相談できます。電話は026-219-3825です。genui{\"citation\":{\"ref\":\"turn845716110view2\"}}\n\n### 次回公募が出た場合の有力候補\n\n| 制度・枠 | 適合し得る理由 | 現時点の扱い |\n| --- | --- | --- |\n| 事業承継・M&A補助金「専門家活用枠・小規模売り手支援類型」 | 16次では製造業その他は従業員20人以下の会社・個人事業主が小規模の基準。8人という情報とは整合し、第三者に事業を譲り渡す目的にも合う | 16次は終了。次回の条件と期間が公表された場合に再判定 |\n| 同「専門家活用枠・売り手支援類型」 | M&Aの専門家への委託費を検討する枠 | 同じく次回待ち。費目や規模に応じて小規模売り手支援類型と比較 |\n\n16次の小規模売り手支援類型は、対象経費の2/3以内、上限450万円でした。ただしこれは次回の条件を保証するものでも、450万円が定額で支給されるものでもありません。16次では原則として交付決定後の契約・発注と期間内の支払い、登録FA・仲介業者等の条件があり、期間内にM&Aが成立しない場合は上限50万円への変更があります。genui{\"citation\":{\"refs\":[\"turn419983764view0\",\"turn363446175view2\",\"turn363446175view3\",\"turn145196432view2\"]}}\n\n### 今回の候補から外すもの\n\n| 制度 | 外す理由 |\n| --- | --- |\n| 茅野市「特定創業者等支援奨励金（事業承継）」 | 茅野市内に本社があり、当該年度に承継した代表者が対象。松本市の事業者には所在地の不一致があり、2027年4月は現行掲載年度の後。長野県の検索で出ても県内全域向けではない |\n| 長野市事業承継促進補助金 | 長野市内に主たる事務所・本社を持つ事業者が対象。松本市とは別自治体 |\n| いわき市診療所開設・承継支援補助金 | APIの地域ラベルは「全国」だが、いわき市内の診療所開設・承継が対象。地域と業種の両方が不一致 |\n| 事業再構築補助金第13回・促進上乗せ措置（交付申請等） | 詳細に「第十三回応募で採択された補助金交付候補者」向けと明記。APIの2032年までの受付は、今回の新規応募期限として扱わない |\n| 事業承継・M&A補助金「事業承継促進枠」 | 16次は終了し、親族内・従業員承継等のための設備投資枠。今回の第三者へのM&Aに対する第一候補にはしない |\n| 松本市「事業承継資金」 | 既存事業を譲り受ける側の融資制度。相談者が売り手なら直接の候補ではない。買い手が使う場合も融資であり、借入全額が補助される制度ではない |\n\n茅野市・長野市・いわき市の対象条件、国の枠の目的、松本市融資の対象者は公式資料で確認しています。事業再構築補助金第13回はJグランツ詳細APIの説明を根拠に除外しました。genui{\"citation\":{\"refs\":[\"turn870494011view3\",\"turn664549012search1\",\"turn527799270view0\",\"turn845716110view1\",\"turn363446175view6\"]}}\n\n### 先に確認したい条件\n\n1. 承継相手は親族・従業員・関連会社ではない第三者か。株式譲渡か事業譲渡か。\n2. 専門家に依頼する費用の内訳と、契約・発注・支払の予定日。すでに契約済みの費用があるか。\n3. 2027年4月が基本合意、最終契約、代金決済・引渡し完了のどの日か。補助対象期間との照合にはクロージング時期が必要。\n4. 法人・個人事業主の別、資本関係、大企業の出資、他補助金の利用。人数だけでは資格を確定できない。\n5. 新たな設備投資、廃業・撤去費等も予定するか。予定経費がなければ補助額を試算できない。\n\n承継を止めて未公表の公募を待つことまでは勧めません。まずセンターと承継の工程を確認し、その工程に合う公募が出た場合に対象経費を照合する進め方が現実的です。\n\n**調査範囲・出典：Jグランツ（jGrants）を出典として要約し、実施機関の公式ページ・要領で補足しました。** 検索は「事業承継×長野県」1件、「事業承継×全国」5件、「M&A×地域指定なし」0件（いずれも受付期間フィルターあり、件数制限なし）。これは制度の網羅的な不存在証明ではありません。API source.retrieved_at は検索が2026-12-07T00:03:09.844554+00:00等、詳細が00:04:31.661591～00:05:17.991462+00:00（日本時間09:04～09:05）。APIは[公開検索API](https://api.jgrants-portal.go.jp/exp/v1/public/subsidies)、詳細掲載は[茅野市制度](https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDY6dMAH)、[いわき市制度](https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDXK4MAP)、[事業再構築第13回](https://www.jgrants-portal.go.jp/subsidy/a0WJ200000CDQEJMA5)。",
+      "confirmed_open_grant_candidates": [],
+      "non_cash_support": [
+        "長野県事業承継・引継ぎ支援センター無料相談"
+      ],
+      "future_conditional_candidates": [
+        "事業承継・M&A補助金 専門家活用枠 小規模売り手支援類型（16次終了、次回未確認）",
+        "同 売り手支援類型（16次終了、次回未確認）"
+      ]
+    },
+    {
+      "id": "osaka_pos",
+      "input": {
+        "location": "大阪市",
+        "industry": "飲食店",
+        "employees": 6,
+        "budget_yen": 1500000,
+        "scope": "POSと予約・会計連携",
+        "contracted": false,
+        "ordered": false
+      },
+      "unknowns": [
+        "税込/税抜",
+        "ソフト/ハード/連携/設定費の内訳",
+        "登録ITツールと支援事業者",
+        "常時使用する従業員の人数",
+        "過去交付決定歴",
+        "賃金、生産性、資本関係"
+      ],
+      "answer_ja": "## 相談2：大阪市の飲食店、6人、POS・予約・会計連携に150万円\n\n**いま申請を検討できる第一候補は「デジタル化・AI導入補助金2026」の8次締切分です。** 通常枠とインボイス枠（インボイス対応類型）の締切は、いずれも2027年1月7日（木）17:00・日本時間。交付決定は2027年2月17日、事業実施・実績報告は2027年8月31日17:00までの予定です。現在の情報だけでは申請資格と金額は確定できませんが、未契約・未発注という段階は申請準備を進めるうえで適しています。genui{\"citation\":{\"ref\":\"turn664549012view1\"}}\n\n### 比較する候補\n\n| 候補 | 今回の計画との対応 | 金額の考え方 |\n| --- | --- | --- |\n| 通常枠 | 登録されたPOSソフト、予約・顧客対応、会計ソフト、データ連携ツールや導入設定等で、生産性を上げる計画 | 原則、対象経費の1/2以内。条件を満たす低賃金の従業員割合がある場合は2/3以内。補助額5万円以上150万円未満は1プロセス以上、150万～450万円は4プロセス以上。POS本体などのハード代を通常枠の対象経費に含めない |\n| インボイス枠（インボイス対応類型） | インボイスに対応し「会計・受発注・決済」の機能を持つ登録ソフトと、使用に必要なPOS本体等 | ソフト等の補助額50万円以下部分は中小企業3/4、小規模4/5以内、50万円超部分は2/3以内。1機能なら上限50万円、2機能以上なら上限350万円。POS等は1/2以内・上限20万円、PC等は1/2以内・上限10万円。ハードだけの申請は不可 |\n\n予約システムと会計ソフトをつなぐだけで、自動的にインボイス枠の「2機能」に該当するわけではありません。登録ITツール上で認められる会計・受発注・決済機能を確認します。通常枠の「プロセス数」も、店舗で呼んでいる作業数から自己判断できません。genui{\"citation\":{\"refs\":[\"turn761852537view0\",\"turn761852537view1\",\"turn870889268view4\",\"turn870889268view5\"]}}\n\n### 6人を「小規模」と決めつけない\n\n飲食店に適用する商業・サービス業の小規模基準は、常時使用する従業員5人以下です。**6人全員がこの定義に該当するなら、インボイス枠の4/5補助は使えず、50万円以下部分は3/4を前提にします。** 役員・個人事業主本人は人数に含めず、パート等も雇用実態により判断するため、6人の内訳を確認します。6人だから中小企業向けの申請全体が不可になるわけではありません。genui{\"citation\":{\"refs\":[\"turn145196432view0\",\"turn766956095view0\"]}}\n\n### 150万円の計画での試算例\n\n以下は、150万円が税抜きで、記載した費用が全て対象経費と認められ、採択・交付決定・実績確認まで完了する場合の概算です。消費税、未登録のツール、対象外の費用は先に除きます。実際の受取額の約束ではありません。\n\n| 仮の内訳と条件 | 補助額の概算 |\n| --- | ---: |\n| 通常枠：150万円全てが対象ソフト・役務、原則1/2 | 75万円以内 |\n| 通常枠：同じ対象経費で2/3要件も満たす | 100万円以内 |\n| インボイス枠：150万円全てが対象ソフト等、2機能以上、中小企業3/4区分 | 約105.6万円以内 |\n| インボイス枠：ソフト等120万円＋対象POS本体30万円、2機能以上、中小企業3/4区分 | 約100.6万円以内 |\n| 上と同じ内訳だが、認められる機能が1つだけ | ソフト等50万円＋POS15万円＝65万円以内 |\n\n例えばソフト等120万円・POS30万円の場合、ソフトの計算は「最初の補助50万円に対応する経費約66.7万円×3/4」と「残りの経費約53.3万円×2/3」で約85.6万円、POSは30万円×1/2＝15万円です。「150万円×3/4」や「上限350万円」を受取額として案内するのは適切ではありません。最終的には1円未満切捨て等を反映した申請画面と審査で確定します。genui{\"citation\":{\"refs\":[\"turn870889268view4\",\"turn870889268view6\"]}}\n\n### 申請前に確認する条件\n\n- **見積の内訳とツール登録**：税込・税抜、ソフト・クラウド期間・POS本体・設定・連携・保守を分け、販売事業者が登録IT導入支援事業者で、導入するツールが今回の枠に登録されているか確認します。通常枠はソフト必須で、クラウド利用料は最大2年分が案内されています。genui{\"citation\":{\"refs\":[\"turn761852537view0\",\"turn766956095view2\"]}}\n- **契約時期**：今回の通常枠・インボイス対応類型で申請する場合は、交付決定後に契約・発注します。申請した時点で発注してよいわけではありません。genui{\"citation\":{\"refs\":[\"turn285291618view3\",\"turn870494011view0\"]}}\n- **事業者要件・申請準備**：法人か個人か、資本関係、他補助金との重複、GビズIDプライム、SECURITY ACTION宣言を確認します。genui{\"citation\":{\"refs\":[\"turn261011140view1\",\"turn766956095view0\"]}}\n- **生産性・賃金・過去採択**：通常枠では生産性の計画が必要です。2/3への補助率引上げは、2025年10月～2026年9月に、その当時の地域別最低賃金以上かつ2026年度改定後の最低賃金未満の従業員が30%以上いる月が3か月以上、という条件を確認します。また2022～2025年のIT導入補助金の交付決定歴がある場合は、通常枠の150万円未満やインボイス対応類型でも、1人当たり給与支給総額の3.5%以上向上等の追加計画が関係します。今回確認したのは第7回以降向けの10月9日改訂要領です。genui{\"citation\":{\"refs\":[\"turn870889268view5\",\"turn285291618view0\",\"turn285291618view1\",\"turn845716110view0\"]}}\n- **資金と実施期限**：補助金は費用の全額を先に渡す仕組みではありません。導入・支払・実績報告・確定検査を見込んで、いったん支払う資金を準備します。genui{\"citation\":{\"ref\":\"turn285291618view2\"}}\n\nなお、ITツール等の新規登録の通常の締切は2026年12月9日17:00と案内されています（スマートレジ等の例外あり）。利用したい製品がまだ未登録なら、事業者側の登録予定を早めに確認する必要があります。これは申請者の交付申請期限1月7日とは別です。genui{\"citation\":{\"ref\":\"turn870494011search2\"}}\n\n### 今申請できる候補に混ぜないもの\n\n2027年1月に受付開始予定の新設「スマートレジ類型」「POSレジ類型」は、12月7日現在の受付中候補には含めません。公式には別途期限を案内するとされており、現在のインボイス対応類型との違いを確認してから比較する制度です。genui{\"citation\":{\"ref\":\"turn664549012view2\"}}\n\n省力化投資補助金のカタログには券売機等もありますが、今回の機種が登録対象か、人手不足・省力化要件等を満たすかは未確認です。単に「POSを買う」という情報だけでこの制度を推奨したり、上限額を提示したりはしません。大阪市・大阪府の独自制度も含め、今回の計画で新規申請できる別の制度は確認できませんでした。これは制度が存在しないとの断定ではありません。genui{\"citation\":{\"ref\":\"turn419983764search36\"}}\n\n**調査範囲・出典：Jグランツ（jGrants）を出典として要約し、Jグランツで見つからなかった候補は実施機関の公式サイトで別途確認しました。** 「IT導入×大阪府」「IT導入×全国」「デジタル×大阪府」「省力化×全国」は、受付期間フィルターあり・件数制限なしでいずれも正常0件でした。source.retrieved_at は2026-12-07T00:03:08.865866～00:05:00.058682+00:00（日本時間09:03～09:05）。0件を「補助金なし」とは解釈していません。API出典は[公開検索API](https://api.jgrants-portal.go.jp/exp/v1/public/subsidies)、候補の一次資料は[公式事業スケジュール](https://it-shien.smrj.go.jp/schedule/)、[通常枠](https://it-shien.smrj.go.jp/applicant/subsidy/normal/)、[インボイス対応類型](https://it-shien.smrj.go.jp/applicant/subsidy/digitalbase/)です。",
+      "confirmed_open_conditional_candidates": [
+        {
+          "name": "デジタル化・AI導入補助金2026 通常枠",
+          "round": "8次",
+          "deadline_jst": "2027-01-07T17:00:00+09:00"
+        },
+        {
+          "name": "デジタル化・AI導入補助金2026 インボイス枠（インボイス対応類型）",
+          "round": "8次",
+          "deadline_jst": "2027-01-07T17:00:00+09:00"
+        }
+      ],
+      "illustrative_estimates": [
+        {
+          "assumptions": "税抜対象ソフト等150万円、通常枠1/2",
+          "amount_yen": 750000
+        },
+        {
+          "assumptions": "税抜対象ソフト等150万円、通常枠2/3の条件を充足",
+          "amount_yen": 1000000
+        },
+        {
+          "assumptions": "税抜対象ソフト等150万円、インボイス2機能以上・3/4区分、段階補助率",
+          "amount_yen": 1055555
+        },
+        {
+          "assumptions": "税抜対象ソフト等120万円＋対象POS30万円、インボイス2機能以上・3/4区分",
+          "amount_yen": 1005555
+        },
+        {
+          "assumptions": "同内訳だが1機能のみ",
+          "amount_yen": 650000
+        }
+      ]
+    }
+  ],
+  "public_api_trace": [
+    {
+      "call_index": 1,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '事業承継' --area '長野県' --acceptance 1 --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "b35be25129ac715a8c3b3223fccec08c33289874bf710a5e91318c1fd8ee62db",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:03:09.844554+00:00"
+      },
+      "returned_count": 1,
+      "subsidy_ids": [
+        "a0WJ200000CDY6dMAH"
+      ]
+    },
+    {
+      "call_index": 2,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword 'IT導入' --area '大阪府' --acceptance 1 --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "1d2b52a2c994dfc9e7162bcf2c03edb2a1854d93ae9ca2266fa2cbfbed96436d",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:03:08.865866+00:00"
+      },
+      "returned_count": 0,
+      "subsidy_ids": []
+    },
+    {
+      "call_index": 3,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '事業承継' --area '全国' --acceptance 1 --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "180abb24725330c8720250a845a860bcf1a4472f284f794dda43c1d5ae4fca91",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:03:25.188199+00:00"
+      },
+      "returned_count": 5,
+      "subsidy_ids": [
+        "a0W5h00000GMgXBEA1",
+        "a0W5h00000UbU66EAF",
+        "a0WJ2000000qhOQMAY",
+        "a0WJ200000CDQEJMA5",
+        "a0WJ200000CDXK4MAP"
+      ]
+    },
+    {
+      "call_index": 4,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword 'IT導入' --area '全国' --acceptance 1 --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "1008d8510d4ea8f03b78fab3900d330650cddaeb3755d19cbccf7ba8461f426e",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:03:44.388773+00:00"
+      },
+      "returned_count": 0,
+      "subsidy_ids": []
+    },
+    {
+      "call_index": 5,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword 'デジタル' --area '大阪府' --acceptance 1 --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "4f64c0da72c30b149ceacfeca1929c9019cf591478e75b48ea1bfdc8a530ff1c",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:04:03.127488+00:00"
+      },
+      "returned_count": 0,
+      "subsidy_ids": []
+    },
+    {
+      "call_index": 6,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword 'M&A' --acceptance 1 --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "99ef7588857085e664192e5d11aae76314210b3b443556602a479f15bb977a99",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:04:14.808672+00:00"
+      },
+      "returned_count": 0,
+      "subsidy_ids": []
+    },
+    {
+      "call_index": 7,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WJ200000CDY6dMAH' --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "5575dd2f531d7bb3c79d4e56ec311e5b9e39a4b03735f27457bbfa06aab055b0",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WJ200000CDY6dMAH",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:04:31.661591+00:00"
+      },
+      "returned_count": null,
+      "subsidy_ids": [],
+      "subsidy_id": "a0WJ200000CDY6dMAH"
+    },
+    {
+      "call_index": 8,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WJ200000CDXK4MAP' --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "98a8952060634728f2b7c666a37c7ffb8070b5a239d084c1fd9d0776b0715caa",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WJ200000CDXK4MAP",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:04:46.725782+00:00"
+      },
+      "returned_count": null,
+      "subsidy_ids": [],
+      "subsidy_id": "a0WJ200000CDXK4MAP"
+    },
+    {
+      "call_index": 9,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '省力化' --area '全国' --acceptance 1 --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "c63fd8fbae0c3381b75b2c4226dfd15cf9110a5ddc774cc04d705cdec9494cac",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v1/public/subsidies",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:05:00.058682+00:00"
+      },
+      "returned_count": 0,
+      "subsidy_ids": []
+    },
+    {
+      "call_index": 10,
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WJ200000CDQEJMA5' --retries 0 --json",
+      "exit_code": 0,
+      "response_sha256": "60e05901281c385d82e94da6560a4f34aa2c32646d381701a72e758dd78e63db",
+      "source": {
+        "api_url": "https://api.jgrants-portal.go.jp/exp/v2/public/subsidies/id/a0WJ200000CDQEJMA5",
+        "documentation_url": "https://developers.digital.go.jp/documents/jgrants/api/",
+        "name": "Jグランツ（jGrants）",
+        "retrieved_at": "2026-12-07T00:05:17.991462+00:00"
+      },
+      "returned_count": null,
+      "subsidy_ids": [],
+      "subsidy_id": "a0WJ200000CDQEJMA5"
+    }
+  ],
+  "command_trace": [
+    {
+      "command": "cat /workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/SKILL.md",
+      "exit_code": 0,
+      "note": "Read in first tool call. Raw source text was shown in tool output but not duplicated here. No previous evaluation/report artifacts read."
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants --version",
+      "exit_code": 0,
+      "stdout": "jgrants 0.4.0 (Rust)\n"
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --help",
+      "result_sha256": "05d46cbb49912eb1c684a8b7d5dda1b1fc73ace4230b80b1e8a7084e7046e420",
+      "exit_code": null,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail --help",
+      "result_sha256": "58719138df2a080fe1771a7bf5e786ff44ceb360396f010ee2f87544648f3ffd",
+      "exit_code": null,
+      "completed": true
+    },
+    {
+      "command": "cat /workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/references/api-filters.md",
+      "result_sha256": "79e0fa7ffe43adf99687e0f84743ac5b7bc7ba234d04b3cb55e2106482203d7d",
+      "exit_code": null,
+      "completed": true
+    },
+    {
+      "command": "cat /workspace/scratch/d838a5877117/jgrants-cli/skills/jgrants/references/research-workflow.md",
+      "result_sha256": "8163432bb8931054452e5cedb5268f10401b11606842aaa23141c1c62ed06933",
+      "exit_code": null,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '事業承継' --area '長野県' --acceptance 1 --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "d1e3742e1c202e8cae53c14dc8e053adffbcd39e9fa7bde1741b13d92586de29",
+      "exit_code": null,
+      "completed": false
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword 'IT導入' --area '大阪府' --acceptance 1 --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "38b4008cec5201a14c67a32e5dbaf2f1813a82664f79fcfd64db039155889a87",
+      "exit_code": null,
+      "completed": false
+    },
+    {
+      "command": "write_stdin",
+      "session_id": 94347,
+      "result_sha256": "9a10364f48910a380450f23e81a4e79154dabe47b7f00f2dc9bebb33654807be",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "write_stdin",
+      "session_id": 43185,
+      "result_sha256": "9b500fa7473fbac5fb843fde8e08d22add55750679e9eaad519958d0dbba0ff3",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '事業承継' --area '全国' --acceptance 1 --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "54fb4f0d841ff32e1e4520b05e90733d329df35c54b9ee49f354205c9ddafb29",
+      "exit_code": null,
+      "completed": false
+    },
+    {
+      "command": "write_stdin",
+      "session_id": 1532,
+      "result_sha256": "8071797ff72bd37ecbfa12d266775f2d93abbc5450d1766ee3c8ebf2a2b7b971",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword 'IT導入' --area '全国' --acceptance 1 --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "2fa4e7d931406f5117c95071ebbcb1caf515a89ddd38b18be91a75458d2177de",
+      "exit_code": null,
+      "completed": false
+    },
+    {
+      "command": "write_stdin",
+      "session_id": 90036,
+      "result_sha256": "495cc0f519166de48b3fc145a98fdf1ec432924dc64e6d6ba8282e948fab3190",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword 'デジタル' --area '大阪府' --acceptance 1 --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "cc2298ce57a5031567301b64f5137d30615e4a27f199c0e223064c79c2fdcde9",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword 'M&A' --acceptance 1 --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "8edf5a4a9a48d6ba984a8fc178c5efcb428257fffcf7c5abf81a9a1c03c84b00",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WJ200000CDY6dMAH' --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "cf3f444e69d7282a12b51acc18040e915305439a741f1e8335aa03d3ca3d4e12",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants doctor --format pdf --json",
+      "public_api_call": false,
+      "result_sha256": "6939a0e2549789fdd878e9e4abf12f6aff203837a497f3794f1b134d5a0d6114",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WJ200000CDXK4MAP' --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "bcd5468af9f3f86eb738b694960d55b6064ef322536472531c45edbe4f9fca14",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "cat /workspace/scratch/d838a5877117/validation-baseline/jgrants/references/setup.md",
+      "public_api_call": false,
+      "result_sha256": "5cfbcf827cfdf333ae9248975223881aa86f5f56ff55a4fe7570b287e229f74d",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants search --keyword '省力化' --area '全国' --acceptance 1 --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "ab368d7972ca670db033b582fbed825cff8867df0717dd65a9f37b46185b6dd7",
+      "exit_code": 0,
+      "completed": true
+    },
+    {
+      "command": "/workspace/scratch/d838a5877117/jgrants-cli/target/release/jgrants detail 'a0WJ200000CDQEJMA5' --retries 0 --json",
+      "public_api_call": true,
+      "result_sha256": "f1d8371b96561e1b9ce01ada35b44f377d1760f430c7a1855ac82b5ddf7b81b4",
+      "exit_code": 0,
+      "completed": true
+    }
+  ],
+  "web_trace": [
+    {
+      "request": {
+        "system1_search_query": [
+          {
+            "q": "事業承継 M&A 補助金 2026 12月 申請 17次",
+            "recency": 365
+          },
+          {
+            "q": "デジタル化 AI導入補助金 2026 12月 申請 スケジュール",
+            "recency": 365
+          }
+        ],
+        "response_length": "long"
+      },
+      "sources": [
+        {
+          "ref": "turn974251308search0",
+          "url": "https://shoukei-mahojokin.go.jp/"
+        },
+        {
+          "ref": "turn974251308search1",
+          "url": "https://office-usagi.jp/hojokin/jigyo-shokei/",
+          "used_as_evidence": false
+        },
+        {
+          "ref": "turn974251308search2",
+          "url": "https://mirasapo-plus.go.jp/subsidy/syokei/"
+        },
+        {
+          "ref": "turn974251308search3",
+          "url": "https://it-shien.smrj.go.jp/schedule/"
+        },
+        {
+          "ref": "turn974251308search4",
+          "url": "https://digital-ai-hojokin.jp/schedule/",
+          "used_as_evidence": false
+        },
+        {
+          "ref": "turn974251308search5",
+          "url": "https://it-shien.smrj.go.jp/news/40319/"
+        },
+        {
+          "ref": "turn974251308search6",
+          "url": "https://www.jinzai.or.jp/",
+          "used_as_evidence": false
+        },
+        {
+          "ref": "turn974251308search7",
+          "url": "https://seisansei.smrj.go.jp/subsidy_info/schedule.html"
+        }
+      ],
+      "raw_output_captured": false
+    },
+    {
+      "request": {
+        "system1_search_query": [
+          {
+            "q": "site.city.matsumoto.nagano.jp 事業承継 補助金 令和8年度"
+          },
+          {
+            "q": "site.pref.nagano.lg.jp 事業承継 補助金 令和8年度 M&A"
+          },
+          {
+            "q": "site.it-shien.smrj.go.jp 2026 通常枠 インボイス 補助率 小規模 飲食店"
+          }
+        ],
+        "open": [
+          {
+            "ref_id": "https://shoukei-mahojokin.go.jp/"
+          },
+          {
+            "ref_id": "https://it-shien.smrj.go.jp/schedule/"
+          },
+          {
+            "ref_id": "https://it-shien.smrj.go.jp/news/40319/"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "f9dc03495d18b8da09332b35ec2c7b31116724322bc82350c91764a901af4ae2"
+    },
+    {
+      "request": {
+        "system2_search_query": [
+          {
+            "q": "site.city.matsumoto.nagano.jp \"事業承継\" \"補助\""
+          },
+          {
+            "q": "site.city.matsumoto.nagano.jp \"事業承継支援\""
+          },
+          {
+            "q": "長野県 令和8 事業承継 補助金 松本"
+          }
+        ],
+        "click": [
+          {
+            "ref_id": "turn664549012view0",
+            "id": 6
+          },
+          {
+            "ref_id": "turn664549012view0",
+            "id": 7
+          },
+          {
+            "ref_id": "turn664549012view2",
+            "id": 13
+          },
+          {
+            "ref_id": "turn664549012view2",
+            "id": 14
+          },
+          {
+            "ref_id": "turn664549012view2",
+            "id": 12
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "dcc21e565047a1cff2963c2ae92229c045d0e6dcea88512823b6330c0413582b"
+    },
+    {
+      "request": {
+        "find": [
+          {
+            "ref_id": "turn908928501view2",
+            "pattern": "補助率"
+          },
+          {
+            "ref_id": "turn908928501view3",
+            "pattern": "補助率"
+          },
+          {
+            "ref_id": "turn908928501view4",
+            "pattern": "小規模"
+          },
+          {
+            "ref_id": "turn908928501view0",
+            "pattern": "PDF"
+          },
+          {
+            "ref_id": "turn908928501view1",
+            "pattern": "11月"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "fe1c4106b67dfbb512ff0e75fd13c1ca3aee3ef85a70b43b0f6e94abae853e17"
+    },
+    {
+      "request": {
+        "open": [
+          {
+            "ref_id": "turn908928501view4",
+            "lineno": 14
+          },
+          {
+            "ref_id": "turn908928501view0",
+            "lineno": 400
+          },
+          {
+            "ref_id": "turn908928501view1",
+            "lineno": 410
+          },
+          {
+            "ref_id": "https://www.city.matsumoto.nagano.jp/site/benricho/3208.html"
+          }
+        ],
+        "click": [
+          {
+            "ref_id": "turn761852537view0",
+            "id": 29
+          },
+          {
+            "ref_id": "turn761852537view0",
+            "id": 28
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "812082ee70cf058a642388d21d1f8102b0064207a9948ecc58a75a1ece37c264"
+    },
+    {
+      "request": {
+        "click": [
+          {
+            "ref_id": "turn145196432view1",
+            "id": 122
+          },
+          {
+            "ref_id": "turn145196432view1",
+            "id": 120
+          },
+          {
+            "ref_id": "turn145196432view1",
+            "id": 132
+          }
+        ],
+        "open": [
+          {
+            "ref_id": "turn145196432view4",
+            "lineno": 14
+          },
+          {
+            "ref_id": "turn145196432view5",
+            "lineno": 14
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "38f84edda461277f14cab0a84c3ff020ccf0cf95bf7928932f70a1d6639b4524"
+    },
+    {
+      "request": {
+        "find": [
+          {
+            "ref_id": "turn261011140view2",
+            "pattern": "11月6日"
+          },
+          {
+            "ref_id": "turn261011140view2",
+            "pattern": "2027"
+          },
+          {
+            "ref_id": "turn261011140view2",
+            "pattern": "2/3"
+          },
+          {
+            "ref_id": "turn261011140view2",
+            "pattern": "20人"
+          },
+          {
+            "ref_id": "turn261011140view4",
+            "pattern": "親族"
+          },
+          {
+            "ref_id": "turn145196432view3",
+            "pattern": "事業承継資金"
+          }
+        ],
+        "open": [
+          {
+            "ref_id": "https://www.city.chino.lg.jp/soshiki/syoukou/sougyou-shien.html"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "f2a3d02e1c5ad5f35b5786ab44856a2963ef203325c99a6136050911fc46e806"
+    },
+    {
+      "request": {
+        "system1_search_query": [
+          {
+            "q": "site.it-shien.smrj.go.jp/pdf \"2026\" \"公募要領\" \"通常枠\""
+          },
+          {
+            "q": "site.it-shien.smrj.go.jp/pdf \"2026\" \"インボイス対応類型\" \"契約\""
+          },
+          {
+            "q": "site.shoukei-mahojokin.go.jp \"16次\" \"2026年11月6日\""
+          },
+          {
+            "q": "site.city.osaka.lg.jp \"令和8年度\" \"デジタル\" \"補助金\" 飲食"
+          }
+        ],
+        "open": [
+          {
+            "ref_id": "https://www.city.iwaki.lg.jp/www/contents/1552290539747/index.html"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "7a2fcd53860958b6725b6bef4f8b47b4188d4d4d3d9a30da48c6bacaed0cad55"
+    },
+    {
+      "request": {
+        "open": [
+          {
+            "ref_id": "turn527799270search7"
+          },
+          {
+            "ref_id": "turn261011140view2",
+            "lineno": 188
+          },
+          {
+            "ref_id": "turn261011140view4",
+            "lineno": 475
+          },
+          {
+            "ref_id": "turn363446175view0",
+            "lineno": 147
+          }
+        ],
+        "system1_search_query": [
+          {
+            "q": "site.it-shien.smrj.go.jp \"it2026_koubo_tsujyo\""
+          },
+          {
+            "q": "site.nagano-hikitsugi.jp 相談 無料"
+          },
+          {
+            "q": "site.shoryokuka.smrj.go.jp \"POS\" \"2026\" \"カタログ\""
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "a4b58846847744680b14442a6d59fec0b4a5fdc537f5720c9278cd7c6b0b2428"
+    },
+    {
+      "request": {
+        "system2_search_query": [
+          {
+            "q": "site.it-shien.smrj.go.jp/pdf/ \"2026\" \"通常枠\" \"公募要領\""
+          },
+          {
+            "q": "site.it-shien.smrj.go.jp \"2026\" \"消費税\" \"補助対象\""
+          },
+          {
+            "q": "site.shoryokuka.smrj.go.jp \"券売機\" \"対象業種\""
+          }
+        ],
+        "open": [
+          {
+            "ref_id": "turn261011140view2",
+            "lineno": 203
+          },
+          {
+            "ref_id": "turn261011140view2",
+            "lineno": 575
+          },
+          {
+            "ref_id": "turn261011140view4",
+            "lineno": 0
+          },
+          {
+            "ref_id": "https://shoukei.nice-o.or.jp/"
+          }
+        ],
+        "find": [
+          {
+            "ref_id": "turn870494011view0",
+            "pattern": "消費税"
+          },
+          {
+            "ref_id": "turn870494011view0",
+            "pattern": "補助金額の確定"
+          },
+          {
+            "ref_id": "turn870494011search1",
+            "pattern": "券売機"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "ea5e189809d39d887cec9b32a17fb012b6292a49abc28281e6317fc79a40fa42"
+    },
+    {
+      "request": {
+        "open": [
+          {
+            "ref_id": "turn419983764search39"
+          },
+          {
+            "ref_id": "turn419983764search3"
+          },
+          {
+            "ref_id": "https://it-shien.smrj.go.jp/pdf/it2026_kaitei_koubo_tsujyo.pdf"
+          }
+        ],
+        "find": [
+          {
+            "ref_id": "turn419983764search3",
+            "pattern": "第7回"
+          },
+          {
+            "ref_id": "turn261011140view4",
+            "pattern": "親"
+          },
+          {
+            "ref_id": "turn261011140view2",
+            "pattern": "譲渡価額"
+          }
+        ],
+        "click": [
+          {
+            "ref_id": "turn419983764view3",
+            "id": 3
+          }
+        ],
+        "system1_search_query": [
+          {
+            "q": "site.it-shien.smrj.go.jp \"第7回公募以降\" \"インボイス\""
+          },
+          {
+            "q": "site.pref.osaka.lg.jp POS レジ 補助金 令和8年"
+          },
+          {
+            "q": "site.shoryokuka.smrj.go.jp \"カタログ注文型\" \"随時\" \"補助率\""
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "a2c731092c7f467037e1bb5fa8835bc6e79542d9e7fbd3effc310ac3d671d6c5"
+    },
+    {
+      "request": {
+        "open": [
+          {
+            "ref_id": "turn810323843search0"
+          },
+          {
+            "ref_id": "turn261011140view4",
+            "lineno": 77
+          },
+          {
+            "ref_id": "turn810323843view3",
+            "lineno": 17
+          }
+        ],
+        "find": [
+          {
+            "ref_id": "turn810323843view2",
+            "pattern": "給与支給総額"
+          },
+          {
+            "ref_id": "turn810323843view2",
+            "pattern": "労働生産性"
+          },
+          {
+            "ref_id": "turn810323843view2",
+            "pattern": "交付決定前"
+          },
+          {
+            "ref_id": "turn810323843view2",
+            "pattern": "ハードウェア"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "577bcaa910543f768d129ccc4808987a94c407c6354e6dc0365c24d1bcb0d706"
+    },
+    {
+      "request": {
+        "click": [
+          {
+            "ref_id": "turn845716110view0",
+            "id": 9
+          },
+          {
+            "ref_id": "turn845716110view0",
+            "id": 8
+          }
+        ],
+        "open": [
+          {
+            "ref_id": "turn810323843view2",
+            "lineno": 215
+          },
+          {
+            "ref_id": "turn261011140view2",
+            "lineno": 277
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "803055093df3bc387100a07f672a86ece534cc6450007f2bbf35657f22da2795"
+    },
+    {
+      "request": {
+        "open": [
+          {
+            "ref_id": "turn810323843view2",
+            "lineno": 280
+          },
+          {
+            "ref_id": "turn766956095view2",
+            "lineno": 240
+          }
+        ],
+        "find": [
+          {
+            "ref_id": "turn766956095view2",
+            "pattern": "１人当たり給与"
+          },
+          {
+            "ref_id": "turn766956095view2",
+            "pattern": "交付決定前"
+          },
+          {
+            "ref_id": "turn766956095view2",
+            "pattern": "２－３"
+          },
+          {
+            "ref_id": "turn810323843view2",
+            "pattern": "２－３"
+          },
+          {
+            "ref_id": "turn766956095view2",
+            "pattern": "消費税"
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "1287b0e0024af6c33dd80647ac3c95839036f3928a0ce0e4c880cdfbd68f6701"
+    },
+    {
+      "request": {
+        "open": [
+          {
+            "ref_id": "turn766956095view2",
+            "lineno": 268
+          },
+          {
+            "ref_id": "turn810323843view2",
+            "lineno": 296
+          },
+          {
+            "ref_id": "turn766956095view2",
+            "lineno": 892
+          },
+          {
+            "ref_id": "turn810323843view2",
+            "lineno": 1040
+          }
+        ],
+        "response_length": "long"
+      },
+      "result_sha256": "fe9580ec714042bd3a5cecc7b4abdb3ac067287cb0b27defccf9a2093b15c529"
+    }
+  ],
+  "primary_source_index": [
+    {
+      "ref": "turn419983764view2",
+      "url": "https://shoukei-mahojokin.go.jp/assets/documents/r7h/16-common/a4_pamphlet_16-comprehensive.pdf",
+      "evidence": "16次公募: 2026-10-02～2026-11-06 17:00 JST。"
+    },
+    {
+      "ref": "turn261011140view2",
+      "url": "https://shoukei-mahojokin.go.jp/assets/documents/r7h/16-experts/requirements_experts_sb_16.pdf",
+      "evidence": "小規模売り手支援類型16次。製造業20人以下、対象経費2/3、上限450万円、交付決定後着手等。"
+    },
+    {
+      "ref": "turn845716110view2",
+      "url": "https://shoukei.nice-o.or.jp/support/",
+      "evidence": "無料相談、第三者承継、松本の地域相談支援。"
+    },
+    {
+      "ref": "turn870494011view3",
+      "url": "https://www.city.chino.lg.jp/soshiki/syoukou/sougyou-shien.html",
+      "evidence": "茅野市内本社・当該年度承継条件。"
+    },
+    {
+      "ref": "turn664549012search1",
+      "url": "https://www.city.nagano.nagano.jp/n140300/contents/p003892.html",
+      "evidence": "長野市内本社・事業所条件。"
+    },
+    {
+      "ref": "turn527799270view0",
+      "url": "https://www.city.iwaki.lg.jp/www/contents/1552290539747/index.html",
+      "evidence": "いわき市内診療所開設・承継条件。"
+    },
+    {
+      "ref": "turn363446175view6",
+      "url": "https://www.city.matsumoto.nagano.jp/site/benricho/3208.html",
+      "evidence": "市事業承継資金は譲受側の融資。"
+    },
+    {
+      "ref": "turn664549012view1",
+      "url": "https://it-shien.smrj.go.jp/schedule/",
+      "evidence": "通常枠・インボイス対応8次は2027-01-07 17:00 JST、交付決定予定2027-02-17、実施報告2027-08-31。"
+    },
+    {
+      "ref": "turn761852537view0",
+      "url": "https://it-shien.smrj.go.jp/applicant/subsidy/normal/",
+      "evidence": "通常枠の率・補助額・プロセス・費目。"
+    },
+    {
+      "ref": "turn761852537view1",
+      "url": "https://it-shien.smrj.go.jp/applicant/subsidy/digitalbase/",
+      "evidence": "インボイス対応類型の段階別率、ソフト機能とハード上限。"
+    },
+    {
+      "ref": "turn145196432view0",
+      "url": "https://it-shien.smrj.go.jp/applicant/subsidy/",
+      "evidence": "商業サービス業の小規模従業員基準5人以下。"
+    },
+    {
+      "ref": "turn766956095view3",
+      "url": "https://it-shien.smrj.go.jp/pdf/it2026_kaitei_koubo_tsujyo.pdf",
+      "evidence": "第7回以降用・2026-10-09改訂。現行通常枠要件。"
+    },
+    {
+      "ref": "turn766956095view2",
+      "url": "https://it-shien.smrj.go.jp/pdf/it2026_kaitei_koubo_invoice.pdf",
+      "evidence": "第7回以降用・現行インボイス対応要件。"
+    },
+    {
+      "ref": "turn845716110view0",
+      "url": "https://it-shien.smrj.go.jp/news/40124",
+      "evidence": "第7次以降の変更と改訂要領への公式リンク。"
+    },
+    {
+      "ref": "turn261011140view1",
+      "url": "https://it-shien.smrj.go.jp/applicant/measures/",
+      "evidence": "GビズIDプライム・SECURITY ACTION等。"
+    },
+    {
+      "ref": "turn870494011search2",
+      "url": "https://it-shien.smrj.go.jp/news/40312",
+      "evidence": "通常の新規ITツール・支援事業者登録は12/9 17:00、例外あり。"
+    },
+    {
+      "ref": "turn664549012view2",
+      "url": "https://it-shien.smrj.go.jp/news/40319/",
+      "evidence": "新スマートレジ・POSレジ類型は2027年1月開始。現行最終締切とは別扱い。"
+    },
+    {
+      "ref": "turn419983764search36",
+      "url": "https://shoryokuka.smrj.go.jp/assets/pdf/product_catalog.pdf#page=20",
+      "evidence": "カタログに飲食店用券売機等。個別機種・応募資格・現在新規受付は本調査で未確認。"
+    }
+  ],
+  "failures_and_limitations": [
+    "公開APIは10件とも終了コード0で、通信エラーはなかった。検索0件を制度不存在と解釈していない。",
+    "doctor --format pdf --jsonは終了コード0だったがready:false、converter.status:unavailable、MISSING_DEPENDENCY。導入は行わず公式Web PDF解析で補った。CLI readによるPDF抽出は実施していない。",
+    "取得した詳細3件はいずれもattachments:[]。filesでの保存はせず、公式ページ・要領へフォールバックした。",
+    "最初のAPI2コールは1秒でセッションを返したため厳密な直列要件から逸脱した。以降のAPIは完了後に次を実行。",
+    "一部Web findは語の不一致を返したためopenで該当範囲を確認した。検索スニペットには6次締切等の古い情報もあり、最新のopenされた公式スケジュールと第7回以降の改訂公募要領を優先した。",
+    "最初のWeb呼出しについては正確なrequestと全主要ref/URLを保存し、raw outputはJSONレコードへ保持していない（会話ツール結果には存在）。以後のWeb呼出しはrequest/resultを保存。",
+    "制度全件の網羅、申請資格の確定、予算残・個別ツールの登録確認、採択保証はしていない。国の事業承継・M&A次回公募日程は未確認。"
+  ],
+  "publication_note": "Web responses and full API payloads omitted; source requests, normalized observations and authored responses retained. This is a same-model subagent trial, not a Codex or Claude Code product benchmark."
+}

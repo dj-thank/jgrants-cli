@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import mimetypes
 import os
@@ -81,8 +82,10 @@ def read_document(path: Path) -> dict[str, Any]:
         data = _read_local_bytes(path)
         result: dict[str, Any] = {
             "path": str(path), "name": path.name, "size_bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
             "mime_type": mimetypes.guess_type(path.name)[0] or "application/octet-stream",
         }
+        warnings: list[str] = []
         if suffix in _TEXT_SUFFIXES:
             try:
                 content = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
@@ -96,10 +99,30 @@ def read_document(path: Path) -> dict[str, Any]:
                 raise JGrantsError("MISSING_DEPENDENCY", "PDFの読み取りにはpdf追加依存関係（pdfplumber）が必要です。", exit_code=5) from exc
             try:
                 with pdfplumber.open(io.BytesIO(data)) as document:
-                    content = "\n\n".join(page.extract_text() or "" for page in document.pages)
+                    pages = [
+                        {"page_number": number, "content": page.extract_text() or ""}
+                        for number, page in enumerate(document.pages, start=1)
+                    ]
+                    # Preserve the historic plain content while also retaining
+                    # physical PDF page positions, including empty pages.
+                    content = "\n\n".join(page["content"] for page in pages)
             except Exception as exc:
                 raise JGrantsError("DOCUMENT_READ_ERROR", "PDFを読み取れませんでした。形式や破損を確認してください。", exit_code=4) from exc
-            result.update(content=content, format="text", extraction_method="pdfplumber")
+            missing = [page["page_number"] for page in pages if not page["content"].strip()]
+            completeness = (
+                "no_text" if not pages or len(missing) == len(pages)
+                else "partial" if missing else "text_present_on_all_pages"
+            )
+            result.update(
+                content=content, format="text", extraction_method="pdfplumber",
+                pages=pages, page_count=len(pages), pages_without_text=missing,
+                extraction_completeness=completeness,
+            )
+            warnings.append("抽出状態は各ページの文字の有無です。画像・表・読み順や内容の完全性は保証しません。")
+            if not pages:
+                warnings.append("PDFのページを確認できませんでした。原文を確認してください。")
+            elif missing:
+                warnings.append("テキストがないページがあります。白紙か画像かは未確認です。pages_without_textのページを原文で確認してください。")
         elif suffix in _OFFICE_SUFFIXES:
             try:
                 from markitdown import MarkItDown
@@ -114,9 +137,15 @@ def read_document(path: Path) -> dict[str, Any]:
                     content = MarkItDown().convert(str(snapshot)).text_content
             except Exception as exc:
                 raise JGrantsError("DOCUMENT_READ_ERROR", "文書を変換できませんでした。形式と追加依存関係を確認してください。", exit_code=4) from exc
-            result.update(content=content, format="markdown", extraction_method="markitdown")
+            result.update(
+                content=content, format="markdown", extraction_method="markitdown",
+                extraction_completeness="unknown",
+            )
+            warnings.append("ページごとの抽出範囲は未確認です。画像・表・読み順や内容の完全性は保証しません。")
         if not result["content"].strip():
-            result["warnings"] = ["テキストを抽出できませんでした。画像の文書では別途OCRが必要です。"]
+            warnings.append("テキストを抽出できませんでした。画像の文書では別途OCRが必要です。")
+        if warnings:
+            result["warnings"] = warnings
         return result
     except OSError as exc:
         raise JGrantsError("FILE_READ_ERROR", "ファイルを読み取れません。保存先と権限を確認してください。", exit_code=4) from exc

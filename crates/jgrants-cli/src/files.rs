@@ -912,7 +912,73 @@ fn python_read_guarded(
     })?);
     result["name"] = json!(path.file_name().and_then(OsStr::to_str).unwrap_or(""));
     result["size_bytes"] = json!(bytes.len());
+    // Hash exactly the input supplied to the converter. Reopening the original
+    // path here could identify different bytes if it changed during extraction.
+    // The Rust parent owns this identity even if the converter returns a hash.
+    result["sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
+    if suffix.eq_ignore_ascii_case("pdf") {
+        annotate_pdf_coverage(&mut result);
+    }
     Ok(result)
+}
+
+/// A protocol 1.0 helper may predate page-aware extraction. Never infer full
+/// coverage from a nonempty content string or a helper's unchecked label.
+fn annotate_pdf_coverage(result: &mut Value) {
+    let checked_pages = result
+        .get("pages")
+        .and_then(Value::as_array)
+        .and_then(|pages| {
+            if result.get("page_count").and_then(Value::as_u64) != Some(pages.len() as u64) {
+                return None;
+            }
+            let mut contents = Vec::with_capacity(pages.len());
+            let mut missing = Vec::new();
+            for (index, page) in pages.iter().enumerate() {
+                if page.get("page_number").and_then(Value::as_u64) != Some((index + 1) as u64) {
+                    return None;
+                }
+                let content = page.get("content").and_then(Value::as_str)?;
+                if content.trim().is_empty() {
+                    missing.push(index + 1);
+                }
+                contents.push(content);
+            }
+            if result.get("content").and_then(Value::as_str) != Some(contents.join("\n\n").as_str())
+            {
+                return None;
+            }
+            Some((pages.len(), missing))
+        });
+    let warning = match checked_pages {
+        Some((count, missing)) => {
+            let state = if count == 0 || missing.len() == count {
+                "no_text"
+            } else if missing.is_empty() {
+                "text_present_on_all_pages"
+            } else {
+                "partial"
+            };
+            result["extraction_completeness"] = json!(state);
+            result["pages_without_text"] = json!(missing);
+            "抽出状態は各ページの文字の有無です。画像・表・読み順や内容の完全性は保証しません。"
+        }
+        None => {
+            result["extraction_completeness"] = json!("unknown");
+            // Incomplete page metadata is not safe to use for page citations.
+            result["pages"] = Value::Null;
+            result["page_count"] = Value::Null;
+            result["pages_without_text"] = Value::Null;
+            "ページごとの抽出範囲は未確認です。対応する文書変換環境を確認し、原文でページと条件を照合してください。"
+        }
+    };
+    if !result.get("warnings").is_some_and(Value::is_array) {
+        result["warnings"] = json!([]);
+    }
+    let warnings = result["warnings"].as_array_mut().unwrap();
+    if !warnings.iter().any(|item| item.as_str() == Some(warning)) {
+        warnings.push(json!(warning));
+    }
 }
 
 fn run_converter(
@@ -1286,6 +1352,7 @@ pub fn read_document(path: &Path) -> Result<Value> {
         let mut result = json!({
             "path": path.to_str().unwrap(), "name": path.file_name().unwrap_or_default().to_str().unwrap(),
             "size_bytes": bytes.len(), "mime_type": mime_guess::from_path(&path).first_or_octet_stream().to_string(),
+            "sha256": format!("{:x}", Sha256::digest(&bytes)),
             "content": content, "format": "text", "extraction_method": "utf-8",
         });
         if content.trim().is_empty() {
@@ -1723,10 +1790,16 @@ mod tests {
         let result = read_document(&path).unwrap();
         assert_eq!(result["content"], "補助金の案内");
         assert_eq!(result["extraction_method"], "utf-8");
-        fs::write(&path, b"first\r\nsecond\rthird").unwrap();
         assert_eq!(
-            read_document(&path).unwrap()["content"],
-            "first\nsecond\nthird"
+            result["sha256"],
+            format!("{:x}", Sha256::digest("\u{feff}補助金の案内".as_bytes()))
+        );
+        fs::write(&path, b"first\r\nsecond\rthird").unwrap();
+        let result = read_document(&path).unwrap();
+        assert_eq!(result["content"], "first\nsecond\nthird");
+        assert_eq!(
+            result["sha256"],
+            format!("{:x}", Sha256::digest(b"first\r\nsecond\rthird"))
         );
         fs::write(&path, [0xff, 0xff]).unwrap();
         assert_eq!(
@@ -1770,6 +1843,60 @@ mod tests {
                 .code,
             "DOCUMENT_READ_ERROR"
         );
+    }
+
+    #[test]
+    fn pdf_coverage_requires_consistent_page_evidence_even_with_a_complete_label() {
+        for mut result in [
+            json!({"content":"cover", "extraction_completeness":"complete"}),
+            json!({"content":"cover", "page_count":2,
+                "pages":[{"page_number":1,"content":"cover"}]}),
+            json!({"content":"different", "page_count":1,
+                "pages":[{"page_number":1,"content":"cover"}]}),
+            json!({"content":"cover", "page_count":1,
+                "pages":[{"page_number":7,"content":"cover"}]}),
+        ] {
+            let original_content = result["content"].clone();
+            annotate_pdf_coverage(&mut result);
+            assert_eq!(result["extraction_completeness"], "unknown");
+            assert_eq!(result["content"], original_content);
+            assert!(result["pages"].is_null());
+            assert!(result["page_count"].is_null());
+            assert!(!result["warnings"].as_array().unwrap().is_empty());
+        }
+        let mut result = json!({"content":"cover\n\n", "page_count":2,
+            "pages":[{"page_number":1,"content":"cover"},{"page_number":2,"content":""}],
+            "pages_without_text":[], "extraction_completeness":"complete"});
+        annotate_pdf_coverage(&mut result);
+        assert_eq!(result["extraction_completeness"], "partial");
+        assert_eq!(result["pages_without_text"], json!([2]));
+        assert_eq!(result["pages"][1]["page_number"], 2);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn converter_output_limit_counts_page_content_and_full_content_together() {
+        let _lock = lock_converter_tests();
+        let temp = physical_tempdir();
+        let source = r#"import json
+text = "x" * 600
+print(json.dumps({"content": text, "extraction_method": "fixture",
+    "pages": [{"page_number": 1, "content": text}], "page_count": 1}))
+"#;
+        let Some(interpreter) = fixture_converter(temp.path(), source) else {
+            return;
+        };
+        let mut guard = ConverterGuard::new().unwrap();
+        let error = run_converter(
+            python_converter_command(&temp.path().join("fixture.pdf"), interpreter.as_os_str()),
+            Duration::from_secs(5),
+            1024,
+            &mut guard,
+        )
+        .unwrap_err();
+        assert_eq!(error.code, "DOCUMENT_OUTPUT_TOO_LARGE");
+        drop(guard);
+        assert!(!CONVERTER_ACTIVE.load(Ordering::SeqCst));
     }
 
     #[test]
@@ -2101,6 +2228,7 @@ original.write_text("replacement", encoding="utf-8")
 snapshot = Path(sys.argv[-1])
 print(json.dumps({"content": snapshot.read_text(), "extraction_method": "fixture",
     "path": str(snapshot), "name": snapshot.name, "size_bytes": 999,
+    "sha256": "untrusted converter identity",
     "snapshot_path": str(snapshot)}))
 "#;
         let Some(interpreter) = fixture_converter(temp.path(), &source) else {
@@ -2112,6 +2240,10 @@ print(json.dumps({"content": snapshot.read_text(), "extraction_method": "fixture
         assert_eq!(result["path"], document.to_str().unwrap());
         assert_eq!(result["name"], "original.pdf");
         assert_eq!(result["size_bytes"], 17);
+        assert_eq!(
+            result["sha256"],
+            format!("{:x}", Sha256::digest(b"selected document"))
+        );
         assert_eq!(fs::read_to_string(&document).unwrap(), "replacement");
         let snapshot = Path::new(result["snapshot_path"].as_str().unwrap());
         assert!(!snapshot.parent().unwrap().exists());

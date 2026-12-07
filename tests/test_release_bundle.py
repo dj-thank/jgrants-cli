@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 import tomllib
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -85,3 +86,30 @@ def test_release_metadata_is_not_overwritten(archives):
     assert result.returncode != 0
     assert "Refusing to replace" in result.stderr
     assert before == {name: (archives / name).read_bytes() for name in before}
+
+
+def test_self_consistent_but_wrong_skill_is_rejected(archives):
+    """An old/different Skill cannot pass merely by updating its own hashes."""
+    path = next(archives.glob("*.zip"))
+    with zipfile.ZipFile(path) as archive:
+        members = {name: archive.read(name) for name in archive.namelist()}
+    root = f"jgrants-v{VERSION}-x86_64-pc-windows-msvc"
+    name = "skills/jgrants/SKILL.md"
+    members[f"{root}/{name}"] += b"\nStale instructions from a different source.\n"
+    build = json.loads(members[f"{root}/BUILD.json"])
+    build["skill_files"][name] = hashlib.sha256(members[f"{root}/{name}"]).hexdigest()
+    members[f"{root}/BUILD.json"] = json.dumps(build).encode()
+    checksum_name = f"{root}/SHA256SUMS"
+    members[checksum_name] = "".join(
+        f"{hashlib.sha256(payload).hexdigest()}  {key.removeprefix(root + '/')}\n"
+        for key, payload in sorted(members.items()) if key != checksum_name
+    ).encode()
+    with zipfile.ZipFile(path, "w") as archive:
+        for key, payload in members.items():
+            archive.writestr(key, payload)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    path.with_name(path.name + ".sha256").write_text(f"{digest}  {path.name}\n")
+    result = assemble(archives)
+    assert result.returncode != 0
+    assert "Bundled Skill does not match release source" in result.stderr
+    assert not (archives / "release.json").exists()
