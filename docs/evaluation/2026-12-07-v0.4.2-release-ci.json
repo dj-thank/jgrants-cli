@@ -1,0 +1,265 @@
+{
+  "checked_at": "2026-12-07T02:18:28.539Z",
+  "release": "https://github.com/dj-thank/jgrants-cli/releases/tag/v0.4.2",
+  "release_published_at": "2026-12-07T02:17:17Z",
+  "source_commit": "90f0d7c16c54ed110fb898c8047adb19667959da",
+  "release_tag_commit": "90f0d7c16c54ed110fb898c8047adb19667959da",
+  "workflow": {
+    "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719",
+    "id": 47733951719,
+    "source_commit": "90f0d7c16c54ed110fb898c8047adb19667959da",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-07T02:11:55Z",
+    "completed_observed_at": "2026-12-07T02:17:42Z"
+  },
+  "jobs": [
+    {
+      "id": 146349504734,
+      "name": "validate",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349504734"
+    },
+    {
+      "id": 146349554886,
+      "name": "python / support (3.13)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554886"
+    },
+    {
+      "id": 146349554901,
+      "name": "python / documents",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554901"
+    },
+    {
+      "id": 146349554907,
+      "name": "python / support (3.11)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554907"
+    },
+    {
+      "id": 146349554912,
+      "name": "python / mcp (fastmcp==2.12.4)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554912"
+    },
+    {
+      "id": 146349554916,
+      "name": "rust / rust (macos-latest, aarch64-apple-darwin, jgrants)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554916"
+    },
+    {
+      "id": 146349554932,
+      "name": "python / support (3.12)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554932"
+    },
+    {
+      "id": 146349554936,
+      "name": "rust / rust (windows-latest, x86_64-pc-windows-msvc, jgrants.exe)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554936"
+    },
+    {
+      "id": 146349554957,
+      "name": "rust / rust (ubuntu-22.04, x86_64-unknown-linux-gnu, jgrants)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554957"
+    },
+    {
+      "id": 146349554971,
+      "name": "python / mcp (fastmcp>=3,<4)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146349554971"
+    },
+    {
+      "id": 146351406920,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146351406920"
+    },
+    {
+      "id": 146351491031,
+      "name": "binstall-install",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146351491031"
+    },
+    {
+      "id": 146351491042,
+      "name": "homebrew-install",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719/job/146351491042"
+    }
+  ],
+  "test_log_summaries": {
+    "python": [
+      {
+        "job_id": 146349554886,
+        "name": "python / support (3.13)",
+        "validation_lines": [
+          "2026-12-07T02:12:23.1668963Z 181 passed, 22 skipped in 5.39s",
+          "2026-12-07T02:12:27.6028054Z All checks passed!"
+        ]
+      },
+      {
+        "job_id": 146349554901,
+        "name": "python / documents",
+        "validation_lines": [
+          "2026-12-07T02:12:33.6757752Z 32 passed in 1.07s"
+        ]
+      },
+      {
+        "job_id": 146349554907,
+        "name": "python / support (3.11)",
+        "validation_lines": [
+          "2026-12-07T02:12:22.1744090Z 181 passed, 22 skipped in 4.91s",
+          "2026-12-07T02:12:25.9536495Z All checks passed!"
+        ]
+      },
+      {
+        "job_id": 146349554912,
+        "name": "python / mcp (fastmcp==2.12.4)",
+        "validation_lines": [
+          "2026-12-07T02:12:30.6236622Z 197 passed, 21 skipped, 2 warnings in 7.55s"
+        ]
+      },
+      {
+        "job_id": 146349554932,
+        "name": "python / support (3.12)",
+        "validation_lines": [
+          "2026-12-07T02:12:32.3454048Z 181 passed, 22 skipped in 4.89s",
+          "2026-12-07T02:12:35.7588530Z All checks passed!"
+        ]
+      },
+      {
+        "job_id": 146349554971,
+        "name": "python / mcp (fastmcp>=3,<4)",
+        "validation_lines": [
+          "2026-12-07T02:12:35.4152120Z 197 passed, 21 skipped in 8.18s"
+        ]
+      }
+    ],
+    "rust": [
+      {
+        "id": 146349554916,
+        "name": "rust / rust (macos-latest, aarch64-apple-darwin, jgrants)",
+        "tests": [
+          "2026-12-07T02:13:20.0301710Z test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.26s",
+          "2026-12-07T02:16:38.8617220Z 138 passed, 8 skipped in 81.96s (0:01:21)"
+        ]
+      },
+      {
+        "id": 146349554936,
+        "name": "rust / rust (windows-latest, x86_64-pc-windows-msvc, jgrants.exe)",
+        "tests": [
+          "2026-12-07T02:13:41.3009313Z test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s\r",
+          "2026-12-07T02:16:01.1296237Z 133 passed, 13 skipped in 18.20s\r"
+        ]
+      },
+      {
+        "id": 146349554957,
+        "name": "rust / rust (ubuntu-22.04, x86_64-unknown-linux-gnu, jgrants)",
+        "tests": [
+          "2026-12-07T02:12:48.5006793Z test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s",
+          "2026-12-07T02:14:08.2955972Z 146 passed in 11.87s"
+        ]
+      }
+    ],
+    "installation": [
+      {
+        "name": "binstall-install",
+        "id": 146351491031,
+        "validation_lines": [
+          "2026-12-07T02:17:25.0179329Z \u001b[36;1mprintf 'JGrants 日本語 read test\\n' > \"$RUNNER_TEMP/jgrants-read.txt\"\u001b[0m",
+          "2026-12-07T02:17:27.0979202Z JGrants 日本語 read test"
+        ]
+      },
+      {
+        "name": "homebrew-install",
+        "id": 146351491042,
+        "validation_lines": [
+          "2026-12-07T02:17:26.9035790Z \u001b[34m==>\u001b[0m \u001b[1mInstalling jgrants from local/jgrants-release\u001b[0m",
+          "2026-12-07T02:17:38.0082440Z \u001b[32m==>\u001b[0m \u001b[1mTesting local/jgrants-release/jgrants\u001b[0m",
+          "2026-12-07T02:17:38.8722790Z jgrants 0.4.2 (Rust)"
+        ]
+      }
+    ]
+  },
+  "assets": [
+    {
+      "name": "jgrants-v0.4.2-aarch64-apple-darwin.tar.gz",
+      "size": 1915413,
+      "sha256": "bc8511d063ceabbeb1b8de2f792666889a2f24f16d574a0edfff9d4d389c4b31",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-aarch64-apple-darwin.tar.gz"
+    },
+    {
+      "name": "jgrants-v0.4.2-aarch64-apple-darwin.tar.gz.sha256",
+      "size": 109,
+      "sha256": "48b3315b6b4cd4243aadfc7aa170d21a60bc5647945c3d4f44c073bd7abfd496",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-aarch64-apple-darwin.tar.gz.sha256"
+    },
+    {
+      "name": "jgrants-v0.4.2-x86_64-pc-windows-msvc.zip",
+      "size": 2073651,
+      "sha256": "59ee3f9597a0db355ffdf1f6c4bf163636098a748fe8b701bc12b7f57a48e445",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-x86_64-pc-windows-msvc.zip"
+    },
+    {
+      "name": "jgrants-v0.4.2-x86_64-pc-windows-msvc.zip.sha256",
+      "size": 108,
+      "sha256": "d7092365f8a01fd74608db524736ff94e544c535ca027add5b1d6ddba5f3098a",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-x86_64-pc-windows-msvc.zip.sha256"
+    },
+    {
+      "name": "jgrants-v0.4.2-x86_64-unknown-linux-gnu.tar.gz",
+      "size": 2076971,
+      "sha256": "b31313f8e348b0a368f291c6f317a912eeede73af804f37503920c925adffe7e",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-x86_64-unknown-linux-gnu.tar.gz"
+    },
+    {
+      "name": "jgrants-v0.4.2-x86_64-unknown-linux-gnu.tar.gz.sha256",
+      "size": 113,
+      "sha256": "ad20ce47939b790f61e3f250016d592e7590c8f1bc4a9d45ce56cbad959b0011",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-x86_64-unknown-linux-gnu.tar.gz.sha256"
+    },
+    {
+      "name": "jgrants.rb",
+      "size": 1614,
+      "sha256": "a7a7006eff5fe1b07fe9df7578e29d611e380d4294e131a95d9aa5027011b4d5",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants.rb"
+    },
+    {
+      "name": "release.json",
+      "size": 3822,
+      "sha256": "bb7cc8b330fa070787da554f5b33342721d346dd61dd35fc68665551021ce898",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/release.json"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 486,
+      "sha256": "940446ff0832f9b0a38e3a0a780a5b36a493d460d48e867dfda26cd341287fa2",
+      "url": "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/SHA256SUMS"
+    }
+  ],
+  "scope_notes": [
+    "Counts are per CI environment and must not be summed as distinct tests.",
+    "Platform-specific native contracts skip unavailable features on macOS and Windows.",
+    "Homebrew installs the generated published formula in a temporary tap on macOS; main receives the identical verified formula after publication.",
+    "cargo-binstall installs the published Linux archive without compiling."
+  ]
+}

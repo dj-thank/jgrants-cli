@@ -2,19 +2,19 @@
 class Jgrants < Formula
   desc "JGrants public API CLI for agents"
   homepage "https://github.com/dj-thank/jgrants-cli"
-  version "0.4.1"
+  version "0.4.2"
   license "MIT"
 
   on_macos do
     depends_on arch: :arm64
-    url "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.1/jgrants-v0.4.1-aarch64-apple-darwin.tar.gz"
-    sha256 "87810a98e4571796c1547e1468c0a2dc9a7c0d97c4438a1f850dee55b0a92926"
+    url "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-aarch64-apple-darwin.tar.gz"
+    sha256 "bc8511d063ceabbeb1b8de2f792666889a2f24f16d574a0edfff9d4d389c4b31"
   end
 
   on_linux do
     depends_on arch: :x86_64
-    url "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.1/jgrants-v0.4.1-x86_64-unknown-linux-gnu.tar.gz"
-    sha256 "3e6fee20015309e04ff1b06ea4a051b9593b269bd7eccd57a8fac727c2d66c8c"
+    url "https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-x86_64-unknown-linux-gnu.tar.gz"
+    sha256 "b31313f8e348b0a368f291c6f317a912eeede73af804f37503920c925adffe7e"
   end
 
   def install

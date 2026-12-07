@@ -1,0 +1,58 @@
+{
+  "version": "0.4.2",
+  "source_commit": "90f0d7c16c54ed110fb898c8047adb19667959da",
+  "repository": "https://github.com/dj-thank/jgrants-cli",
+  "artifacts": [
+    {
+      "file": "jgrants-v0.4.2-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "b31313f8e348b0a368f291c6f317a912eeede73af804f37503920c925adffe7e",
+      "version": "0.4.2",
+      "target": "x86_64-unknown-linux-gnu",
+      "source_commit": "90f0d7c16c54ed110fb898c8047adb19667959da",
+      "binary_sha256": "1254f31f46986de0c444c7de564875e428c272e0be947543dd2ab5ac9da6cd98",
+      "skill_files": {
+        "scripts/install_skill.py": "2ad6bfa0fb56504b7cf473fa96438fa089ac7c4cd1c0343d145a901767ebd00f",
+        "skills/jgrants/SKILL.md": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+        "skills/jgrants/agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+        "skills/jgrants/references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+        "skills/jgrants/references/evidence-record.md": "011ba494a3f8896d75e0557fb38252f1e721102831f6048899eb1897b239f3ff",
+        "skills/jgrants/references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+        "skills/jgrants/references/setup.md": "bc6f4c13efadbb8064fe0c93152ee864db8c4e4713f22033fcc02b1809cbe131"
+      }
+    },
+    {
+      "file": "jgrants-v0.4.2-aarch64-apple-darwin.tar.gz",
+      "sha256": "bc8511d063ceabbeb1b8de2f792666889a2f24f16d574a0edfff9d4d389c4b31",
+      "version": "0.4.2",
+      "target": "aarch64-apple-darwin",
+      "source_commit": "90f0d7c16c54ed110fb898c8047adb19667959da",
+      "binary_sha256": "f2339ca836c04b55393d3f9ff503b41fc265bc0a54ed40eb8dbf628a41de7bd5",
+      "skill_files": {
+        "scripts/install_skill.py": "2ad6bfa0fb56504b7cf473fa96438fa089ac7c4cd1c0343d145a901767ebd00f",
+        "skills/jgrants/SKILL.md": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+        "skills/jgrants/agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+        "skills/jgrants/references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+        "skills/jgrants/references/evidence-record.md": "011ba494a3f8896d75e0557fb38252f1e721102831f6048899eb1897b239f3ff",
+        "skills/jgrants/references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+        "skills/jgrants/references/setup.md": "bc6f4c13efadbb8064fe0c93152ee864db8c4e4713f22033fcc02b1809cbe131"
+      }
+    },
+    {
+      "file": "jgrants-v0.4.2-x86_64-pc-windows-msvc.zip",
+      "sha256": "59ee3f9597a0db355ffdf1f6c4bf163636098a748fe8b701bc12b7f57a48e445",
+      "version": "0.4.2",
+      "target": "x86_64-pc-windows-msvc",
+      "source_commit": "90f0d7c16c54ed110fb898c8047adb19667959da",
+      "binary_sha256": "83ea0f817677979c586ce7d6934982fb00858740c418338c8ceb419c0872c344",
+      "skill_files": {
+        "scripts/install_skill.py": "2ad6bfa0fb56504b7cf473fa96438fa089ac7c4cd1c0343d145a901767ebd00f",
+        "skills/jgrants/SKILL.md": "863ff36fdaa12943dd242278dadabf1813acdb09f4980d1baceda5f7686c068d",
+        "skills/jgrants/agents/openai.yaml": "f0d9559e381e8c8cad4a9c3e5062b5df6cc98b18feef3d18d448acb59da796cd",
+        "skills/jgrants/references/api-filters.md": "ef9c6b80a634204f5dbe0fe1709f202d4a283ae2ebc2db91242210c2b8a6bfa4",
+        "skills/jgrants/references/evidence-record.md": "011ba494a3f8896d75e0557fb38252f1e721102831f6048899eb1897b239f3ff",
+        "skills/jgrants/references/research-workflow.md": "04189241f7da9d8809aaf120b0468eb7d0c8a784bc0430bd7002eb87fefb2feb",
+        "skills/jgrants/references/setup.md": "bc6f4c13efadbb8064fe0c93152ee864db8c4e4713f22033fcc02b1809cbe131"
+      }
+    }
+  ]
+}
