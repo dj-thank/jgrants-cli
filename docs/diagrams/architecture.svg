@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 505" width="780" height="505" role="img" aria-labelledby="title desc">
+  <title id="title">サーバー不要の実行構成</title>
+  <desc id="desc">エージェントがSkillの調査手順に従いRust CLIを直接実行する。CLIはHTTPSでJグランツ公開APIを呼び、資料を保存する。PDF・Officeの読取時だけ任意のPython変換を使う。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker><marker id="back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#64748b"/></marker></defs>
+  <rect x="1" y="1" width="778" height="503" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <g font-family="'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',Meiryo,sans-serif" fill="#172b41">
+    <text x="25" y="37" font-size="26" font-weight="700">サーバー不要の実行構成</text>
+    <text x="25" y="62" font-size="16" fill="#475569">Agent Skills × Rust CLI × 公式公開API</text>
+    <rect x="25" y="82" width="519" height="397" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="6 5"/>
+    <text x="46" y="110" font-size="17" font-weight="700" fill="#475569">エージェントの実行環境</text>
+    <g stroke="#64748b" stroke-width="2" fill="none" marker-start="url(#back)" marker-end="url(#arrow)">
+      <path d="M159 202 V246"/>
+      <path d="M514 289 H570"/>
+      <path d="M159 332 V382"/>
+      <path d="M399 332 V382"/>
+    </g>
+    <path d="M304 166 H274" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <rect x="46" y="128" width="228" height="74" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="160" y="157" text-anchor="middle" font-size="21" font-weight="700">AIエージェント</text>
+    <text x="160" y="182" text-anchor="middle" font-size="15" fill="#334155">Codex / Claude Code など</text>
+    <rect x="304" y="128" width="210" height="74" rx="12" fill="#ecfdf5" stroke="#86bca6"/>
+    <text x="409" y="157" text-anchor="middle" font-size="21" font-weight="700">Agent Skill</text>
+    <text x="409" y="182" text-anchor="middle" font-size="15" fill="#334155">検索・根拠確認の手順</text>
+    <text x="171" y="230" font-size="14" fill="#475569">コマンド / JSON</text>
+    <rect x="46" y="246" width="468" height="86" rx="12" fill="#173653"/>
+    <text x="280" y="280" text-anchor="middle" font-size="25" font-weight="700" fill="#ffffff">Rust CLI · jgrants</text>
+    <text x="280" y="309" text-anchor="middle" font-size="16" fill="#e2e8f0">search / detail / files / read / doctor</text>
+    <text x="542" y="276" font-size="12" text-anchor="middle" fill="#475569">HTTPS</text>
+    <rect x="570" y="246" width="185" height="86" rx="12" fill="#e0f2fe" stroke="#7dd3fc"/>
+    <text x="662.5" y="280" font-size="19" font-weight="700" text-anchor="middle">Jグランツ</text>
+    <text x="662.5" y="306" font-size="17" text-anchor="middle">公開API</text>
+    <text x="662.5" y="351" font-size="14" text-anchor="middle" fill="#475569">外部サービス</text>
+    <text x="171" y="362" font-size="14" fill="#475569">保存・読取</text>
+    <text x="411" y="362" font-size="14" fill="#475569">必要時だけ</text>
+    <rect x="46" y="382" width="228" height="76" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="160" y="412" text-anchor="middle" font-size="20" font-weight="700">ローカルの資料</text>
+    <text x="160" y="437" text-anchor="middle" font-size="15" fill="#475569">公募要領・SHA-256</text>
+    <rect x="286" y="382" width="228" height="76" rx="12" fill="#fff7ed" stroke="#d6a96d" stroke-dasharray="5 3"/>
+    <text x="400" y="412" text-anchor="middle" font-size="20" font-weight="700">Python（任意）</text>
+    <text x="400" y="437" text-anchor="middle" font-size="15" fill="#475569">PDF・Office文書変換</text>
+  </g>
+</svg>
