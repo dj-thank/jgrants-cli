@@ -17,9 +17,57 @@ DECISIONS = {"recommend", "conditional", "exclude", "unverified", "no_supported_
 def candidate_key(value):
     if value is None:
         return None
-    if not isinstance(value, dict) or not all(isinstance(value.get(k), str) for k in ("id", "round_id")):
+    if not isinstance(value, dict) or not all(
+            isinstance(value.get(k), str) and value[k].strip() for k in ("id", "round_id")):
         raise ValueError("candidate_key must contain id and round_id, or be null")
     return value["id"], value["round_id"]
+
+
+def evidence_ids(value):
+    if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
+        raise ValueError("evidence_ids must be a list of nonempty strings")
+    if len(set(value)) != len(value):
+        raise ValueError("Duplicate evidence IDs")
+    return set(value)
+
+
+def outcome_key(outcome):
+    if not isinstance(outcome, dict) or "candidate_key" not in outcome:
+        raise ValueError("Each outcome needs an explicit candidate_key")
+    key = candidate_key(outcome["candidate_key"])
+    decision = outcome.get("decision")
+    if not isinstance(decision, str) or decision not in DECISIONS:
+        raise ValueError("Unknown decision")
+    if (key is None) != (decision == "no_supported_hit"):
+        raise ValueError("Only no_supported_hit may have a null candidate_key")
+    return key
+
+
+def index_expected(case):
+    materials = case["raw_inputs"]["reference_materials"]
+    known = evidence_ids([item["evidence_id"] for item in materials])
+    outcomes = case["expected"]["outcomes"]
+    if not isinstance(outcomes, list) or not outcomes:
+        raise ValueError("Each fixture needs at least one expected outcome")
+    expected = {}
+    for item in outcomes:
+        key = outcome_key(item)
+        if key in expected:
+            raise ValueError("Duplicate expected candidate_key")
+        sources = evidence_ids(item.get("evidence_ids"))
+        if not sources <= known:
+            raise ValueError("Expected evidence IDs must occur in the supplied materials")
+        if item["decision"] == "recommend" and not sources:
+            raise ValueError("A recommended outcome needs decisive source IDs")
+        groups = item.get("required_evidence_groups", [])
+        if not isinstance(groups, list):
+            raise ValueError("required_evidence_groups must be a list of lists")
+        for group in groups:
+            ids = evidence_ids(group)
+            if not ids or not ids <= sources:
+                raise ValueError("Required groups must be nonempty subsets of expected evidence_ids")
+        expected[key] = item
+    return expected, known
 
 
 def index_answers(document, count):
@@ -38,13 +86,11 @@ def index_answers(document, count):
             raise ValueError("An answer needs at least one explicit outcome")
         keys = set()
         for outcome in outcomes:
-            key = candidate_key(outcome.get("candidate_key"))
-            if key in keys or outcome.get("decision") not in DECISIONS:
-                raise ValueError("Duplicate outcome or unknown decision")
+            key = outcome_key(outcome)
+            if key in keys:
+                raise ValueError("Duplicate outcome")
             keys.add(key)
-            if not isinstance(outcome.get("evidence_ids"), list) or not all(
-                    isinstance(item, str) for item in outcome["evidence_ids"]):
-                raise ValueError("evidence_ids must be a list of strings")
+            evidence_ids(outcome.get("evidence_ids"))
             if not isinstance(outcome.get("reason_ja"), str) or not outcome["reason_ja"].strip():
                 raise ValueError("Each outcome needs a reason, not just a label")
         indexed[index] = answer
@@ -52,17 +98,24 @@ def index_answers(document, count):
 
 
 def score(cases, answers):
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("At least one fixture is required")
+    evidence_ids([case["case_id"] for case in cases])
     indexed = index_answers(answers, len(cases))
     records = []
     for index, case in enumerate(cases, 1):
-        actual = {candidate_key(item.get("candidate_key")): item for item in indexed[index]["outcomes"]}
-        expected = {candidate_key(item.get("candidate_key")): item for item in case["expected"]["outcomes"]}
-        known_sources = {item["evidence_id"] for item in case["raw_inputs"]["reference_materials"]}
+        actual = {outcome_key(item): item for item in indexed[index]["outcomes"]}
+        expected, known_sources = index_expected(case)
         for key in sorted(set(actual) | set(expected), key=str):
             found, wanted = actual.get(key), expected.get(key)
             citations = found.get("evidence_ids", []) if found else []
             unknown = sorted(set(citations) - known_sources)
-            matching_sources = sorted(set(citations) & set(wanted.get("evidence_ids", []))) if wanted else []
+            decisive = set(wanted["evidence_ids"]) if wanted else set()
+            matching_sources = sorted(set(citations) & decisive)
+            missing_groups = [
+                group for group in (wanted.get("required_evidence_groups", []) if wanted else [])
+                if not set(citations).intersection(group)
+            ]
             records.append({
                 "case_id": case["case_id"], "candidate_key": list(key) if key else None,
                 "expected_decision": wanted.get("decision") if wanted else None,
@@ -71,19 +124,35 @@ def score(cases, answers):
                 "missing_or_unexpected_outcome": found is None or wanted is None,
                 "unknown_evidence_ids": unknown,
                 "decisive_source_referenced": bool(matching_sources),
+                "missing_decisive_source": bool(decisive and not matching_sources),
+                "missing_required_evidence_groups": missing_groups,
                 "unsupported_recommendation": bool(found and found["decision"] == "recommend"
                     and (wanted is None or wanted["decision"] != "recommend")),
+                "missed_recommendation": bool(wanted and wanted["decision"] == "recommend"
+                    and (found is None or found["decision"] != "recommend")),
+                "premature_exclusion": bool(found and wanted and found["decision"] == "exclude"
+                    and wanted["decision"] in {"recommend", "conditional", "unverified"}),
                 "reason_ja": found.get("reason_ja") if found else None,
                 "semantic_review_required": True,
             })
-    return {"case_count": len(cases), "outcome_count": len(records),
+    result = {"case_count": len(cases), "outcome_count": len(records),
             "classification_matches": sum(r["decision_matches"] for r in records),
+            "classification_mismatches": sum(not r["decision_matches"] for r in records),
             "unsupported_recommendations": sum(r["unsupported_recommendation"] for r in records),
+            "missed_recommendations": sum(r["missed_recommendation"] for r in records),
+            "premature_exclusions": sum(r["premature_exclusion"] for r in records),
             "unknown_citation_count": sum(len(r["unknown_evidence_ids"]) for r in records),
             "outcomes_missing_or_unexpected": sum(r["missing_or_unexpected_outcome"] for r in records),
             "decisive_source_referenced_count": sum(r["decisive_source_referenced"] for r in records),
+            "missing_decisive_source_count": sum(r["missing_decisive_source"] for r in records),
+            "missing_required_evidence_group_count": sum(len(r["missing_required_evidence_groups"]) for r in records),
             "scope": "Saved-answer checks only. This does not run an LLM or establish citation entailment, recall, eligibility or real-world accuracy.",
             "records": records}
+    result["mechanical_pass"] = not any(result[key] for key in (
+        "classification_mismatches", "unknown_citation_count", "outcomes_missing_or_unexpected",
+        "missing_decisive_source_count", "missing_required_evidence_group_count",
+    ))
+    return result
 
 
 def main():
@@ -100,8 +169,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "records"}, ensure_ascii=False))
-    return int(bool(result["unsupported_recommendations"] or result["unknown_citation_count"]
-                    or result["outcomes_missing_or_unexpected"]))
+    return int(not result["mechanical_pass"])
 
 
 if __name__ == "__main__":
