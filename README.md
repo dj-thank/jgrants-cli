@@ -1,52 +1,45 @@
-# Jグランツ — CLI for Agents + Agent Skills
+# Jグランツ CLI
 
-**Rust製のCLIでJグランツ公開APIを直接使い、Agent Skillsで調査手順を再利用するプロジェクトです。**
-Codex、Claude Code、シェルを使えるエージェントのコンピューターで動きます。
-MCPサーバー・待受ポート・APIキーは不要です。
+**AIエージェントが、日本の補助金を検索し、公募要領まで調べるための Rust CLI + Agent Skills。**
 
-- **CLI for Agents:** JSON出力、明確な終了コード、`--help`を備え、必要な処理を1回実行して終了します。
-- **Agent Skills:** 検索を広げる手順、募集回・公募要領の確認、出典と未確認事項の示し方を教えます。
+[![GitHub Release](https://img.shields.io/github/v/release/dj-thank/jgrants-cli)](https://github.com/dj-thank/jgrants-cli/releases/latest) [![Rust CI](https://github.com/dj-thank/jgrants-cli/actions/workflows/rust.yml/badge.svg?branch=main)](https://github.com/dj-thank/jgrants-cli/actions/workflows/rust.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**0.4.0から、API通信・検索条件・結果整形・添付保存の実装をRustへ集約しました。**
-PythonはPDF/Office変換、MCP互換アダプターと旧コマンドからRustへの橋渡しを担当します。
-CLIとPython補助パッケージは同じ版でリリースし、版の不一致をCIで検査します。
-役割と移行手順は [保守の境界](docs/ARCHITECTURE.md) を参照してください。
+**MCPサーバーの起動も、APIキーも不要。** Codex、Claude Codeなど、シェルとネットワークを利用できるAIエージェントが、自分の実行環境からJグランツの公開APIを直接利用できます。人間も同じCLIを使えます。
 
-[digital-go-jp/jgrants-mcp-server](https://github.com/digital-go-jp/jgrants-mcp-server) を元にしたコミュニティ版です。
-デジタル庁の公式CLIではありません。元のMITライセンスと著作権表示を保持しています。
-APIから取得する情報・添付資料には別途公式の利用条件が適用されます。
+> 最新版: [v0.4.2](https://github.com/dj-thank/jgrants-cli/releases/tag/v0.4.2)（2026-12-07） · [変更内容](docs/releases/v0.4.2.md) · [検証結果](docs/evaluation/2026-12-07-v0.4.2.md)
 
-## できること
+## 何ができる？
 
-| コマンド | 処理 | Rust版の実行時依存 |
-| --- | --- | --- |
-| `jgrants search` | キーワード・地域・業種・利用目的・従業員数・制度名で検索 | Python不要 |
-| `jgrants detail ID` | 詳細v2と募集回を取得。v1も明示指定可能 | Python不要 |
-| `jgrants files ID` | 資料を保存し、サイズとSHA-256を返す | Python不要 |
-| `jgrants read PATH` | UTF-8テキストを読む | Python不要 |
-| `jgrants read PATH`（PDF・Office） | 既存の文書変換機能を必要時だけ呼び出す | 任意のPython変換環境 |
-| `jgrants doctor --format pdf` | 文書変換環境と復旧手順をJSONで確認 | 外部APIへ通信しない |
+例えばエージェントに「東京都で小規模事業者が設備を導入するときに使える補助金を、公募要領の根拠付きで調べて」と依頼できます。
 
-Rust CLI本体は単一の実行ファイルです。標準のTLS証明書・ネットワーク設定を使い、HTTPS通信が必要です。
-Rustへの移植は、起動・ローカル処理・メモリ・配布を改善するためのものです。
-外部API自体の応答速度は変えられません。比較条件と実測結果は [性能検証](docs/PERFORMANCE.md) を参照してください。
+| 機能 | 内容 |
+| --- | --- |
+| `search` | キーワード・地域・業種・目的などで検索 |
+| `detail` | 補助金の詳細・募集回・受付期間を取得 |
+| `files` | 公募要領などの添付資料をローカルに保存 |
+| `read` | UTF-8テキスト、任意の追加機能でPDF・Office文書を読む |
+| `doctor` | 文書変換環境の不足と導入方法を診断 |
 
-旧Rust 0.3.1と旧Python実装0.2.1を同じLinux環境で各30回測った中央値は、`--help`が108.35 msから2.17 ms、
-ローカルの合成APIで1,000件を取得・JSON出力する処理が182.38 msから21.40 msでした。
-別に各5回測った検索時のピークRSS中央値は26,288 KiBから7,220 KiBでした。
-OSのキャッシュが温まった新規プロセスでの比較であり、本番APIの速度やMCPとの速度差を示すものではありません。
-0.4.0のPython互換入口は同じRustを呼ぶため、上記は現行の二つのAPI実装を比較した値ではありません。
+CLIはデータを取得し、[Agent Skill](skills/jgrants/SKILL.md)は検索から根拠確認までの調査手順をエージェントに伝えます。検索結果だけで申請資格を断定せず、確認済みの条件と未確認事項を分けます。
+
+## 仕組み
+
+```mermaid
+flowchart LR
+    S[Agent Skill] -. 調査手順 .-> A[AIエージェント]
+    A <-->|コマンドとJSON| C[Rust CLI]
+    C <-->|HTTPS| J[Jグランツ公開API]
+    C <--> F[ローカルの資料]
+    C <-->|PDF・Office読取時だけ| P[Python文書変換]
+```
+
+通常はCLIを呼び出すだけで、専用サーバーや待受ポートを用意する必要はありません。API通信・検索・結果整形・添付保存はRustに集約。PythonはPDF・Office変換、既存MCPクライアントと旧コマンド向けの互換機能に限定しています。
 
 ## 導入
 
-### Rust環境なしで導入する
+### 方法1: Homebrew（macOS Apple Silicon / Linux x64）
 
-[GitHub Releases](https://github.com/dj-thank/jgrants-cli/releases/latest)から、OS・CPUに合うアーカイブを取得します。
-Linux x64、Apple SiliconのmacOS、Windows x64が対象です。検索等の基本機能にはPythonも不要です。
-アーカイブには実行ファイル、同じ版のSkill一式、`LICENSE`、`INSTALL.txt`、`SHA256SUMS`を同梱し、配布ファイル自体の
-SHA-256も公開します。検証・配置方法、対応OS、`cargo-binstall`は [配布・導入ガイド](docs/DISTRIBUTION.md) を参照してください。
-
-Homebrewを利用する場合は、このリポジトリをtapとして登録します。
+Homebrewが入っている場合:
 
 ```bash
 brew tap dj-thank/jgrants https://github.com/dj-thank/jgrants-cli
@@ -54,241 +47,141 @@ brew install dj-thank/jgrants/jgrants
 jgrants --version
 ```
 
-Homebrew本体が導入済みである必要があります。公式Homebrew/coreへの登録ではなく、このプロジェクトのtapです。
+既に導入済みなら、`brew update` の後に `brew upgrade dj-thank/jgrants/jgrants`。版表示が `jgrants 0.4.2 (Rust)` になることを確認します。このプロジェクト独自のtapです。
 
-### ソースからRust版を入れる
+### 方法2: ビルド済みバイナリ（Rust・Python不要）
 
-[Rust公式のrustup](https://rust-lang.org/tools/install/)を導入した環境で実行します。
-使用するツールチェーンは`rust-toolchain.toml`で固定しています。初回はコンパイルが必要です。
+[GitHub Releases](https://github.com/dj-thank/jgrants-cli/releases/latest)から環境に合うアーカイブを選択します。
+
+| 環境 | v0.4.2 ダウンロード |
+| --- | --- |
+| macOS Apple Silicon | [tar.gz](https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-aarch64-apple-darwin.tar.gz) |
+| Linux x64（glibc 2.35以降） | [tar.gz](https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-x86_64-unknown-linux-gnu.tar.gz) |
+| Windows x64 | [zip](https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/jgrants-v0.4.2-x86_64-pc-windows-msvc.zip) |
+
+展開前に[SHA256SUMS](https://github.com/dj-thank/jgrants-cli/releases/download/v0.4.2/SHA256SUMS)と照合し、展開後は同梱の`INSTALL.txt`に従って実行ファイルをPATHへ配置してください。同じ版のSkill一式も入っています。macOS Intel・Linux ARM64・musl向けのビルド済みバイナリはありません。
+
+<details>
+<summary>cargo-binstall / ソースから導入する場合</summary>
+
+cargo-binstallを導入済みなら、公開バイナリをコンパイルせずに取得できます。
+
+```bash
+cargo binstall --git https://github.com/dj-thank/jgrants-cli --tag v0.4.2 --strategies crate-meta-data jgrants-cli
+```
+
+Rust開発環境がある場合は、タグを固定してビルドできます。
 
 ```bash
 git clone --branch v0.4.2 --depth 1 https://github.com/dj-thank/jgrants-cli.git
 cd jgrants-cli
 cargo install --locked --path crates/jgrants-cli
-jgrants --version
-jgrants --help
 ```
 
-`jgrants --version`が`jgrants 0.4.2 (Rust)`を返すことを確認してください。
-0.4系のPython補助パッケージは`jgrants-support`を使い、Rustの`jgrants`を上書きしません。
-0.2系のPython版が別の環境に残っている場合は、PATHで先に見つかる方が使われるため、
-実行先を確認してから [移行手順](docs/PYTHON.md) に従ってください。
-Rustの標準インストール先は`~/.cargo/bin`（Windowsでは`%USERPROFILE%\.cargo\bin`）です。
+詳細: [配布・導入ガイド](docs/DISTRIBUTION.md)。crates.io・PyPIには公開していません。cargo-binstallはSkillを配置しないので、同じタグのソースかアーカイブから取得してください。
 
-crates.io・PyPIへの公開はしていません。Python補助機能は [Pythonの役割と導入手順](docs/PYTHON.md) を参照してください。
-
-### PDF・Officeの追加変換環境（必要な場合だけ）
-
-最初に診断すると、不足しているPython環境・補助パッケージ・変換ライブラリと導入手順を確認できます。
-
-```bash
-jgrants doctor --format pdf --json
-```
-
-`doctor`は外部APIへ通信せず、依存を自動インストールしません。PDF変換が未導入でも検索・詳細・添付保存・
-UTF-8読取は使えます。Office資料なら`--format office`を指定します。
-診断の終了コード0は診断の完了を意味します。環境の準備状態はJSONの`ready`で判断してください。
-`read`の依存不足エラーにも診断コマンドと復旧情報を付けています。
-
-検索や添付保存だけなら、この設定は不要です。上の手順でリポジトリをcloneし、そのルートで実行してください。
-Python 3.11以上の別環境へ変換機能を入れます。
-
-```bash
-python3 -m venv .venv-docs
-.venv-docs/bin/python -m pip install '.[documents]'
-export JGRANTS_PYTHON="$PWD/.venv-docs/bin/python"
-jgrants doctor --format pdf --json
-jgrants read --json -- ./jgrants-files/補助金ID/公募要領.pdf
-```
-
-PDFだけなら`'.[pdf]'`を指定できます。Windows PowerShellでは次のように設定します。
-
-```powershell
-python -m venv .venv-docs
-.venv-docs\Scripts\python.exe -m pip install '.[documents]'
-$env:JGRANTS_PYTHON = (Resolve-Path .venv-docs\Scripts\python.exe).Path
-```
-
-Rust版は文書変換時だけ指定したPythonを分離モードで起動し、shellを経由しません。
-作業ディレクトリや`PYTHONPATH`による別モジュールの読込を避けるため、変換機能はそのPython環境へインストールしてください。自動的な依存の追加はしません。
-変換処理には60秒、出力には本文32 MiB・エラー256 KiBの上限を設けています。
-サイズを検査して読み取った資料のスナップショットを渡すため、読み取り中に元のファイルが変わっても
-別の内容を変換しません。中断時は起動した変換プロセスを終了・回収し、一時ファイルを削除します。
-DOCX・XLSX・PPTXなど変換ライブラリの対応形式が対象で、旧式のDOC・PPT等は変換できない場合があります。
-OCRは実装していません。画像だけのPDFや変換に失敗した資料は未確認として扱います。
-部分的に読めたPDFもページごとの情報と警告を返します。全ページに文字があっても、画像・表の完全な読取を保証しません。
-
-## 基本の使い方
-
-### 1. 検索する
-
-```bash
-jgrants search \
-  --keyword "研究開発" \
-  --area "東京都" \
-  --acceptance 1 \
-  --limit 20 \
-  --json
-```
-
-- `--acceptance 1`（既定）は募集期間で絞り込み、`0`は期間で絞り込みません。
-- `--keyword` は2〜255文字です。APIへは `keyword / sort / order / acceptance` の4必須項目を送ります。
-- `--limit` は取得後の出力件数だけを制限します。APIのページングや通信量削減ではありません。
-- 並び順はAPIの返却順を保持します。締切昇順を指定しても順番が一致しない実例を確認したため、先頭N件を「締切が近いN件」とは扱わず、必要な候補の日時を確認してください。
-- `--institution` は制度名です。`--purpose`、`--industry`、`--employees` の正式な値は [検索条件リファレンス](skills/jgrants/references/api-filters.md) を参照してください。
-- 空結果は正常です。一度の検索結果は全補助金の一覧ではありません。
-
-```bash
-jgrants search --keyword "設備" --industry "製造業" --acceptance 0 --json
-```
-
-### 2. 詳細と募集回を確認する
-
-検索結果の `subsidies[].id` を使います。
-
-```bash
-jgrants detail "<検索結果のID>" --json
-jgrants detail "<検索結果のID>" --api-version 1 --json
-```
-
-既定は詳細API **v2** です。`subsidy.workflow[]` に募集回ごとの地域・開始・終了などを保持します。
-一つの代表締切へ勝手に集約せず、nullも保持します。
-`computed_acceptance_status` は日時から計算した `open / upcoming / closed / unknown` で、申請資格や予算残高を保証しません。
-`interpretation`にも、API掲載手続の日時判定であり、新規応募の受付と資格は`unverified`であると明示します。
-元のタイムゾーン付き日時を残し、欠落・解析失敗を受付中として扱いません。
-
-詳細JSONから添付のBase64本文を除き、`attachments` に名前などのメタデータを返します。
-APIからの受信自体に添付本文が含まれることはあります。エラー時のv1への自動切替はしません。
-
-### 3. 資料を保存して読む
-
-```bash
-jgrants files "<検索結果のID>" --output ./jgrants-files --json
-jgrants read --json -- "<files[].pathで返された保存先>"
-```
-
-`files` は `保存先/補助金ID/` の下に保存します。既存ファイルは上書きしません。
-再取得で置換する場合は `--overwrite` を明示します。
-同じ応答内の重複ファイル名は連番化し、元の名前も記録します。
-
-保存上限は1ファイル25 MiB・1回100 MiB・1レコード1,024添付です。
-添付件数の上限は詳細のメタデータ生成時にも適用し、超過は`TOO_MANY_ATTACHMENTS`（終了コード4）で返します。
-APIのJSON応答上限は展開後64 MiBです。Python互換入口とMCPも同じRustの通信・保存処理を利用します。
-添付データを実行したり、ZIPを自動展開したりしません。
-`read` の既定出力はJSON、`--text` を付けた場合だけ本文をそのまま出します。
-初回はJSONで`sha256`を保存時の値と照合し、`warnings`と抽出範囲を確認してください。
-PDFは`page_count`、`pages`（ファイル内1始まり）、`pages_without_text`、`extraction_completeness`を返します。
-`--text`はこの情報を省くため、根拠確認後の本文加工向けです。
-
-エージェントは返されたパスを、できるだけ`["jgrants", "read", "--json", "--", path]`のような
-引数配列で渡してください。シェルのコマンド文字列へそのまま埋め込むと、ファイル名に含まれる
-`$()`などが命令として展開される場合があります。シェル別の引用方法は[Skill](skills/jgrants/SKILL.md)にあります。
+</details>
 
 ## Codex・Claude Code・その他のエージェント
 
-このSkillによる検索手順を使う場合は、**CLI本体とSkillを導入します。** CLIは単体でも利用できます。
-SkillはCLI本体やネットワーク権限を用意するものではありません。
+**CLIを入れたら、同じバージョンのSkillを導入します。** SkillはCLIそのものではなく、エージェントに正しい調査手順を教えるファイル一式です。
 
-**CLIとSkillは同じ公開タグの組み合わせを使ってください。** v0.4.2のネイティブアーカイブには
-`skills/jgrants`と配置スクリプトを同梱し、各ファイルのSHA-256を`BUILD.json`に記録しています。
-Homebrewでは`$(brew --prefix jgrants)/share/jgrants/`の下に同じ内容を配置します。
-`cargo-binstall`はバイナリのみを配置するので、Skillは同じタグのアーカイブかソースから取得してください。
-
-このリポジトリ内では `.agents/skills/jgrants` と `.claude/skills/jgrants` が共通の
-[Skill](skills/jgrants/SKILL.md) を参照します。リポジトリでエージェントを起動し、CLIをPATHに通してください。
-
-ほかの作業でも使う場合は、`skills/jgrants`フォルダーを下表の配置先へコピーします。
-Pythonがある環境では、次の配置スクリプトも使えます。既存のSkillは上書きしません。
+Homebrewで導入した場合（配置スクリプトを実行できるPython環境がある場合）:
 
 ```bash
-python scripts/install_skill.py --agent codex --scope user
-python scripts/install_skill.py --agent claude --scope user
+# Codex
+python3 "$(brew --prefix jgrants)/share/jgrants/scripts/install_skill.py" --agent codex --scope user
+# Claude Code
+python3 "$(brew --prefix jgrants)/share/jgrants/scripts/install_skill.py" --agent claude --scope user
 ```
 
-| 対象 | 個人用配置先 | 呼び出し例 |
+アーカイブを展開した場合・ソースをcloneした場合は、そのディレクトリで `python scripts/install_skill.py --agent codex --scope user`（Claude Codeは`--agent claude`）を実行できます。Pythonがなければ`skills/jgrants/`全体を手動でコピーします。
+
+| エージェント | 個人用の配置先 | 依頼例 |
 | --- | --- | --- |
 | Codex | `~/.agents/skills/jgrants/` | `$jgrants 東京都の設備導入向け補助金を調べて` |
 | Claude Code | `~/.claude/skills/jgrants/` | `/jgrants 東京都の設備導入向け補助金を調べて` |
-| クラウド環境 | その実行環境のリポジトリまたは正式なSkills配布経路 | CLIの導入とAPI宛て通信許可を別途確認 |
-| Muse・Dots等 | 各エージェントのSkill読込先 | シェルとネットワークの権限がある環境でCLIを使用 |
+| Muse・Dots・その他 | 各環境のSkill読込先 | Jグランツの補助金を根拠付きで調べて |
 
-Windows等でリポジトリのシンボリックリンクが利用できない場合も、上記スクリプトで個人用配置先へコピーできます。
-別のプロジェクトに置く場合は `--scope project --project-dir /path/to/project` を指定します。
-Muse・Dotsの個別環境への自動登録や、ローカルSkillのクラウドへの自動同期は行いません。
+クラウド上で実行する場合も、対象の実行環境にCLI・Skillを配置し、`https://api.jgrants-portal.go.jp`へのHTTPS通信を許可する必要があります。ローカルからの自動同期・各エージェントへの自動登録はありません。
 
-Skillは[主張ごとの根拠確認](skills/jgrants/references/evidence-record.md)に従い、
-所在地・対象者・経費・申請段階・新規公募期限・金額を、同じ募集回の原文と対応させます。
-利用者の条件不足は「条件次第」、原文不足や矛盾未解消は「未確認」として残します。
-最終的な申請資格・採択・支給を自動判定する機能ではありません。
+プロジェクト単位の配置は`--scope project --project-dir /path/to/project`。既存Skillは自動更新も上書きもしないため、更新時は独自変更を確認し、CLI・Skill・Python補助を同じ公開タグにそろえてください。[Skillの導入・復旧手順](skills/jgrants/references/setup.md)
+
+## 基本の使い方
+
+### 1. 補助金を検索
+
+```bash
+jgrants search --keyword "設備" --area "東京都" --acceptance 1 --json
+```
+
+`--acceptance 1`は募集期間で絞り込みます。`0`なら期間で絞り込みません。検索結果の`subsidies[].id`を次の操作に使います。
+
+### 2. 詳細と募集回を確認
+
+```bash
+jgrants detail "補助金ID" --json
+```
+
+`補助金ID`は実際の検索結果に置き換えてください。既定の詳細API v2で募集回別の情報を取得します。
+
+### 3. 公募要領を保存して読む
+
+```bash
+jgrants files "補助金ID" --include-detail --output ./jgrants-files --json
+jgrants read --json -- "保存された資料のパス"
+```
+
+`--include-detail`なら詳細と添付を1回のAPI取得で返します。最初から資料も必要なら手順2を省略できます。`files[].path`を読取に使い、保存時・読取時のSHA-256を照合します。既存資料は既定で上書きしません。
+
+PDF・Officeの読取だけは、任意のPython 3.11以上の変換環境が必要です。
+
+```bash
+jgrants doctor --format pdf --json
+```
+
+Officeの場合は`--format office`を指定。診断結果の`ready`と`recovery`を確認してください。[変換環境の導入手順](docs/CLI.md)に従えば追加できます。OCRは未対応です。
+
+## エージェントが判断するときの注意
+
+受付中というAPI上の日時判定は、新規応募の受付や申請資格の保証ではありません。Skillは対象者・地域・経費・募集回・期限・金額を原文で確認し、「根拠付き候補」「条件次第」「除外」「未確認」に分けます。検索0件とAPIエラーも区別します。
+
+`--limit`は取得後の件数制限であり、APIのページングではありません。APIの返却順も締切順を保証しません。資料の読取ではページ単位の情報と警告を確認し、読めない箇所を確認済みとしないでください。申請送信・採択・支給の自動認定は行いません。
+
+## v0.4.2の品質と検証
+
+| 検証項目 | 結果 |
+| --- | --- |
+| 過去の不合格を含む24ケース | 25/25判断一致（以前は22/25） |
+| 独立した新規20ケース | 20/20判断一致 |
+| 公開時CI | 13/13ジョブ成功（3 OS、Python、MCP、文書変換、導入試験） |
+| 実API | 添付3件の保存・SHA-256照合、実PDF11ページの読取 |
+| ローカル合成検索1,000件 | 中央値38.843 ms（0.4.1: 39.313 ms） |
+
+今回の判断評価はChatGPT内の独立したエージェント会話を使った合成ケースです。一般の正答率100%や、Codex・Claude Code・Muse・Dots各製品の比較を示すものではありません。速度は同じLinux環境で各20回測った値であり、本番APIの通信・推論速度ではありません。
+
+0.4.2では不正な重複JSONキーを拒否し、検索失敗を正常0件と取り違えないようにしました。評価側も候補の見落とし、早すぎる除外、決定的な根拠の不足を検出します。過去の失敗回答を保持し、新しい結果と別に記録しています。
+
+[詳細な検証記録](docs/evaluation/2026-12-07-v0.4.2.md) · [公開時CI](https://github.com/dj-thank/jgrants-cli/actions/runs/47733951719) · [従来版の性能比較](docs/PERFORMANCE.md)
 
 ## JSON・終了コード・通信設定
 
-成功結果は **stdoutにUTF-8のJSON**、失敗は **stderrにUTF-8のJSON** を出し、非ゼロで終了します。
-`--help` と `--version` は人が読むテキストです。JSON結果には `schema_version: "1.0"` を付けます。
-API取得コマンドには出典・取得日時を、検索結果には検索条件も付けます。`read --text` は本文だけを出力します。
-Python互換入口のAPI操作もRustのJSON schema 1.0を返します。
-UTF-8で忠実に表現できない引数やパスは`INVALID_ARGUMENT`として拒否します。
-同じJSONオブジェクト内で項目名が重複するAPI応答は、`INVALID_RESPONSE`として拒否します。
-結果・期限・エラーの後ろの値を黙って採用せず、不正応答を正常な検索0件と区別します。
-`head`など後段がパイプを閉じた場合は正常終了し、容量不足など出力先の障害は`OUTPUT_ERROR`（4）です。
-stderr自体が使えない場合はエラーをstdoutへ混ぜず、終了コードで失敗を通知します。
+API取得結果は既定でJSONとしてstdoutへ、失敗はJSONとしてstderrへ出力します。`--json`を明示するとエージェントの処理が明確になります。成功結果にはschema 1.0と、API操作では出典・取得日時が含まれます。
 
 | 終了コード | 意味 |
 | --- | --- |
-| 0 | 成功。検索0件も成功 |
+| 0 | 成功（検索0件を含む） |
 | 2 | 引数・設定の誤り |
-| 3 | 通信、HTTP、応答形式のエラー |
-| 4 | 詳細が空、ファイルがない、保存・読み取りに失敗したなど。詳細はerror.codeを参照 |
-| 5 | 必要な追加依存が未導入 |
+| 3 | 通信・HTTP・応答形式のエラー |
+| 4 | 詳細・ファイル未検出、保存・読取・出力等のエラー |
+| 5 | 追加依存の不足 |
 | 130 | 中断 |
 
-HTTP 404そのものはHTTPエラー（3）です。HTTP 200で詳細が空の場合はNOT_FOUND（4）です。
-
-```bash
-jgrants --timeout 20 --retries 1 search --keyword "研究開発" --json
-```
-
-`--timeout`の既定は30秒で、1回の試行の接続から本文の受信完了までを含みます。
-Python互換入口とMCPも同じ通信実装を呼びます。再試行と待機を含むコマンド全体が、
-この秒数以内に終わるとは限りません。
-
-一時的な通信障害とHTTP 429/502/503/504のみ再試行します。既定2回の追加試行、最初の通信を含め最大3回です。
-Retry-Afterが5秒を超える場合は指定より早く再送せず、再試行可能なエラーを返します。
-通常のHTTP(S)/SOCKS5プロキシ環境設定、`NO_PROXY`、TLS証明書検証を尊重します。
-`SSL_CERT_FILE`・`SSL_CERT_DIR`も扱い、不正な設定値や資格情報をエラーへ露出しません。
-
-`JGRANTS_API_BASE_URL` または `--base-url` でAPIルートを明示変更できます。既定値は
-`https://api.jgrants-portal.go.jp/exp` です。テスト用以外では公式URLを使ってください。
-
-公式の10回/秒という上限は、複数プロセスを合わせて守る必要があります。
-本ツールにプロセス間の集中レート制限はありません。
+通信設定、入出力上限、リトライ、添付の安全な保存、`--help`の補足は[CLI詳細リファレンス](docs/CLI.md)にまとめています。公式APIの利用上限は全プロセス合計で守ってください。
 
 ## 任意のMCP互換入口
 
-MCPを利用する既存クライアント向けに5ツール・プロンプト・リソースを残しています。
-MCPアダプターはPythonが担当し、検索・詳細・添付保存はRust CLIへ委譲します。
-Rust CLIをPATHへ配置するか、`JGRANTS_BIN`に実行ファイルのパスを設定してください。
-Rust CLIはMCPアダプターを起動・経由しません。
-
-```bash
-python -m pip install -e '.[mcp]'
-python -m jgrants_mcp_server.core --transport stdio
-```
-
-MCPでもPDFやOffice資料を読む場合は、`'.[mcp,pdf]'`または`'.[mcp,documents]'`を導入します。
-
-HTTP方式は次のとおりです。
-
-```bash
-python -m jgrants_mcp_server.core --transport http --host 127.0.0.1 --port 8000
-```
-
-MCPの `get_subsidy_detail` は旧クライアント向けに詳細v1・自動資料保存の動作を維持します。
-内部で`files --include-detail`を使い、1回のAPI取得から詳細と添付を返します。
-この互換入口は従来どおり同名資料を再取得時に置換します。CLIの保存は明示指定なしに置換しません。
-MCPの受付状態には正確性のため「受付開始前」「不明」が加わります。
-統計は既定検索語「事業」・受付中の検索結果の集計であり、全補助金の統計ではありません。
-詳細は [元のREADMEの記録](docs/UPSTREAM_README.md) と [検証記録](docs/VALIDATION.md) を参照してください。
+従来のMCPクライアント向けにPythonアダプターも残しています。通常のCLI + Skill利用では不要です。Rust CLIを導入したうえで、同じ版のソースから `python -m pip install '.[mcp]'` を実行し、`python -m jgrants_mcp_server.core --transport stdio` で起動します。HTTP接続や旧版からの移行は[Python補助パッケージ](docs/PYTHON.md)と[CLI詳細リファレンス](docs/CLI.md)を参照してください。
 
 ## 開発・検証
 
@@ -299,41 +192,19 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo build --release --locked
 ```
 
-Rustの振る舞いとPython互換入口の委譲をローカルの合成APIで確認します。以下はLinux・macOS向けです。
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[dev]'
-JGRANTS_RUST_BIN=target/release/jgrants .venv/bin/python -m pytest tests_rust -q
-.venv/bin/python -m pytest -q
-.venv/bin/python scripts/check_versions.py
-```
-
-通常の自動テストは政府APIへ通信しません。旧Python独立実装とのベンチマークは
-[当時のコミットからの再現手順](docs/PERFORMANCE.md#再現方法)を参照してください。
-
-保存はUnixでディレクトリFDを固定し、symlinkと同名ファイルの競合を検査します。
-Windowsにもsymlink/reparse point検査と原子的な保存がありますが、祖先ディレクトリの同時差し替えへの耐性はUnixと同じではありません。
-
-[Python版の検証記録](docs/VALIDATION.md)、[Rust版の性能・互換性検証](docs/PERFORMANCE.md)、
-[0.4.2の再検証](docs/evaluation/2026-12-07-v0.4.2.md)、[API調査](docs/API.md)で、確認した範囲と未確認事項を分けています。
+Python互換入口の契約テストや追加の検証方法は[CLI詳細リファレンス](docs/CLI.md)にあります。通常の自動テストは政府APIに接続しません。
 
 ## 調査と設計
 
-- [設計と公式ドキュメントの調査](docs/RESEARCH.md)
-- [0.4.0の保守の境界と移行](docs/ARCHITECTURE.md)
-- [Release・Homebrew・cargo-binstall](docs/DISTRIBUTION.md)
-- [API v1/v2・利用条件・実通信の確認](docs/API.md)
-- [Agent Skill](skills/jgrants/SKILL.md)
-- [0.4.2：不合格ケースの再試行・新しい20ケース・厳格な採点](docs/evaluation/2026-12-07-v0.4.2.md)
-- [実際の20ケースによる検索品質評価（2026-12-07、2回）](docs/evaluation/2026-12-07.md)
-- [本番利用を想定した根拠確認・独立エージェント試行](docs/evaluation/2026-12-07-readiness.md)
-- [Python版の検証結果と限界](docs/VALIDATION.md)
-- [Rust版の性能・互換性検証](docs/PERFORMANCE.md)
-- [Rust 0.3.1 / Python 0.2.1の品質改善と検証](docs/QUALITY.md)
-- [MIT License](LICENSE)
+| 資料 | 内容 |
+| --- | --- |
+| [CLI詳細リファレンス](docs/CLI.md) | コマンド仕様、入出力・安全性、変換、開発 |
+| [配布・導入](docs/DISTRIBUTION.md) | Homebrew、cargo-binstall、チェックサム |
+| [Agent Skill](skills/jgrants/SKILL.md) | AIへの調査手順 |
+| [API調査](docs/API.md) / [公式API仕様](https://developers.digital.go.jp/documents/jgrants/api/) | v1/v2・検索条件・利用条件 |
+| [アーキテクチャ](docs/ARCHITECTURE.md) / [Python補助](docs/PYTHON.md) | Rustと任意Python機能の境界 |
+| [最新検証](docs/evaluation/2026-12-07-v0.4.2.md) / [性能](docs/PERFORMANCE.md) | 評価結果・実測・再現手順 |
 
-元の実装を保持した基準コミットは `a3bd8d62076f83d897bd2d6ad8990d568637fc66` です。
-出典を付けた調査結果と公募要領を照合し、実際の申請前に公式の最新情報を確認してください。
+## ライセンス・出典
 
-
+[digital-go-jp/jgrants-mcp-server](https://github.com/digital-go-jp/jgrants-mcp-server)を元にしたコミュニティ版であり、デジタル庁の公式CLIではありません。[MIT License](LICENSE)と元の著作権表示を保持しています。APIから取得する情報・資料は公式の利用条件に従い、調査結果には「Jグランツ（jGrants）を出典として要約」と示してください。実際の申請前に最新の公式公募要領を確認してください。
